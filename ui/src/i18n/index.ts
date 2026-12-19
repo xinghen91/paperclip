@@ -2,6 +2,7 @@ import i18n, { type InitOptions, type TOptions } from "i18next";
 import { initReactI18next, useTranslation as useReactI18nextTranslation } from "react-i18next";
 
 import { DEFAULT_LOCALE, i18nextResources, supportedLocales } from "./locales";
+import { translateInterface } from "./interface/translate";
 
 const i18nextOptions: InitOptions = {
   resources: i18nextResources,
@@ -19,7 +20,14 @@ void i18n.use(initReactI18next).init(i18nextOptions).catch((error: unknown) => {
 });
 
 export function t(key: string, options: TOptions = {}) {
-  return i18n.t(key, options);
+  const native = i18n.t(key, options);
+  return native === key ? translateInterface(key, options as Record<string, unknown>) : native;
+}
+
+/** Translate an interface phrase from a native component. The phrase is
+ * written in source and never comes from task, comment or Markdown content. */
+export function tr(source: string, values?: Record<string, unknown>): string {
+  return translateInterface(source, values);
 }
 
 export const useTranslation = useReactI18nextTranslation;

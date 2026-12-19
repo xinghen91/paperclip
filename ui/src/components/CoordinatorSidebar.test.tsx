@@ -360,36 +360,25 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
 
     renderSidebar("/PAP/issues", { enableRecords: false });
 
-    expect(document.body.querySelector('a[href="/PAP/records"]')).toBeNull();
-
-    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="More workspace pages"]')!;
-    act(() => {
-      moreButton.click();
-    });
-
-    expect(document.body.querySelector('a[href="/PAP/records"]')).toBeNull();
+    expect(container.querySelector('button[aria-label="更多工作区页面"]')).toBeNull();
+    expect(container.querySelector('a[href="/PAP/records"]')).toBeNull();
+    expect(container.querySelector('a[href="/PAP/dashboard"]')?.textContent).toContain("仪表盘");
   });
 
-  it("shows Databases under More by default and allows pinning when enableRecords is enabled", () => {
+  it("shows workspace pages inline by default and allows pinning Databases when enableRecords is enabled", () => {
     renderSidebar("/PAP/issues", { enableRecords: true });
 
-    expect(container.querySelector('a[href="/PAP/records"]')).toBeNull();
+    expect(container.querySelector('button[aria-label="更多工作区页面"]')).toBeNull();
+    const databasesLink = container.querySelector<HTMLAnchorElement>('a[href="/PAP/records"]');
+    expect(databasesLink?.textContent).toContain("数据库");
+    expect(container.querySelector('a[href="/PAP/search"]')).toBeNull();
 
-    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="More workspace pages"]')!;
-    act(() => {
-      moreButton.click();
-    });
-
-    const moreDatabasesLink = document.body.querySelector<HTMLAnchorElement>('a[href="/PAP/records"]');
-    expect(moreDatabasesLink?.textContent).toContain("Databases");
-
-    const pinDatabases = document.body.querySelector<HTMLButtonElement>('button[aria-label="Pin Databases"]')!;
+    const pinDatabases = container.querySelector<HTMLButtonElement>('button[aria-label="将 数据库 固定到侧边栏"]')!;
     act(() => {
       pinDatabases.click();
     });
 
-    expect(container.querySelector('a[href="/PAP/records"]')).toBeTruthy();
-    expect(container.querySelector('button[aria-label="Unpin Databases"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="取消固定 数据库"]')).toBeTruthy();
   });
 
   it("defers useRecentTasks until session settles to avoid duplicate __local_board__ fetches", () => {
