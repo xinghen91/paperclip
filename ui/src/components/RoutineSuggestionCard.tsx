@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { queryKeys } from "@/lib/queryKeys";
 import { Link } from "@/lib/router";
 
+import { tr } from "@/i18n";
 const DEFAULT_OFFER = "This looks like something that comes up regularly. Want me to do it on a schedule?";
 
 function localTimeZone(): string {
@@ -63,15 +64,14 @@ export function RoutineSuggestionCard({ interaction }: { interaction: SuggestRou
         className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
         <Repeat aria-hidden className="h-4 w-4 shrink-0" />
         {result?.routineId ? (
-          <span className="min-w-0">
-            Routine set up:{" "}
+          <span className="min-w-0">{tr("Routine set up:")}{" "}
             <Link to={`/routines/${result.routineId}`} className="font-medium text-foreground underline-offset-4 hover:underline">
               {result.routineTitle ?? payload.title}
             </Link>
             {" "}· {result.cadenceLabel ?? payload.cadenceLabel}
           </span>
         ) : (
-          <span>Setting up the routine…</span>
+          <span>{tr("Setting up the routine…")}</span>
         )}
       </div>
     );
@@ -83,7 +83,7 @@ export function RoutineSuggestionCard({ interaction }: { interaction: SuggestRou
   const error = accept.error ?? decline.error;
   return (
     <article id={`interaction-${interaction.id}`} data-testid="routine-suggestion"
-      aria-label={`Offer to repeat ${payload.title}`}
+      aria-label={tr("Offer to repeat {{v0}}", { v0: payload.title })}
       className="rounded-md border border-border bg-card/60 px-3 py-3">
       <div className="flex items-start gap-3">
         <AgentAvatar agent={agentQuery.data ?? undefined} name={agentName} size={24} />
@@ -101,13 +101,9 @@ export function RoutineSuggestionCard({ interaction }: { interaction: SuggestRou
             <p className="text-sm text-destructive" role="alert">{describeError(error).body}</p>
           ) : null}
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => decline.mutate()}>
-              No thanks
-            </Button>
+            <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => decline.mutate()}>{tr("No thanks")}{" "}</Button>
             <Button type="button" size="sm" disabled={busy} onClick={() => accept.mutate()}>
-              {accept.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Repeat aria-hidden className="h-4 w-4" />}
-              Make it a routine
-            </Button>
+              {accept.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Repeat aria-hidden className="h-4 w-4" />}{tr("Make it a routine")}{" "}</Button>
           </div>
         </div>
       </div>

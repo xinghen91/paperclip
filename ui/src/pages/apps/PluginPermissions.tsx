@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useId, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -103,7 +104,7 @@ function ActionBlock({
           {title}
           <span className="count-badge font-normal text-muted-foreground tabular-nums">{entries.length}</span>
         </button>
-        <PolicyMenu value={groupPolicy(ids, enabledIds, askFirstIds)} label={`All ${title.toLowerCase()}`} disabled={disabled} onChange={(next) => onChange(ids, next)} />
+        <PolicyMenu value={groupPolicy(ids, enabledIds, askFirstIds)} label={tr("All {{v0}}", { v0: title.toLowerCase() })} disabled={disabled} onChange={(next) => onChange(ids, next)} />
       </div>
       <ul id={region} hidden={!open} className="flex flex-col pb-2">
         {entries.map((entry) => {
@@ -190,15 +191,15 @@ function ConnectionPermissions({ companyId, connection }: { companyId: string; c
     return (
       <QueryErrorState
         error={unloaded[0].error}
-        action="load this account’s actions"
+        action={tr("load this account’s actions")}
         onRetry={() => unloaded.forEach((query) => void query.refetch())}
         retrying={unloaded.some((query) => query.isFetching)}
       />
     );
   }
   const loaded = queries.every((query) => query.data !== undefined);
-  if (!loaded) return <p className={NOTE}>Loading actions…</p>;
-  if (reads.length + writes.length === 0) return <p className={NOTE}>This account hasn’t listed any actions yet.</p>;
+  if (!loaded) return <p className={NOTE}>{tr("Loading actions…")}</p>;
+  if (reads.length + writes.length === 0) return <p className={NOTE}>{tr("This account hasn’t listed any actions yet.")}</p>;
 
   // After a failed refresh the values on screen may be out of date, and a save replaces what is stored,
   // so changes wait until every read succeeds again.
@@ -210,19 +211,14 @@ function ConnectionPermissions({ companyId, connection }: { companyId: string; c
   };
   return (
     <>
-      {reads.length > 0 ? <ActionBlock title="Reads" entries={reads} enabledIds={enabledIds} askFirstIds={askFirstIds} extraApprovalById={extraApprovalById} disabled={!canConfigure || pending} onChange={change} /> : null}
-      {writes.length > 0 ? <ActionBlock title="Writes" entries={writes} enabledIds={enabledIds} askFirstIds={askFirstIds} extraApprovalById={extraApprovalById} disabled={!canConfigure || pending} onChange={change} /> : null}
+      {reads.length > 0 ? <ActionBlock title={tr("Reads")} entries={reads} enabledIds={enabledIds} askFirstIds={askFirstIds} extraApprovalById={extraApprovalById} disabled={!canConfigure || pending} onChange={change} /> : null}
+      {writes.length > 0 ? <ActionBlock title={tr("Writes")} entries={writes} enabledIds={enabledIds} askFirstIds={askFirstIds} extraApprovalById={extraApprovalById} disabled={!canConfigure || pending} onChange={change} /> : null}
       {stale.length > 0 ? (
-        <p role="status" className="flex flex-wrap items-center gap-x-2 px-4 text-sm text-muted-foreground">
-          Couldn’t refresh these permissions, so changes are paused.
-          <Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={stale.some((query) => query.isFetching)} onClick={() => stale.forEach((query) => void query.refetch())}>
-            Try again
-          </Button>
+        <p role="status" className="flex flex-wrap items-center gap-x-2 px-4 text-sm text-muted-foreground">{tr("Couldn’t refresh these permissions, so changes are paused.")}{" "}<Button type="button" variant="link" size="sm" className="h-auto p-0" disabled={stale.some((query) => query.isFetching)} onClick={() => stale.forEach((query) => void query.refetch())}>{tr("Try again")}{" "}</Button>
         </p>
       ) : null}
       {saveError ? (
-        <p role="alert" className="px-4 text-sm text-destructive">
-          Couldn’t save that. {saveError}
+        <p role="alert" className="px-4 text-sm text-destructive">{tr("Couldn’t save that.")}{" "}{saveError}
         </p>
       ) : null}
     </>
@@ -253,13 +249,11 @@ export function PluginPermissions({
   return (
     <section aria-labelledby="plugin-permissions-title" className="flex flex-col gap-2">
       <div className="flex min-h-8 items-center justify-between gap-4 px-4">
-        <h2 id="plugin-permissions-title" className="text-sm text-muted-foreground">
-          Tool permissions
-        </h2>
+        <h2 id="plugin-permissions-title" className="text-sm text-muted-foreground">{tr("Tool permissions")}{" "}</h2>
         {tools.length > 1 ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="ghost" size="sm" className="-mr-2 h-8 max-w-64 text-muted-foreground" aria-label={`Account: ${accountName(selected)}`}>
+              <Button type="button" variant="ghost" size="sm" className="-mr-2 h-8 max-w-64 text-muted-foreground" aria-label={tr("Account: {{v0}}", { v0: accountName(selected) })}>
                 <span className="truncate">{accountName(selected)}</span>
                 <ChevronDown aria-hidden />
               </Button>
@@ -277,11 +271,8 @@ export function PluginPermissions({
         ) : null}
       </div>
       <ConnectionPermissions key={selected.id} companyId={companyId} connection={selected} />
-      <p className="px-4 text-xs text-muted-foreground">
-        Ask first sends the action to Review before it runs.{" "}
-        <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => onNavigate(`/apps/${selected.id}/permissions`)}>
-          Agent access and more settings
-        </button>
+      <p className="px-4 text-xs text-muted-foreground">{tr("Ask first sends the action to Review before it runs.")}{" "}
+        <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => onNavigate(`/apps/${selected.id}/permissions`)}>{tr("Agent access and more settings")}{" "}</button>
       </p>
     </section>
   );

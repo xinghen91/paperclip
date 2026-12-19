@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Loader2, Square } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -23,8 +24,8 @@ export function ComposerStopButton({
       type="button"
       onClick={onStop}
       disabled={disabled || stopping}
-      title={stopping ? "Stopping…" : "Stop response"}
-      aria-label={stopping ? "Stopping…" : "Stop"}
+      title={stopping ? tr("Stopping…") : tr("Stop response")}
+      aria-label={stopping ? tr("Stopping…") : tr("Stop")}
       className={cn(
         "flex size-8 min-h-8 min-w-8 shrink-0 aspect-square items-center justify-center rounded-full transition-transform hover:scale-105 disabled:scale-100 disabled:opacity-50",
         variant === "secondary"

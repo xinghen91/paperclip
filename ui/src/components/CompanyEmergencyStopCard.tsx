@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import type { CompanyStopStatus } from "@paperclipai/shared";
 import {
@@ -121,13 +122,13 @@ export function CompanyEmergencyStopCard({
             <div>
               <div className="text-sm font-semibold">
                 {isVerified
-                  ? "Company stopped — verified zero active runs, leases, and sandboxes"
+                  ? tr("Company stopped — verified zero active runs, leases, and sandboxes")
                   : isDraining
-                    ? "Emergency STOP in progress — cancelling runs and terminating sandboxes..."
+                    ? tr("Emergency STOP in progress — cancelling runs and terminating sandboxes...")
                     : `Company stopped — ${unconfirmedLeaseCount} provider sandbox termination ${unconfirmedLeaseCount === 1 ? "receipt" : "receipts"} still unconfirmed`}
               </div>
               <div className="mt-0.5 text-xs text-muted-foreground">
-                Persisted across restarts{stoppedAtFormatted ? ` since ${stoppedAtFormatted}` : ""}
+                {tr("Persisted across restarts")}{stoppedAtFormatted ? ` since ${stoppedAtFormatted}` : ""}
                 {status.stopReason ? ` · Reason: ${status.stopReason}` : ""}
               </div>
             </div>
@@ -141,7 +142,7 @@ export function CompanyEmergencyStopCard({
               disabled={isStopping || isResuming}
             >
               <Play className="mr-1.5 h-3.5 w-3.5" />
-              {isResuming ? "Resuming..." : "Resume company"}
+              {isResuming ? tr("Resuming...") : tr("Resume company")}
             </Button>
           )}
         </div>
@@ -153,7 +154,7 @@ export function CompanyEmergencyStopCard({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-muted-foreground">
-                  Execution kill switch
+                  {tr("Execution kill switch")}
                 </span>
                 <Badge
                   variant="outline"
@@ -166,28 +167,28 @@ export function CompanyEmergencyStopCard({
                   )}
                 >
                   {!status.admissionBlocked
-                    ? "Active"
+                    ? tr("Active")
                     : isOtherNonActive
                       ? status.companyStatus === "archived"
-                        ? "Archived"
+                        ? tr("Archived")
                         : `Paused (${status.pauseReason ?? "manual"})`
                       : isDraining
-                        ? "Stopping..."
+                        ? tr("Stopping...")
                         : isVerified
-                          ? "Verified stopped"
+                          ? tr("Verified stopped")
                           : `Stopped (${unconfirmedLeaseCount} unconfirmed)`}
                 </Badge>
               </div>
               <CardTitle className="mt-1 text-base">{companyName}</CardTitle>
               <CardDescription className="mt-1">
-                Blocks all new starts and retries, cancels queued and running work, terminates active Daytona sandboxes, and keeps the UI online so you can verify stop proof.
+                {tr("Blocks all new starts and retries, cancels queued and running work, terminates active Daytona sandboxes, and keeps the UI online so you can verify stop proof.")}
               </CardDescription>
             </div>
 
             {!isStopped && !isOtherNonActive && !confirming && onEmergencyStop && (
               <Button variant="destructive" size="sm" onClick={() => setConfirming(true)} disabled={isStopping}>
                 <OctagonX className="mr-1.5 h-4 w-4" />
-                Emergency STOP
+                {tr("Emergency STOP")}
               </Button>
             )}
           </div>
@@ -198,17 +199,15 @@ export function CompanyEmergencyStopCard({
             <div className="space-y-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-destructive">
                 <AlertOctagon className="h-4 w-4" />
-                Confirm immediate Emergency STOP
+                {tr("Confirm immediate Emergency STOP")}
               </div>
               <p className="text-xs text-muted-foreground">
-                This will immediately block all manual, scheduled, webhook, and retry starts, cancel{" "}
-                <strong>{activeWorkTotal} active</strong> and <strong>{queuedTotal} queued</strong> runs, and terminate{" "}
-                <strong>{status.liveProviderSandboxes} active sandboxes</strong>. The company stays stopped across restarts until you click Resume.
+                {tr("This will immediately block all manual, scheduled, webhook, and retry starts, cancel {{active}} active and {{queued}} queued runs, and terminate {{sandboxes}} active sandboxes. The company stays stopped across restarts until you click Resume.", { active: activeWorkTotal, queued: queuedTotal, sandboxes: status.liveProviderSandboxes })}
               </p>
               <Input
                 value={reasonDraft}
                 onChange={(e) => setReasonDraft(e.target.value)}
-                placeholder="Optional audit reason (e.g., pilot stop verification)"
+                placeholder={tr("Optional audit reason (e.g., pilot stop verification)")}
               />
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -220,10 +219,10 @@ export function CompanyEmergencyStopCard({
                     onEmergencyStop(reasonDraft.trim() || null);
                   }}
                 >
-                  {isStopping ? "Stopping..." : "Stop everything now"}
+                  {isStopping ? tr("Stopping...") : tr("Stop everything now")}
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => setConfirming(false)} disabled={isStopping}>
-                  Cancel
+                  {tr("Cancel")}
                 </Button>
               </div>
             </div>
@@ -238,45 +237,45 @@ export function CompanyEmergencyStopCard({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <div className="text-xs font-medium text-muted-foreground">
-                Live stop-verification proof
+                {tr("Live stop-verification proof")}
               </div>
               {onRefresh && (
                 <Button size="sm" variant="outline" className="h-7 text-xs" onClick={onRefresh} disabled={isRefreshing}>
                   <RefreshCw className={cn("mr-1.5 h-3 w-3", isRefreshing && "animate-spin")} />
-                  {hasUnconfirmedLeases ? "Re-check leases" : "Refresh proof"}
+                  {hasUnconfirmedLeases ? tr("Re-check leases") : tr("Refresh proof")}
                 </Button>
               )}
             </div>
 
             <div className="divide-y divide-border/60 rounded-xl border border-border/70">
               <VerificationRow
-                label="Admission gate (manual, scheduled, webhook, retries)"
+                label={tr("Admission gate (manual, scheduled, webhook, retries)")}
                 value={status.admissionBlocked ? "Blocked · persisted in Postgres" : "Accepting work"}
                 ok={status.admissionBlocked}
                 neutral={!status.admissionBlocked}
               />
               <VerificationRow
-                label="Queued & scheduled-retry runs"
+                label={tr("Queued & scheduled-retry runs")}
                 value={queuedTotal === 0 ? "0 queued" : `${status.queuedRuns} queued · ${status.scheduledRetryRuns} retry`}
                 ok={queuedTotal === 0}
                 neutral={!isStopped}
               />
               <VerificationRow
-                label="Active heartbeat runs & browser sessions"
+                label={tr("Active heartbeat runs & browser sessions")}
                 value={activeWorkTotal === 0 ? "0 active" : `${status.activeRuns} runs · ${status.activeBrowserSessions} browser`}
                 ok={activeWorkTotal === 0}
                 loading={isDraining && activeWorkTotal > 0}
                 neutral={!isStopped}
               />
               <VerificationRow
-                label="Native runner controller leases"
+                label={tr("Native runner controller leases")}
                 value={status.activeControllerLeases === 0 ? "0 active · all finalized" : `${status.activeControllerLeases} held`}
                 ok={status.activeControllerLeases === 0}
                 loading={isDraining && status.activeControllerLeases > 0}
                 neutral={!isStopped}
               />
               <VerificationRow
-                label="Provider sandboxes (Daytona environment_leases)"
+                label={tr("Provider sandboxes (Daytona environment_leases)")}
                 value={
                   unconfirmedLeaseCount === 0
                     ? `0 live · ${status.terminationReceipts} termination ${status.terminationReceipts === 1 ? "receipt" : "receipts"}`

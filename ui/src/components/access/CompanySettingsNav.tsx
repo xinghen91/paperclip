@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo } from "react";
 import { PageTabBar } from "@/components/PageTabBar";
 import { Tabs } from "@/components/ui/tabs";
@@ -185,7 +186,7 @@ export function CompanySettingsNav() {
   return (
     <Tabs value={activeTab} onValueChange={handleTabChange}>
       <PageTabBar
-        items={visibleItems.map(({ value, label }) => ({ value, label }))}
+        items={visibleItems.map(({ value, label }) => ({ value, label: tr(label) }))}
         value={activeTab}
         onValueChange={handleTabChange}
         align="start"

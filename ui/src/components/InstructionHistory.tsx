@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import type { AgentInstructionsFileDetail } from "@paperclipai/shared";
@@ -70,16 +71,14 @@ export function InstructionHistory({
         variant="outline"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-      >
-        History
-      </Button>
+      > {tr("History")} </Button>
       {open && (
         <div className="space-y-3">
           {historyView.kind === "error" && (
             <QueryErrorState
               size="panel"
               error={historyView.error}
-              action="load revision history"
+              action={tr("load revision history")}
               onRetry={historyView.retry}
               retrying={historyView.isFetching}
             />
@@ -88,7 +87,7 @@ export function InstructionHistory({
             <QueryErrorState
               size="panel"
               error={diffView.error}
-              action="load the revision diff"
+              action={tr("load the revision diff")}
               onRetry={diffView.retry}
               retrying={diffView.isFetching}
             />
@@ -97,7 +96,7 @@ export function InstructionHistory({
             <p role="alert" className="text-sm text-destructive">{describeError(restore.error).body}</p>
           )}
           {(historyView.kind === "loading" || historyView.kind === "reconnecting") && (
-            <p role="status" className="text-sm text-muted-foreground">Loading revisions…</p>
+            <p role="status" className="text-sm text-muted-foreground">{tr("Loading revisions…")}</p>
           )}
           {history.data?.pages
             .flatMap((page) => page.revisions)
@@ -114,7 +113,7 @@ export function InstructionHistory({
                 <span className="text-sm text-muted-foreground">
                   {revision.source} ·{" "}
                   {new Date(revision.createdAt).toLocaleString()}
-                  {revision.id === currentRevisionId ? " · Current" : ""}
+                  {revision.id === currentRevisionId ? tr(" · Current") : ""}
                 </span>
               </div>
             ))}
@@ -124,25 +123,21 @@ export function InstructionHistory({
               variant="ghost"
               disabled={history.isFetchingNextPage}
               onClick={() => void history.fetchNextPage()}
-            >
-              Older revisions
-            </Button>
+            >{tr("Older revisions")}{" "}</Button>
           )}
           {diff.data && (
             <>
-              <p className="text-sm text-muted-foreground">Selected revision</p>
+              <p className="text-sm text-muted-foreground">{tr("Selected revision")}</p>
               <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>
                 {diff.data.from.content}
               </pre>
-              <p className="text-sm text-muted-foreground">
-                Changes from selected revision to current
-              </p>
+              <p className="text-sm text-muted-foreground">{tr("Changes from selected revision to current")}{" "}</p>
               <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>
                 {diff.data.removed && `Removed:\n${diff.data.removed}\n`}
                 {diff.data.added && `Added:\n${diff.data.added}`}
                 {!diff.data.removed &&
                   !diff.data.added &&
-                  "No content changes."}
+                  tr("No content changes.")}
               </pre>
               <Button
                 type="button"
@@ -152,13 +147,9 @@ export function InstructionHistory({
                   selected === currentRevisionId
                 }
                 onClick={() => restore.mutate()}
-              >
-                Restore as new revision
-              </Button>
+              >{tr("Restore as new revision")}{" "}</Button>
               {disabled && (
-                <p className="text-sm text-muted-foreground">
-                  Save or cancel your edits before restoring.
-                </p>
+                <p className="text-sm text-muted-foreground">{tr("Save or cancel your edits before restoring.")}{" "}</p>
               )}
             </>
           )}

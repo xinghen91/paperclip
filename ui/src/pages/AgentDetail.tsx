@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { describeError } from "../api/errors";
@@ -787,7 +788,7 @@ export function AgentDetail() {
     onError: (err) => {
       const message = describeError(err).body;
       setActionError(message);
-      pushToast({ title: "Could not finish setup", body: message, tone: "error" });
+      pushToast({ title: tr("Could not finish setup"), body: message, tone: "error" });
     },
   });
 
@@ -820,7 +821,7 @@ export function AgentDetail() {
 
   useEffect(() => {
     const crumbs: { label: string; href?: string }[] = [
-      { label: "Agents", href: "/agents" },
+      { label: tr("Agents"), href: "/agents" },
     ];
     const agentName = agent?.name ?? routeAgentRef ?? "Agent";
     if (activeView === "overview" && !urlRunId) {
@@ -828,10 +829,10 @@ export function AgentDetail() {
     } else {
       crumbs.push({ label: agentName, href: agentDetailHref(canonicalAgentRef) });
       if (urlRunId) {
-        crumbs.push({ label: "Runs", href: agentDetailHref(canonicalAgentRef, "runs") });
+        crumbs.push({ label: tr("Runs"), href: agentDetailHref(canonicalAgentRef, "runs") });
         crumbs.push({ label: `Run ${urlRunId.slice(0, 8)}` });
       } else {
-        crumbs.push({ label: agentDetailViewLabel(activeView === "run-detail" ? "overview" : activeView) });
+        crumbs.push({ label: tr(agentDetailViewLabel(activeView === "run-detail" ? "overview" : activeView)) });
       }
     }
     setBreadcrumbs(crumbs);
@@ -954,7 +955,7 @@ export function AgentDetail() {
 
   if (isLoading || agentView.kind === "reconnecting") return <PageSkeleton variant="detail" />;
   if (agentView.kind === "error") {
-    return <QueryErrorState size="page" error={error} action="load this agent" onRetry={agentView.retry} retrying={agentView.isFetching} />;
+    return <QueryErrorState size="page" error={error} action={tr("load this agent")} onRetry={agentView.retry} retrying={agentView.isFetching} />;
   }
   if (!agent) return null;
   if (isRedirectingToDefaultTab) {
@@ -991,9 +992,7 @@ export function AgentDetail() {
     <div className={cn("agent-settings-content mx-auto max-w-5xl space-y-8", `agent-settings-${activeView}`, showConfigActionBar && "agent-settings-with-save-bar")}>
       {showLeftAgentNotice ? (
         <div className={`flex flex-wrap items-center gap-3 border ${uiStyle("border-yellow-300/35 bg-yellow-300/10 px-3 py-2 text-sm text-yellow-900 dark:text-yellow-100", "border-warning/30 bg-warning-surface px-3 py-2 text-sm text-warning")}`}>
-          <p className="min-w-0 flex-1">
-            You left this agent. It no longer appears in your sidebar.
-          </p>
+          <p className="min-w-0 flex-1">{tr("You left this agent. It no longer appears in your sidebar.")}{" "}</p>
           <MembershipAction
             compact
             state="left"
@@ -1016,7 +1015,7 @@ export function AgentDetail() {
           <button
             type="button"
             className={uiStyle("h-6 w-6 shrink-0 text-yellow-900/70 hover:text-yellow-900 dark:text-yellow-100/70 dark:hover:text-yellow-100", "h-6 w-6 shrink-0 text-warning hover:text-foreground")}
-            aria-label="Dismiss agent membership notice"
+            aria-label={tr("Dismiss agent membership notice")}
             onClick={() => setDismissedLeftAgentIds((current) => new Set(current).add(agent.id))}
           >
             ×
@@ -1027,7 +1026,7 @@ export function AgentDetail() {
         <div className={`flex items-start gap-3 border ${uiStyle("border-amber-300/35 bg-amber-300/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100", "border-warning/30 bg-warning-surface px-3 py-2 text-sm text-warning")}`}>
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="min-w-0 space-y-1">
-            <p className="font-medium">Escalation path is paused</p>
+            <p className="font-medium">{tr("Escalation path is paused")}</p>
             <p className={uiStyle("text-amber-900/90 dark:text-amber-100/90", "text-warning")}>{pausedEscalationWarning}</p>
           </div>
         </div>
@@ -1036,9 +1035,9 @@ export function AgentDetail() {
         <div className={`flex items-start gap-3 border ${uiStyle("border-amber-300/35 bg-amber-300/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100", "border-warning/30 bg-warning-surface px-3 py-2 text-sm text-warning")}`}>
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="min-w-0 space-y-1">
-            <p className="font-medium">Invalid reporting chain</p>
+            <p className="font-medium">{tr("Invalid reporting chain")}</p>
             <p className={uiStyle("text-amber-900/90 dark:text-amber-100/90", "text-warning")}>
-              {agent.name} cannot accept tasks or start runs until its reporting chain is repaired.
+              {tr("{{name}} cannot accept tasks or start runs until its reporting chain is repaired.", { name: agent.name })}
             </p>
             <p className={`break-words font-mono text-xs ${uiStyle("text-amber-900/80 dark:text-amber-100/80", "text-warning")}`}>
               {formatOrgChainHealthPath(agent)}
@@ -1047,7 +1046,7 @@ export function AgentDetail() {
               <p className={uiStyle("text-amber-900/85 dark:text-amber-100/85", "text-warning")}>{agent.orgChainHealth.repairGuidance}</p>
             ) : (
               <p className={uiStyle("text-amber-900/85 dark:text-amber-100/85", "text-warning")}>
-                Assign this agent to an active manager/root, or explicitly pause or terminate the affected agent/subtree.
+                {tr("Assign this agent to an active manager/root, or explicitly pause or terminate the affected agent/subtree.")}
               </p>
             )}
           </div>
@@ -1055,7 +1054,7 @@ export function AgentDetail() {
       ) : null}
       {/* Header */}
       <header className="agent-character-header flex items-center gap-2">
-        <div role="img" aria-label={`${agent.name} avatar`} className="relative shrink-0">
+        <div role="img" aria-label={tr("{{v0}} avatar", { v0: agent.name })} className="relative shrink-0">
           <AgentCharacter agent={agent} state={characterState === "rest" ? "idle" : characterState} size={128} className="agent-header-character" transitionStates trackingScope="page" followCursor />
           {sleeping && !agent.appearance?.customAvatarAssetId && <SleepingZs />}
         </div>
@@ -1065,7 +1064,7 @@ export function AgentDetail() {
               as="h1"
               value={agent.name}
               fitContent
-              placeholder="Agent name"
+              placeholder={tr("Agent name")}
               className="min-w-0 truncate text-2xl font-semibold leading-8 text-foreground"
               onSave={(name) => saveHeaderField({ name })}
             />
@@ -1075,7 +1074,7 @@ export function AgentDetail() {
           <div className="mt-1 flex min-w-0 items-center gap-2 text-sm leading-5 text-muted-foreground">
             <Link
               to={agentDetailHref(canonicalAgentRef, "runtime")}
-              aria-label={`Open ${headerManagedHarness?.label ?? getAdapterDisplay(agentDisplayAdapterType(agent)).label} harness settings`}
+              aria-label={tr("Open {{v0}} harness settings", { v0: headerManagedHarness?.label ?? getAdapterDisplay(agentDisplayAdapterType(agent)).label })}
               className="flex shrink-0 items-center gap-1 rounded-sm no-underline transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {headerManagedHarness ? (
@@ -1115,21 +1114,21 @@ export function AgentDetail() {
             disabled={previewPending}
             onClick={() => setPreviewPhase(previewPhase === "paused" ? "resuming" : "pausing")}
           >
-            {previewPhase === "paused" || previewPhase === "resuming" ? "Preview resume" : "Preview pause"}
+            {previewPhase === "paused" || previewPhase === "resuming" ? tr("Preview resume") : tr("Preview pause")}
           </Button>
         ) : <AgentActionButtons
           agent={currentAgent}
           companyId={resolvedCompanyId}
-          assignLabel="New task"
+          assignLabel={tr("New task")}
           size="default"
           assignIcon={Paperclip}
           showChat
           showStatus={false}
           workActionsInMenu
-          menuItems={[{ label: "Agent history", icon: HistoryIcon, onSelect: () => setHistoryOpen(true) }]}
+          menuItems={[{ label: tr("Agent history"), icon: HistoryIcon, onSelect: () => setHistoryOpen(true) }]}
           actionsDisabled={agentAction.isPending || (activeView === "advanced" && configSaving)}
           workActionsDisabled={hasInvalidOrgChain}
-          workActionsDisabledReason="Repair this agent's reporting chain before assigning tasks or starting runs"
+          workActionsDisabledReason={tr("Repair this agent's reporting chain before assigning tasks or starting runs")}
           hasPendingNavigationChanges={configDirty}
           onBeforeNavigate={prepareAgentNavigation}
           onActionError={setActionError}
@@ -1138,13 +1137,12 @@ export function AgentDetail() {
           pauseConfirm={
             builtInState
               ? {
-                  title: `Pause the ${builtInState.definition.displayName}?`,
+                  title: tr("Pause the {{v0}}?", { v0: builtInState.definition.displayName }),
                   description: (
                     <>
-                      {builtInFeatureLabel} depends on this agent. While paused,{" "}
-                      {builtInFeatureLabel.toLowerCase()} generation is skipped and the{" "}
-                      {builtInFeatureLabel} page shows a warning.
-                    </>
+                      {builtInFeatureLabel}{" "}{tr("depends on this agent. While paused,")}{" "}
+                      {builtInFeatureLabel.toLowerCase()}{" "}{tr("generation is skipped and the")}{" "}
+                      {builtInFeatureLabel}{" "}{tr("page shows a warning.")}</>
                   ),
                 }
               : undefined
@@ -1159,7 +1157,7 @@ export function AgentDetail() {
                 <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full ${uiStyle("bg-blue-400", "bg-interactive")} opacity-75`} />
                 <span className={uiStyle("relative inline-flex rounded-full h-2 w-2 bg-blue-500", "relative inline-flex rounded-full h-2 w-2 bg-interactive")} />
               </span>
-              <span className={`text-(length:--text-micro) font-medium ${uiStyle("text-blue-600 dark:text-blue-400", "text-info")}`}>Live</span>
+              <span className={`text-(length:--text-micro) font-medium ${uiStyle("text-blue-600 dark:text-blue-400", "text-info")}`}>{tr("Live")}</span>
             </Link>
           )}
         </AgentActionButtons>}
@@ -1168,13 +1166,11 @@ export function AgentDetail() {
       <AlertDialog open={pendingLeave !== null} onOpenChange={(open) => (open ? undefined : setPendingLeave(null))}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
-            <AlertDialogDescription>
-              You have unsaved changes to {agent.name}&rsquo;s {activeView === "runtime" ? "harness settings" : activeView === "secrets" ? "secrets and variables" : activeView === "advanced" ? "configuration" : "instructions"}. If you continue, they&rsquo;ll be lost.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{tr("Discard unsaved changes?")}</AlertDialogTitle>
+            <AlertDialogDescription>{tr("You have unsaved changes to")}{" "}{agent.name}&rsquo;s {activeView === "runtime" ? tr("harness settings") : activeView === "secrets" ? tr("secrets and variables") : activeView === "advanced" ? tr("configuration") : tr("instructions")}{tr(". If you continue, they’ll be lost.")}{" "}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="sm:justify-between">
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogCancel>{tr("Keep editing")}</AlertDialogCancel>
             <AlertDialogAction
               className={`bg-destructive ${uiStyle("text-white", "text-destructive-foreground")} hover:bg-destructive/90`}
               onClick={() => {
@@ -1189,9 +1185,7 @@ export function AgentDetail() {
                   leaveBypassRef.current = false;
                 }
               }}
-            >
-              Discard changes
-            </AlertDialogAction>
+            >{tr("Discard changes")}{" "}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -1199,7 +1193,7 @@ export function AgentDetail() {
       {builtInState && (
         <InlineBanner
           tone="info"
-          title="Built-in agent"
+          title={tr("Built-in agent")}
           actions={
             <Button
               variant="outline"
@@ -1207,13 +1201,10 @@ export function AgentDetail() {
               onClick={() => resetBuiltIn.mutate()}
               disabled={resetBuiltIn.isPending}
             >
-              {resetBuiltIn.isPending ? "Resetting…" : "Reset to defaults"}
+              {resetBuiltIn.isPending ? tr("Resetting…") : tr("Reset to defaults")}
             </Button>
           }
-        >
-          Ships with Paperclip and powers <strong>{builtInFeatureLabel}</strong>. Configure it like
-          any agent — model, instructions, budget. It can be paused but not deleted; pausing it
-          pauses {builtInFeatureLabel}.
+        >{tr("Ships with Paperclip and powers")}{" "}<strong>{builtInFeatureLabel}</strong>{tr(". Configure it like any agent — model, instructions, budget. It can be paused but not deleted; pausing it pauses")}{" "}{builtInFeatureLabel}.
         </InlineBanner>
       )}
 
@@ -1248,7 +1239,7 @@ export function AgentDetail() {
       {isNeedsSetup && (
         <InlineBanner
           tone="info"
-          title="Finish agent setup"
+          title={tr("Finish agent setup")}
           actions={
             activeView === "runtime" ? (
               <Button
@@ -1256,23 +1247,19 @@ export function AgentDetail() {
                 onClick={() => finishSetup.mutate()}
                 disabled={finishSetup.isPending || configSaving}
               >
-                {finishSetup.isPending ? "Finishing…" : "Finish setup"}
+                {finishSetup.isPending ? tr("Finishing…") : tr("Finish setup")}
               </Button>
             ) : (
               <Button variant="outline" size="sm" asChild>
-                <Link to={`/agents/${canonicalAgentRef}/runtime`}>
-                  Configure harness
-                </Link>
+                <Link to={`/agents/${canonicalAgentRef}/runtime`}>{tr("Configure harness")}</Link>
               </Button>
             )
           }
-        >
-          This agent is paused until setup is finished. Review its harness settings below, then finish setup to activate it.
-        </InlineBanner>
+        >{tr("This agent is paused until setup is finished. Review its harness settings below, then finish setup to activate it.")}{" "}</InlineBanner>
       )}
       {isPendingApproval && (
         <div className={`flex flex-wrap items-center gap-3 rounded-md border ${uiStyle("border-amber-300/60 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-400/40 dark:bg-amber-950/30 dark:text-amber-200", "border-warning/30 bg-warning-surface px-3 py-2 text-sm text-warning")}`}>
-          <span>This agent is awaiting approval. It can run once approved.</span>
+          <span>{tr("This agent is awaiting approval. It can run once approved.")}</span>
           <Button
             variant="outline"
             size="sm"
@@ -1280,16 +1267,16 @@ export function AgentDetail() {
             disabled={agentAction.isPending}
           >
             <CheckCircle2 className="h-3.5 w-3.5 sm:mr-1" />
-            <span>Approve agent</span>
+            <span>{tr("Approve agent")}</span>
           </Button>
         </div>
       )}
 
       {activeView !== "run-detail" && activeView !== "channels" && !UNTITLED_AGENT_VIEWS.has(activeView) ? (
         <div className="mb-4 space-y-1">
-          <h2 className="text-lg font-semibold text-foreground">{agentDetailViewLabel(activeView)}</h2>
+          <h2 className="text-lg font-semibold text-foreground">{tr(agentDetailViewLabel(activeView))}</h2>
           {agentViewDescription(activeView, agent.name) ? (
-            <p className="text-sm text-muted-foreground">{agentViewDescription(activeView, agent.name)}</p>
+            <p className="text-sm text-muted-foreground">{tr(agentViewDescription(activeView, agent.name) ?? "")}</p>
           ) : null}
         </div>
       ) : null}
@@ -1405,7 +1392,7 @@ export function AgentDetail() {
       )}
 
       {activeView === "advanced" && (
-        <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading configuration…</p>}>
+        <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">{tr("Loading configuration…")}</p>}>
           <AgentAdvancedTab key={agent.id} agent={agent} onDirtyChange={setConfigDirty} onSavingChange={setConfigSaving}
             onSaved={updated => {
               const nextRef = agentRouteRef(updated);
@@ -1564,7 +1551,7 @@ function LatestRunCard({
                 <span className={uiStyle("relative inline-flex rounded-full h-2 w-2 bg-blue-500", "relative inline-flex rounded-full h-2 w-2 bg-interactive")} />
               </span>
             )}
-            <span>{isLive ? "Live Run" : "Latest Run"}</span>
+            <span>{isLive ? tr("Live Run") : tr("Latest Run")}</span>
             <span className="font-mono text-xs font-normal text-muted-foreground">
               &middot; {run.id.slice(0, 8)}
             </span>
@@ -1676,72 +1663,70 @@ export function AgentOverview({
         <AgentMetricTile
           icon={ActivityIcon}
           value={activitySummary.isLoading ? "–" : formatWindowCount(activityThisWeek)}
-          label="Activity"
-          description="Events this week"
+          label={tr("Activity")}
+          description={tr("Events this week")}
           to={agentDetailHref(agentRef, "activity")}
         />
         <AgentMetricTile
           icon={PlayCircle}
           value={formatWindowCount(runsThisWeek)}
-          label="Runs"
-          description={`${formatWindowCount(recentFailures)} failed in the last 2 days`}
+          label={tr("Runs")}
+          description={tr("{{v0}} failed in the last 2 days", { v0: formatWindowCount(recentFailures) })}
           to={agentDetailHref(agentRef, "runs")}
         />
         <AgentMetricTile
           icon={ReceiptText}
           value={formatCents(spent)}
-          label="Costs"
-          description="Month to date"
+          label={tr("Costs")}
+          description={tr("Month to date")}
           to={agentDetailHref(agentRef, "costs")}
         />
         <AgentMetricTile
           icon={Gauge}
           value={budgetPercent === null ? "–" : `${budgetPercent}%`}
-          label="Budget used"
-          description={budgetPercent === null ? "No monthly budget set" : `of ${formatCents(budget)} this month`}
+          label={tr("Budget used")}
+          description={budgetPercent === null ? tr("No monthly budget set") : tr("of {{amount}} this month", { amount: formatCents(budget) })}
           to={agentDetailHref(agentRef, "budgets")}
         />
-        <AgentPanel title="Profile" className="min-h-(--agent-detail-tile-min-h) sm:col-span-2" aria-label="Profile"
+        <AgentPanel title={tr("Profile")} className="min-h-(--agent-detail-tile-min-h) sm:col-span-2" aria-label={tr("Profile")}
           meta={<span className={creatorFailed ? "text-destructive" : undefined}>
-            {creatorFailed ? "Could not load creator" : creatorLabel ? `Created by ${creatorLabel} · ${formatDate(agent.createdAt)}` : `Created ${formatDate(agent.createdAt)}`}
+            {creatorFailed ? tr("Could not load creator") : creatorLabel ? tr("Created by {{name}} · {{date}}", { name: creatorLabel, date: formatDate(agent.createdAt) }) : tr("Created {{date}}", { date: formatDate(agent.createdAt) })}
           </span>}>
           <div className="flex flex-col pb-3">
             <AgentReportingManager key={agent.id} agent={agent} />
             {directReports.length > 0 && <div className="flex flex-col gap-1.5 px-(--agent-detail-module-inset) py-1.5 text-sm">
-              <span className="text-muted-foreground">Direct reports:</span>
+              <span className="text-muted-foreground">{tr("Direct reports:")}</span>
               <AgentDirectReports reports={directReports} />
             </div>}
 
           </div>
         </AgentPanel>
         <AgentPanel
-          title="Skills"
-          meta={<span>{skillNames.length} enabled</span>}
+          title={tr("Skills")}
+          meta={<span>{tr("{{count}} enabled", { count: skillNames.length })}</span>}
           className="min-h-(--agent-detail-tile-min-h) sm:col-span-2"
-          aria-label="Skills"
+          aria-label={tr("Skills")}
         >
           <div className="flex flex-wrap gap-1.5 px-(--agent-detail-module-inset) pt-1 pb-(--agent-detail-module-inset)">
             {skillNames.map((name) => <AgentChip key={name} className="h-7 px-2">{name}</AgentChip>)}
             <Link to={agentDetailHref(agentRef, "skills")} className="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-border px-2 py-1 text-sm text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-foreground">
-              Explore skills <ArrowUpRight className="size-3.5" aria-hidden />
+              {tr("Explore skills")} <ArrowUpRight className="size-3.5" aria-hidden />
             </Link>
           </div>
         </AgentPanel>
       </div>
 
-      <section className="flex flex-col gap-3" aria-label="Recent tasks">
+      <section className="flex flex-col gap-3" aria-label={tr("Recent tasks")}>
         <AgentSectionHeading
-          title="Recent tasks"
+          title={tr("Recent tasks")}
           action={
-            <Link to={`/issues?participantAgentId=${agent.id}`} className="text-xs text-muted-foreground no-underline transition-colors hover:text-foreground">
-              See all tasks
-            </Link>
+            <Link to={`/issues?participantAgentId=${agent.id}`} className="text-xs text-muted-foreground no-underline transition-colors hover:text-foreground">{tr("See all tasks")}</Link>
           }
         />
         {assignedIssues.length === 0 ? (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">Start with a suggested task</p>
-            <ul className="overflow-hidden rounded-lg border border-border bg-(--agent-detail-tile) divide-y divide-dashed divide-border" aria-label="Suggested tasks">
+            <p className="text-sm text-muted-foreground">{tr("Start with a suggested task")}</p>
+            <ul className="overflow-hidden rounded-lg border border-border bg-(--agent-detail-tile) divide-y divide-dashed divide-border" aria-label={tr("Suggested tasks")}>
               {taskSuggestions.map((title) => (
                 <li key={title}>
                   <button
@@ -1750,7 +1735,7 @@ export function AgentOverview({
                     onClick={() => openNewIssue({ title, assigneeAgentId: agent.id })}
                   >
                     <Paperclip className="size-4 shrink-0" aria-hidden />
-                    <span className="min-w-0 flex-1">{title}</span>
+                    <span className="min-w-0 flex-1">{tr(title)}</span>
                     <ChevronRight className="size-4 shrink-0" aria-hidden />
                   </button>
                 </li>
@@ -1798,11 +1783,11 @@ export function AgentRevisionsTab({
   return (
     <div className="max-w-3xl space-y-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-medium">Configuration Revisions</h3>
-        <span className="text-xs text-muted-foreground">{configRevisions?.length ?? 0} total</span>
+        <h3 className="text-sm font-medium">{tr("Configuration Revisions")}</h3>
+        <span className="text-xs text-muted-foreground">{configRevisions?.length ?? 0} {tr("total")}</span>
       </div>
       {(configRevisions ?? []).length === 0 ? (
-        <p className="text-sm text-muted-foreground">No configuration revisions yet.</p>
+        <p className="text-sm text-muted-foreground">{tr("No configuration revisions yet.")}</p>
       ) : (
         <div className="space-y-2">
           {(configRevisions ?? []).map((revision) => (
@@ -1820,12 +1805,9 @@ export function AgentRevisionsTab({
                   variant="outline"
                   onClick={() => rollbackConfig.mutate(revision.id)}
                   disabled={rollbackConfig.isPending}
-                >
-                  Restore
-                </Button>
+                > {tr("Restore")} </Button>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Changed: {revision.changedKeys.length > 0 ? revision.changedKeys.join(", ") : "no tracked changes"}
+              <p className="text-xs text-muted-foreground">{tr("Changed:")}{" "}{revision.changedKeys.length > 0 ? revision.changedKeys.join(", ") : "no tracked changes"}
               </p>
             </div>
           ))}
@@ -1911,7 +1893,7 @@ export function ConfigurationTab({
         || !syncAgentRouteAfterRename(queryClient, navigate, target, updated, urlTab ?? content)) {
         queryClient.invalidateQueries({ queryKey: queryKeys.agents.detail(target.urlKey) });
       }
-      pushToast({ title: "Agent saved", tone: updated.configurationWarnings?.length ? "warn" : "success",
+      pushToast({ title: tr("Agent saved"), tone: updated.configurationWarnings?.length ? "warn" : "success",
         body: updated.configurationWarnings?.map(warning => warning.message).join("\n") });
     },
     onError: (err) => {
@@ -1922,7 +1904,7 @@ export function ConfigurationTab({
           : err instanceof Error
             ? err.message
             : "Could not save agent";
-      pushToast({ title: "Save failed", body: message, tone: "error" });
+      pushToast({ title: tr("Save failed"), body: message, tone: "error" });
     },
   });
 
@@ -1950,7 +1932,7 @@ export function ConfigurationTab({
   const canAssignTasks = Boolean(agent.access?.canAssignTasks);
   const taskAssignSource = agent.access?.taskAssignSource ?? "none";
   const taskAssignLocked = agent.role === "ceo" || canCreateAgents;
-  const taskAssignHint =
+  const taskAssignHint = tr(
     taskAssignSource === "ceo_role"
       ? "Enabled automatically for CEO agents."
       : taskAssignSource === "agent_creator"
@@ -1959,7 +1941,8 @@ export function ConfigurationTab({
           ? "Enabled via explicit organization permission grant."
           : taskAssignSource === "simple_default"
             ? "Enabled by simple organization-wide task assignment defaults."
-            : "Disabled unless explicitly granted.";
+            : "Disabled unless explicitly granted.",
+  );
 
   return (
     <div className={cn("agent-settings-form", content === "permissions" ? "flex flex-col gap-(--agent-detail-module-gap)" : "space-y-6")}>
@@ -2011,17 +1994,15 @@ export function ConfigurationTab({
         }
       /> : null}
 
-      {content === "permissions" ? <AgentPanel title="Capabilities" aria-label="Capabilities">
+      {content === "permissions" ? <AgentPanel title={tr("Capabilities")} aria-label={tr("Capabilities")}>
         <div className="flex flex-col pb-3">
           <div className="flex min-h-11 items-center justify-between gap-4 px-(--agent-detail-module-inset) py-2 text-sm">
             <div className="space-y-1">
-              <div>Can create new agents</div>
-              <p className="text-xs text-muted-foreground">
-                Lets this agent create or hire agents. This also grants task assignment authority.
-              </p>
+              <div>{tr("Can create new agents")}</div>
+              <p className="text-xs text-muted-foreground">{tr("Lets this agent create or hire agents. This also grants task assignment authority.")}{" "}</p>
             </div>
             <ToggleSwitch
-              aria-label={uiRefresh ? "Can create new agents" : undefined}
+              aria-label={uiRefresh ? tr("Can create new agents") : undefined}
               checked={canCreateAgents}
               onCheckedChange={() =>
                 updatePermissions.mutate({
@@ -2035,13 +2016,11 @@ export function ConfigurationTab({
           </div>
           <div className="flex min-h-11 items-center justify-between gap-4 px-(--agent-detail-module-inset) py-2 text-sm">
             <div className="space-y-1">
-              <div>Can create/import skills</div>
-              <p className="text-xs text-muted-foreground">
-                Lets this agent install, import, create, and scan organization skills without creating agents.
-              </p>
+              <div>{tr("Can create/import skills")}</div>
+              <p className="text-xs text-muted-foreground">{tr("Lets this agent install, import, create, and scan organization skills without creating agents.")}{" "}</p>
             </div>
             <ToggleSwitch
-              aria-label={uiRefresh ? "Can create/import skills" : undefined}
+              aria-label={uiRefresh ? tr("Can create/import skills") : undefined}
               checked={canCreateSkills}
               onCheckedChange={() =>
                 updatePermissions.mutate({
@@ -2055,13 +2034,13 @@ export function ConfigurationTab({
           </div>
           <div className="flex min-h-11 items-center justify-between gap-4 px-(--agent-detail-module-inset) py-2 text-sm">
             <div className="space-y-1">
-              <div>Can assign tasks</div>
+              <div>{tr("Can assign tasks")}</div>
               <p className="text-xs text-muted-foreground">
                 {taskAssignHint}
               </p>
             </div>
             <ToggleSwitch
-              aria-label={uiRefresh ? "Can assign tasks" : undefined}
+              aria-label={uiRefresh ? tr("Can assign tasks") : undefined}
               checked={canAssignTasks}
               onCheckedChange={() =>
                 updatePermissions.mutate({
@@ -2805,9 +2784,7 @@ export function PromptsTab({
   if (!isLocal) {
     return (
       <div className="max-w-3xl">
-        <p className="text-sm text-muted-foreground">
-          Instructions bundles are only available for local adapters.
-        </p>
+        <p className="text-sm text-muted-foreground">{tr("Instructions bundles are only available for local adapters.")}{" "}</p>
       </div>
     );
   }
@@ -2823,11 +2800,8 @@ export function PromptsTab({
     return (
       <div className="space-y-3">
         <p role="alert" className="text-sm text-destructive">
-          {loadError.title}. {loadError.body} Editing is unavailable until they load.
-        </p>
-        <Button type="button" variant="outline" size="sm" disabled={bundleFetching} onClick={() => void refetchBundle()}>
-          Retry
-        </Button>
+          {loadError.title}. {loadError.body}{" "}{tr("Editing is unavailable until they load.")}{" "}</p>
+        <Button type="button" variant="outline" size="sm" disabled={bundleFetching} onClick={() => void refetchBundle()}> {tr("Retry")} </Button>
       </div>
     );
   }
@@ -2843,9 +2817,7 @@ export function PromptsTab({
           ))}
         </div>
       )}
-      {showSaveNotice && <p className="text-xs text-muted-foreground">
-        Saved instructions affect the next run. Active runs keep the instructions they started with, and instruction changes may start a fresh adapter session.
-      </p>}
+      {showSaveNotice && <p className="text-xs text-muted-foreground">{tr("Saved instructions affect the next run. Active runs keep the instructions they started with, and instruction changes may start a fresh adapter session.")}{" "}</p>}
 
       <InstructionsBundleSettings
         agentId={agent.id}
@@ -2873,14 +2845,14 @@ export function PromptsTab({
           isMobile && !showFilePanel && "hidden",
         )}>
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-semibold text-foreground">Files</h4>
+            <h4 className="text-sm font-semibold text-foreground">{tr("Files")}</h4>
             <div className="flex items-center gap-1">
               {(
                 <Button
                   type="button"
                   size="icon-xs"
                   variant="ghost"
-                  aria-label="Add agent file"
+                  aria-label={tr("Add agent file")}
                   disabled={isSaving}
                   onClick={() => {
                     if (isDirty && !window.confirm(DISCARD_AGENT_CONFIG_CHANGES_MESSAGE)) return;
@@ -2952,19 +2924,15 @@ export function PromptsTab({
                 return (
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <span className={`ml-3 shrink-0 rounded border ${uiStyle("border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200", "border-warning/30 bg-warning-surface text-warning")} px-1.5 py-0.5 text-(length:--text-nano) uppercase tracking-wide cursor-help`}>
-                        virtual file
-                      </span>
+                      <span className={`ml-3 shrink-0 rounded border ${uiStyle("border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200", "border-warning/30 bg-warning-surface text-warning")} px-1.5 py-0.5 text-(length:--text-nano) uppercase tracking-wide cursor-help`}>{tr("virtual file")}</span>
                     </TooltipTrigger>
-                    <TooltipContent side="right" sideOffset={4}>
-                      Legacy inline prompt — this deprecated virtual file preserves the old promptTemplate content
-                    </TooltipContent>
+                    <TooltipContent side="right" sideOffset={4}>{tr("Legacy inline prompt — this deprecated virtual file preserves the old promptTemplate content")}</TooltipContent>
                   </Tooltip>
                 );
               }
               return (
                 <span className={cn("ml-3 shrink-0 rounded text-muted-foreground px-1.5 py-0.5 font-sans text-(length:--text-nano) uppercase tracking-wide", file.isEntryFile && "bg-(--agent-detail-tile-chip)")}>
-                  {file.isEntryFile ? "ROOT" : `${file.size}b`}
+                  {file.isEntryFile ? tr("ROOT") : `${file.size}b`}
                 </span>
               );
             }}
@@ -2997,7 +2965,7 @@ export function PromptsTab({
                 <div className="agent-identity-file-heading flex min-w-0 items-center gap-2">
                   {editingFileName ? (
                     <div className="agent-identity-preview-title flex min-w-0 items-baseline font-mono text-(length:--agent-identity-preview-title-size)">
-                      <input ref={fileNameInputRef} aria-label="Markdown file name" autoFocus
+                      <input ref={fileNameInputRef} aria-label={tr("Markdown file name")} autoFocus
                         value={fileNameDraft === null && pendingFiles.includes(selectedOrEntryFile) ? "" : namingPrefix}
                         placeholder={selectedOrEntryFile.replace(/\.md$/i, "")}
                         aria-invalid={fileNameInvalid || undefined}
@@ -3010,32 +2978,32 @@ export function PromptsTab({
                           if (event.key === "Escape") { setFileNameDraft(null); setEditingFileName(false); setFileNameError(null); }
                         }}
                       />
-                      <span className="text-muted-foreground/50">.md</span>
+                      <span className="text-muted-foreground/50">{tr(".md")}</span>
                     </div>
                   ) : (
                     <button type="button" disabled={isSaving || Boolean(candidateRunId) || selectedFileSummary?.deprecated || selectedFileDetail?.binary || !selectedOrEntryFile.endsWith(".md")}
-                      aria-label={`Rename ${displayedFilePath}`} onClick={() => setEditingFileName(true)}
+                      aria-label={tr("Rename {{v0}}", { v0: displayedFilePath })} onClick={() => setEditingFileName(true)}
                       className={cn("agent-identity-preview-title min-w-0 truncate rounded font-mono text-(length:--agent-identity-preview-title-size) text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", pendingFiles.includes(selectedOrEntryFile) ? "italic text-muted-foreground/60" : "text-foreground")}>
                       {displayedFilePath}
                     </button>
                   )}
-                  <AgentChip>{currentMode === "external" ? "Managed externally" : "Managed by you"}</AgentChip>
+                  <AgentChip>{currentMode === "external" ? tr("Managed externally") : tr("Managed by you")}</AgentChip>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {selectedFileExists
                     ? selectedFileSummary?.deprecated
-                      ? "Deprecated virtual file"
+                      ? tr("Deprecated virtual file")
                       : instructionFileDateLabel(selectedFileDetail ?? selectedFileSummary)
                     : deletedFileConflict
-                      ? "Removed from this bundle"
-                      : "New file in this bundle"}
+                      ? tr("Removed from this bundle")
+                      : tr("New file in this bundle")}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <span role="status" aria-hidden={!copyVisible} className={cn("agent-file-copy-notice flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground", !copyVisible && "opacity-0", copyNotice === "error" && "text-destructive")}>
                 {copyNotice === "copied" && <CheckCircle2 className="size-3.5" aria-hidden />}
-                {copyNotice === "copied" ? "File copied" : copyNotice === "error" ? "Copy failed" : null}
+                {copyNotice === "copied" ? tr("File copied") : copyNotice === "error" ? tr("Copy failed") : null}
               </span>
               <Button
                 type="button"
@@ -3043,8 +3011,8 @@ export function PromptsTab({
                 size="icon-xs"
                 className={cn("size-8", instructionMode === "edit" && "bg-(--agent-detail-tile-chip) text-foreground")}
                 aria-pressed={instructionMode === "edit"}
-                aria-label={instructionMode === "edit" ? `Stop editing ${selectedOrEntryFile}` : `Edit ${selectedOrEntryFile}`}
-                title={instructionMode === "edit" ? "Stop editing" : "Edit"}
+                aria-label={instructionMode === "edit" ? tr("Stop editing {{v0}}", { v0: selectedOrEntryFile }) : tr("Edit {{v0}}", { v0: selectedOrEntryFile })}
+                title={instructionMode === "edit" ? tr("Stop editing") : tr("Edit")}
                 disabled={!canEditSelectedFile}
                 onMouseEnter={() => { if (selectedFileKind === "markdown") preloadMarkdownEditor(); }}
                 onFocus={() => { if (selectedFileKind === "markdown") preloadMarkdownEditor(); }}
@@ -3059,8 +3027,8 @@ export function PromptsTab({
                   size="icon-xs"
                   className={cn("size-8", instructionMode === "source" && "bg-(--agent-detail-tile-chip) text-foreground")}
                   aria-pressed={instructionMode === "source"}
-                  aria-label={`Edit source for ${selectedOrEntryFile}`}
-                  title="Edit Markdown source"
+                  aria-label={tr("Edit source for {{v0}}", { v0: selectedOrEntryFile })}
+                  title={tr("Edit Markdown source")}
                   onClick={() => changeInstructionMode(instructionMode === "source" ? "raw" : "source")}
                 >
                   <CodeXml className="size-4" />
@@ -3068,7 +3036,7 @@ export function PromptsTab({
               )}
               {!fileLoading && canEditSelectedFile && (
                 <Button type="button" variant="ghost" size="icon-xs" className="size-8"
-                  aria-label="Copy instructions file as markdown" title="Copy as markdown"
+                  aria-label={tr("Copy instructions file as markdown")} title={tr("Copy as markdown")}
                   onClick={async () => {
                     clearTimeout(copyTimer.current);
                     setCopyVisible(true);
@@ -3082,11 +3050,11 @@ export function PromptsTab({
               {selectedOrEntryFile === currentEntryFile && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <span tabIndex={0} aria-label="This file is required" className="inline-flex">
-                      <Button type="button" variant="ghost" size="icon-xs" className="size-8" aria-label={`Delete ${selectedOrEntryFile}`} disabled><Trash2 className="size-4" /></Button>
+                    <span tabIndex={0} aria-label={tr("This file is required")} className="inline-flex">
+                      <Button type="button" variant="ghost" size="icon-xs" className="size-8" aria-label={tr("Delete {{v0}}", { v0: selectedOrEntryFile })} disabled><Trash2 className="size-4" /></Button>
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>This file is required</TooltipContent>
+                  <TooltipContent>{tr("This file is required")}</TooltipContent>
                 </Tooltip>
               )}
               {selectedFileExists && !selectedFileSummary?.deprecated && selectedOrEntryFile !== currentEntryFile && (
@@ -3095,10 +3063,10 @@ export function PromptsTab({
                   size="icon-xs"
                   variant="ghost"
                   className="size-8"
-                  aria-label={`Delete ${selectedOrEntryFile}`}
-                  title="Delete file"
+                  aria-label={tr("Delete {{v0}}", { v0: selectedOrEntryFile })}
+                  title={tr("Delete file")}
                   onClick={() => {
-                    if (confirm(`Delete ${selectedOrEntryFile}?`)) {
+                    if (confirm(tr("Delete {{v0}}?", { v0: selectedOrEntryFile }))) {
                       deleteFile.mutate(selectedOrEntryFile, {
                         onSuccess: () => {
                           setSelectedFile(currentEntryFile);
@@ -3119,8 +3087,8 @@ export function PromptsTab({
           <div className="space-y-3 px-(--agent-identity-panel-gap) pt-4 empty:hidden">
           {currentMode === "managed" && preservedCandidates.length > 0 && (
             <div className="space-y-3">
-              <p className="text-sm font-medium">Preserved instruction edits</p>
-              <p className="text-sm text-muted-foreground">Older instruction-only sessions have edits to review.</p>
+              <p className="text-sm font-medium">{tr("Preserved instruction edits")}</p>
+              <p className="text-sm text-muted-foreground">{tr("Older instruction-only sessions have edits to review.")}</p>
               {preservedCandidates.map((candidate) => (
                 <div key={candidate.runId} className="flex flex-wrap items-center gap-3">
                   <span className="font-mono text-xs text-muted-foreground">{candidate.runId.slice(0, 8)}</span>
@@ -3134,16 +3102,15 @@ export function PromptsTab({
                       } else {
                         loadCandidate.mutate(candidate);
                       }
-                    }}>Review preserved edits</Button>
+                    }}>{tr("Review preserved edits")}</Button>
                   {candidate.errorMessage && <p className="text-sm text-muted-foreground">{candidate.errorMessage}</p>}
-                  {candidate.entryFile !== currentEntryFile && <p className="text-sm text-muted-foreground">The instruction entry changed. These edits remain preserved for the original file.</p>}
+                  {candidate.entryFile !== currentEntryFile && <p className="text-sm text-muted-foreground">{tr("The instruction entry changed. These edits remain preserved for the original file.")}</p>}
                   {candidate.entryFile !== currentEntryFile && candidate.content !== null && readOnlyCandidateRunId === candidate.runId && (
-                    <div role="region" aria-label={`Preserved edits for ${candidate.entryFile}`} className="w-full space-y-3">
-                      <p className="text-sm text-muted-foreground">Read only: {candidate.entryFile}. To keep any of these edits in {currentEntryFile}, copy them and edit the current entry explicitly.</p>
+                    <div role="region" aria-label={tr("Preserved edits for {{v0}}", { v0: candidate.entryFile })} className="w-full space-y-3">
+                      <p className="text-sm text-muted-foreground">{tr("Read only:")}{" "}{candidate.entryFile}{tr(". To keep any of these edits in")}{" "}{currentEntryFile}{tr(", copy them and edit the current entry explicitly.")}</p>
                       <CopyText text={candidate.content} ariaLabel={`Copy preserved edits for ${candidate.entryFile}`}
                         className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">
-                        <Copy className="h-3.5 w-3.5" />Copy preserved edits
-                      </CopyText>
+                        <Copy className="h-3.5 w-3.5" />{tr("Copy preserved edits")}{" "}</CopyText>
                       <pre className={cn("overflow-x-auto whitespace-pre-wrap break-words rounded-md border border-border bg-muted p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>{candidate.content}</pre>
                     </div>
                   )}
@@ -3152,15 +3119,15 @@ export function PromptsTab({
             </div>
           )}
           {candidateRunId && <div role="status" className="space-y-3">
-            <p className="text-sm text-muted-foreground">Reviewing preserved edits. Save to apply your resolved draft and close this preserved edit.</p>
-            <details><summary className="cursor-pointer text-sm text-muted-foreground">Compare current instructions</summary>
+            <p className="text-sm text-muted-foreground">{tr("Reviewing preserved edits. Save to apply your resolved draft and close this preserved edit.")}</p>
+            <details><summary className="cursor-pointer text-sm text-muted-foreground">{tr("Compare current instructions")}</summary>
               <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>{currentContent}</pre>
             </details>
-            {draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null) && <p className="text-sm text-destructive">The current instructions changed after this draft was loaded. Refresh the current revision, compare the instructions, and save your resolved draft again.</p>}
-            {(resolveCandidate.error || draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null)) && <Button type="button" variant="outline" size="sm" disabled={isSaving} onClick={() => refreshCandidateBase.mutate()}>Refresh current revision</Button>}
+            {draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null) && <p className="text-sm text-destructive">{tr("The current instructions changed after this draft was loaded. Refresh the current revision, compare the instructions, and save your resolved draft again.")}</p>}
+            {(resolveCandidate.error || draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null)) && <Button type="button" variant="outline" size="sm" disabled={isSaving} onClick={() => refreshCandidateBase.mutate()}>{tr("Refresh current revision")}</Button>}
           </div>}
-          {(candidates.error || loadCandidate.error || resolveCandidate.error || refreshCandidateBase.error) && <p role="alert" className="text-sm text-destructive">{(candidates.error ?? loadCandidate.error ?? resolveCandidate.error ?? refreshCandidateBase.error)?.message} Your preserved edits remain available.</p>}
-          {(fileNameError || (editingFileName && fileNameInvalid)) && <p role="alert" className="text-sm text-destructive">{fileNameError ?? (nameConflict ? "A file with this name already exists." : "Use letters, numbers, hyphens or underscores.")}</p>}
+          {(candidates.error || loadCandidate.error || resolveCandidate.error || refreshCandidateBase.error) && <p role="alert" className="text-sm text-destructive">{(candidates.error ?? loadCandidate.error ?? resolveCandidate.error ?? refreshCandidateBase.error)?.message}{" "}{tr("Your preserved edits remain available.")}</p>}
+          {(fileNameError || (editingFileName && fileNameInvalid)) && <p role="alert" className="text-sm text-destructive">{fileNameError ?? (nameConflict ? tr("A file with this name already exists.") : tr("Use letters, numbers, hyphens or underscores."))}</p>}
           {deletedFileConflict && (
             <div role="alert" className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-3">
               <p className="text-sm text-destructive">
@@ -3175,23 +3142,19 @@ export function PromptsTab({
                   size="sm"
                   disabled={isSaving}
                   onClick={handleRecreateDeletedFile}
-                >
-                  Recreate file
-                </Button>
+                >{tr("Recreate file")}{" "}</Button>
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   disabled={isSaving}
                   onClick={handleDiscardDeletedFileDraft}
-                >
-                  Discard draft
-                </Button>
+                >{tr("Discard draft")}{" "}</Button>
               </div>
             </div>
           )}
-          {!deletedFileConflict && (saveFile.error || (selectedFileExists ? fileError : null) || updateBundle.error) && <p role="alert" className="text-sm text-destructive">{(saveFile.error ?? (selectedFileExists ? fileError : null) ?? updateBundle.error)?.message} Your unsaved edits are retained.</p>}
-          {selectedFileDetail?.receipt?.materialization === "pending" && <p role="status" className="text-sm text-muted-foreground">Revision saved. The instruction file still needs to be rebuilt from the saved revision.</p>}
+          {!deletedFileConflict && (saveFile.error || (selectedFileExists ? fileError : null) || updateBundle.error) && <p role="alert" className="text-sm text-destructive">{(saveFile.error ?? (selectedFileExists ? fileError : null) ?? updateBundle.error)?.message}{" "}{tr("Your unsaved edits are retained.")}</p>}
+          {selectedFileDetail?.receipt?.materialization === "pending" && <p role="status" className="text-sm text-muted-foreground">{tr("Revision saved. The instruction file still needs to be rebuilt from the saved revision.")}</p>}
           {selectedFileDetail?.revision && currentMode === "managed" && bundle?.persistence !== "agent_files" && <InstructionHistory
             key={selectedOrEntryFile} agentId={agent.id} companyId={companyId} path={selectedOrEntryFile}
             currentRevisionId={selectedFileDetail.revision.id} disabled={isDirty || isSaving}
@@ -3370,8 +3333,8 @@ function RunListItem({
       )}
       {(metrics.usageUnavailable || (metrics.totalTokens ?? 0) > 0 || (metrics.cost ?? 0) > 0) && (
         <div className="flex items-center gap-2 pl-5.5 text-(length:--text-micro) text-muted-foreground tabular-nums">
-          {metrics.usageUnavailable && <span>Usage and cost unavailable</span>}
-          {metrics.totalTokens !== null && metrics.totalTokens > 0 && <span>{formatTokens(metrics.totalTokens)} tok</span>}
+          {metrics.usageUnavailable && <span>{tr("Usage and cost unavailable")}</span>}
+          {metrics.totalTokens !== null && metrics.totalTokens > 0 && <span>{formatTokens(metrics.totalTokens)} {tr("tok")}</span>}
           {metrics.cost !== null && metrics.cost > 0 && <span>${metrics.cost.toFixed(3)}</span>}
         </div>
       )}
@@ -3427,13 +3390,13 @@ export function RunsTab({
   const selectedRun = selection.run;
   const selectedRecoveredByRunId = selectedRun ? (recoveryIndex.recoveredByRunId.get(selectedRun.id) ?? null) : null;
   if (selectedRunId && !selectedRun) {
-    if (selection.loading) return <p className="text-sm text-muted-foreground">Loading run…</p>;
+    if (selection.loading) return <p className="text-sm text-muted-foreground">{tr("Loading run…")}</p>;
     return <div role="alert">
-      <p className="text-sm text-destructive">{selection.error instanceof Error ? selection.error.message : "This run is unavailable for this agent."}</p>
-      {selection.error && <Button variant="outline" onClick={() => { void selection.retry(); }}>Try again</Button>}
+      <p className="text-sm text-destructive">{selection.error instanceof Error ? selection.error.message : tr("This run is unavailable for this agent.")}</p>
+      {selection.error && <Button variant="outline" onClick={() => { void selection.retry(); }}>{tr("Try again")}</Button>}
     </div>;
   }
-  if (runs.length === 0 && !selectedRun) return <p className="text-sm text-muted-foreground">No runs yet.</p>;
+  if (runs.length === 0 && !selectedRun) return <p className="text-sm text-muted-foreground">{tr("No runs yet.")}</p>;
 
   const renderRunRows = (highlightSelection: boolean) =>
     topLevelRuns.map((run) => {
@@ -3472,9 +3435,7 @@ export function RunsTab({
             to={`/agents/${agentRouteId}/runs`}
             className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors no-underline"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to runs
-          </Link>
+            <ArrowLeft className="h-3.5 w-3.5" />{tr("Back to runs")}{" "}</Link>
           <RunDetail key={selectedRun.id} run={selectedRun} agentRouteId={agentRouteId} adapterType={adapterType} adapterConfig={adapterConfig} recoveredByRunId={selectedRecoveredByRunId} />
         </div>
       );
@@ -3520,8 +3481,8 @@ export function AgentFileRunNotice({ resultJson }: { resultJson: HeartbeatRun["r
   // I/O failure must stay visible even when storage was full at run start.
   const showSyncFailure = syncFailure && (!storageWarning || save?.errorCode !== "AGENT_FILES_LIMIT_EXCEEDED");
   return <>
-    {storageWarning && <InlineBanner tone="warning" title="Agent storage warning" compact>{storageWarning}</InlineBanner>}
-    {showSyncFailure && <InlineBanner tone="warning" title="Agent file sync failed for this run" compact>{error}</InlineBanner>}
+    {storageWarning && <InlineBanner tone="warning" title={tr("Agent storage warning")} compact>{storageWarning}</InlineBanner>}
+    {showSyncFailure && <InlineBanner tone="warning" title={tr("Agent file sync failed for this run")} compact>{error}</InlineBanner>}
   </>;
 }
 
@@ -3804,7 +3765,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
           break-glass handlers as the task detail page. */}
       <RunWorkspaceRecoverySurface run={run} />
       <AiConnectionPoolRunDetails context={run.contextSnapshot} />
-      {grokWork && <p className="text-sm text-muted-foreground">Runs in Grok Bot. Usage not reported. Stopping this session revokes Paperclip authority; remote execution may continue. Open the Grok Bot desktop app to inspect it. This view contains Paperclip-reported activity.</p>}
+      {grokWork && <p className="text-sm text-muted-foreground">{tr("Runs in Grok Bot. Usage not reported. Stopping this session revokes Paperclip authority; remote execution may continue. Open the Grok Bot desktop app to inspect it. This view contains Paperclip-reported activity.")}</p>}
       {/* Run summary card */}
       <div className="border border-border rounded-lg overflow-hidden">
         <div className="flex flex-col sm:flex-row">
@@ -3837,7 +3798,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                   disabled={resumeRun.isPending}
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  {resumeRun.isPending ? "Resuming…" : "Resume"}
+                  {resumeRun.isPending ? tr("Resuming…") : tr("Resume")}
                 </Button>
               )}
               {canRetryRun && !canResumeLostRun && (
@@ -3849,7 +3810,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                   disabled={retryRun.isPending}
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  {retryRun.isPending ? "Retrying…" : "Retry"}
+                  {retryRun.isPending ? tr("Retrying…") : tr("Retry")}
                 </Button>
               )}
               <Button
@@ -3858,9 +3819,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                 className="text-xs h-6 px-2"
                 onClick={() => setInspectorOpen(true)}
               >
-                <Eye className="h-3.5 w-3.5 mr-1" />
-                Inspect run
-              </Button>
+                <Eye className="h-3.5 w-3.5 mr-1" />{tr("Inspect run")}{" "}</Button>
               {runToolbarSlots.map((slot) => (
                 <PluginSlotMount
                   key={`${slot.pluginId}:${slot.pluginVersion}:${slot.id}`}
@@ -3882,7 +3841,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                   disabled={rerunWithTrace.isPending}
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  {rerunWithTrace.isPending ? "Starting…" : "Re-run with provider trace"}
+                  {rerunWithTrace.isPending ? tr("Starting…") : tr("Re-run with provider trace")}
                 </Button>
               ) : null}
             </div>
@@ -3911,8 +3870,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
               <div
                 data-testid="run-detail-on-behalf-of"
                 className="text-xs text-muted-foreground"
-              >
-                On behalf of{" "}
+              >{tr("On behalf of")}{" "}
                 <span className={cn("text-foreground", ANALYTICS_MASK_CLASS)}>
                   {responsibleUserName ?? responsibleUserLabel(null)}
                 </span>
@@ -3920,7 +3878,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
             )}
             {Boolean(run.identityHistory?.length) && (
               <details className="text-xs text-muted-foreground" data-testid="run-identity-history">
-                <summary className="cursor-pointer">GitHub identity history</summary>
+                <summary className="cursor-pointer">{tr("GitHub identity history")}</summary>
                 <ol className={cn("mt-2 space-y-2", ANALYTICS_MASK_CLASS)}>
                   {run.identityHistory!.map((identity) => {
                     const person = userDirectory?.users.find((entry) => entry.principalId === identity.responsibleUserId);
@@ -3934,7 +3892,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                             {identity.github.source ? `${identity.github.source} · ` : ""}
                             {identity.github.status}{identity.github.reason ? `: ${identity.github.reason}` : ""}
                           </span>
-                        ) : <span className="block">No GitHub operation recorded</span>}
+                        ) : <span className="block">{tr("No GitHub operation recorded")}</span>}
                       </li>
                     );
                   })}
@@ -3943,17 +3901,17 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
             )}
             {cancelRun.error && (
               <div className="text-xs text-destructive" role="alert">
-                {cancelRun.error instanceof Error ? cancelRun.error.message : "Failed to stop run"}
+                {cancelRun.error instanceof Error ? cancelRun.error.message : tr("Failed to stop run")}
               </div>
             )}
             {resumeRun.isError && ( // query-error-ok: mutation result, not a query
               <div className="text-xs text-destructive">
-                {resumeRun.error instanceof Error ? resumeRun.error.message : "Failed to resume run"}
+                {resumeRun.error instanceof Error ? resumeRun.error.message : tr("Failed to resume run")}
               </div>
             )}
             {retryRun.isError && ( // query-error-ok: mutation result, not a query
               <div className="text-xs text-destructive">
-                {retryRun.error instanceof Error ? retryRun.error.message : "Failed to retry run"}
+                {retryRun.error instanceof Error ? retryRun.error.message : tr("Failed to retry run")}
               </div>
             )}
             {startTime && (
@@ -3968,8 +3926,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                   {run.finishedAt && <> &rarr; {relativeTime(run.finishedAt)}</>}
                 </div>
                 {displayDurationSec !== null && (
-                  <div className="text-xs text-muted-foreground">
-                    Duration: {displayDurationSec >= 60 ? `${Math.floor(displayDurationSec / 60)}m ${displayDurationSec % 60}s` : `${displayDurationSec}s`}
+                  <div className="text-xs text-muted-foreground">{tr("Duration:")}{" "}{displayDurationSec >= 60 ? `${Math.floor(displayDurationSec / 60)}m ${displayDurationSec % 60}s` : `${displayDurationSec}s`}
                   </div>
                 )}
               </div>
@@ -3992,19 +3949,17 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                   onClick={() => runClaudeLogin.mutate()}
                   disabled={runClaudeLogin.isPending}
                 >
-                  {runClaudeLogin.isPending ? "Running claude login..." : "Login to Claude Code"}
+                  {runClaudeLogin.isPending ? tr("Running claude login...") : tr("Login to Claude Code")}
                 </Button>
                 {runClaudeLogin.isError && ( // query-error-ok: mutation result, not a query
                   <p className="text-xs text-destructive">
                     {runClaudeLogin.error instanceof Error
                       ? runClaudeLogin.error.message
-                      : "Failed to run Claude login"}
+                      : tr("Failed to run Claude login")}
                   </p>
                 )}
                 {claudeLoginResult?.loginUrl && (
-                  <p className="text-xs">
-                    Login URL:
-                    <a
+                  <p className="text-xs">{tr("Login URL:")}{" "}<a
                       href={claudeLoginResult.loginUrl}
                       className={uiStyle("text-blue-600 underline underline-offset-2 ml-1 break-all dark:text-blue-400", "text-info underline underline-offset-2 ml-1 break-all")}
                       target="_blank"
@@ -4037,9 +3992,8 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
               />
             )}
             {hasNonZeroExit && (
-              <div className={uiStyle("text-xs text-red-600 dark:text-red-400", "text-xs text-destructive")}>
-                Exit code {run.exitCode}
-                {run.signal && <span className="text-muted-foreground ml-1">(signal: {run.signal})</span>}
+              <div className={uiStyle("text-xs text-red-600 dark:text-red-400", "text-xs text-destructive")}>{tr("Exit code")}{" "}{run.exitCode}
+                {run.signal && <span className="text-muted-foreground ml-1">{tr("(signal:")}{" "}{run.signal})</span>}
               </div>
             )}
             <RunRetryDetails run={run} agentRouteId={agentRouteId} />
@@ -4055,21 +4009,19 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
               className="flex items-center gap-1.5 w-full px-4 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
               onClick={() => setSessionOpen((v) => !v)}
             >
-              <ChevronRight className={cn("h-3 w-3 transition-transform", sessionOpen && "rotate-90")} />
-              Session
-              {sessionChanged && <span className={uiStyle("text-yellow-400 ml-1", "text-warning ml-1")}>(changed)</span>}
+              <ChevronRight className={cn("h-3 w-3 transition-transform", sessionOpen && "rotate-90")} /> {tr("Session")} {sessionChanged && <span className={uiStyle("text-yellow-400 ml-1", "text-warning ml-1")}>{tr("(changed)")}</span>}
             </button>
             {sessionOpen && (
               <div className="px-4 pb-3 space-y-1 text-xs">
                 {run.sessionIdBefore && (
                   <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground w-12">{sessionChanged ? "Before" : "ID"}</span>
+                    <span className="text-muted-foreground w-12">{sessionChanged ? tr("Before") : tr("ID")}</span>
                     <CopyText text={run.sessionIdBefore} className="font-mono" />
                   </div>
                 )}
                 {sessionChanged && run.sessionIdAfter && (
                   <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground w-12">After</span>
+                    <span className="text-muted-foreground w-12">{tr("After")}</span>
                     <CopyText text={run.sessionIdAfter} className="font-mono" />
                   </div>
                 )}
@@ -4089,14 +4041,14 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                       }}
                     >
                       {clearSessionsForTouchedIssues.isPending
-                        ? "clearing session..."
-                        : "clear session for these tasks"}
+                        ? tr("clearing session...")
+                        : tr("clear session for these tasks")}
                     </button>
                     {clearSessionsForTouchedIssues.isError && ( // query-error-ok: mutation result, not a query
                       <p className="text-(length:--text-micro) text-destructive mt-1">
                         {clearSessionsForTouchedIssues.error instanceof Error
                           ? clearSessionsForTouchedIssues.error.message
-                          : "Failed to clear sessions"}
+                          : tr("Failed to clear sessions")}
                       </p>
                     )}
                   </div>
@@ -4110,7 +4062,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
       {/* Issues touched by this run */}
       {touchedIssues && touchedIssues.length > 0 && (
         <div className="space-y-2">
-          <span className="text-xs font-medium text-muted-foreground">Tasks Touched ({touchedIssues.length})</span>
+          <span className="text-xs font-medium text-muted-foreground">{tr("Tasks Touched (")}{touchedIssues.length})</span>
           <div className="border border-border rounded-lg divide-y divide-border">
             {touchedIssues.map((issue) => (
               <Link
@@ -4132,7 +4084,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
       {/* stderr excerpt for failed runs */}
       {run.stderrExcerpt && (
         <div className="space-y-1">
-          <span className={uiStyle("text-xs font-medium text-red-600 dark:text-red-400", "text-xs font-medium text-destructive")}>stderr</span>
+          <span className={uiStyle("text-xs font-medium text-red-600 dark:text-red-400", "text-xs font-medium text-destructive")}>{tr("stderr")}</span>
           <pre className={cn(`${uiStyle("bg-neutral-100 dark:bg-neutral-950 rounded-md p-3 text-xs font-mono text-red-700 dark:text-red-300", "bg-muted rounded-md p-3 text-xs font-mono text-destructive")} overflow-x-auto whitespace-pre-wrap`, ANALYTICS_MASK_CLASS)}>{run.stderrExcerpt}</pre>
         </div>
       )}
@@ -4140,7 +4092,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
       {/* stdout excerpt when no log is available */}
       {run.stdoutExcerpt && !run.logRef && (
         <div className="space-y-1">
-          <span className="text-xs font-medium text-muted-foreground">stdout</span>
+          <span className="text-xs font-medium text-muted-foreground">{tr("stdout")}</span>
           <pre className={cn(`${uiStyle("bg-neutral-100 dark:bg-neutral-950", "bg-muted")} rounded-md p-3 text-xs font-mono text-foreground overflow-x-auto whitespace-pre-wrap`, ANALYTICS_MASK_CLASS)}>{run.stdoutExcerpt}</pre>
         </div>
       )}
@@ -4210,7 +4162,7 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
         setTimeout(() => setCopied(false), 2000);
       })
       .catch(() => {
-        pushToast({ title: "Copy failed", body: "Clipboard access is unavailable.", tone: "error" });
+        pushToast({ title: tr("Copy failed"), body: tr("Clipboard access is unavailable."), tone: "error" });
       });
   }
 
@@ -4222,9 +4174,7 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
       {/* New token banner */}
       {newToken && (
         <div className={`border ${uiStyle("border-yellow-300 dark:border-yellow-600/40 bg-yellow-50 dark:bg-yellow-500/5", "border-warning/30 bg-warning-surface")} rounded-lg p-4 space-y-2`}>
-          <p className={uiStyle("text-sm font-medium text-yellow-700 dark:text-yellow-400", "text-sm font-medium text-warning")}>
-            API key created — copy it now, it will not be shown again.
-          </p>
+          <p className={uiStyle("text-sm font-medium text-yellow-700 dark:text-yellow-400", "text-sm font-medium text-warning")}>{tr("API key created — copy it now, it will not be shown again.")}{" "}</p>
           <div className="flex items-center gap-2">
             <code className={cn(uiStyle("flex-1 bg-neutral-100 dark:bg-neutral-950 rounded px-3 py-1.5 text-xs font-mono text-green-700 dark:text-green-300 truncate", "flex-1 bg-muted rounded px-3 py-1.5 text-xs font-mono text-success truncate"), ANALYTICS_NO_CAPTURE_CLASS)}>
               {tokenVisible ? newToken : newToken.replace(/./g, "•")}
@@ -4233,7 +4183,7 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
               variant="ghost"
               size="icon-sm"
               onClick={() => setTokenVisible((v) => !v)}
-              title={tokenVisible ? "Hide" : "Show"}
+              title={tokenVisible ? tr("Hide") : tr("Show")}
             >
               {tokenVisible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             </Button>
@@ -4241,35 +4191,29 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
               variant="ghost"
               size="icon-sm"
               onClick={copyToken}
-              title="Copy"
+              title={tr("Copy")}
             >
               <Copy className="h-3.5 w-3.5" />
             </Button>
-            {copied && <span className={uiStyle("text-xs text-green-400", "text-xs text-success")}>Copied!</span>}
+            {copied && <span className={uiStyle("text-xs text-green-400", "text-xs text-success")}>{tr("Copied!")}</span>}
           </div>
           <Button
             variant="ghost"
             size="sm"
             className="text-muted-foreground text-xs"
             onClick={() => setNewToken(null)}
-          >
-            Dismiss
-          </Button>
+          > {tr("Dismiss")} </Button>
         </div>
       )}
 
       {/* Create new key */}
       <div className="border border-border rounded-lg p-4 space-y-3">
         <h3 className="text-xs font-medium text-muted-foreground flex items-center gap-2">
-          <Key className="h-3.5 w-3.5" />
-          Create API Key
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          API keys allow this agent to authenticate calls to the Paperclip server.
-        </p>
+          <Key className="h-3.5 w-3.5" />{tr("Create API Key")}{" "}</h3>
+        <p className="text-xs text-muted-foreground">{tr("API keys allow this agent to authenticate calls to the Paperclip server.")}{" "}</p>
         <div className="flex items-center gap-2">
           <Input
-            placeholder="Key name (e.g. production)"
+            placeholder={tr("Key name (e.g. production)")}
             value={newKeyName}
             onChange={(e) => setNewKeyName(e.target.value)}
             className="h-8 text-sm"
@@ -4282,31 +4226,26 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
             onClick={() => createKey.mutate()}
             disabled={createKey.isPending}
           >
-            <Plus className="h-3.5 w-3.5 mr-1" />
-            Create
-          </Button>
+            <Plus className="h-3.5 w-3.5 mr-1" /> {tr("Create")} </Button>
         </div>
       </div>
 
       {/* Active keys */}
-      {isLoading && <p className="text-sm text-muted-foreground">Loading keys...</p>}
+      {isLoading && <p className="text-sm text-muted-foreground">{tr("Loading keys...")}</p>}
 
       {!isLoading && activeKeys.length === 0 && !newToken && (
-        <p className="text-sm text-muted-foreground">No active API keys.</p>
+        <p className="text-sm text-muted-foreground">{tr("No active API keys.")}</p>
       )}
 
       {activeKeys.length > 0 && (
         <div>
-          <h3 className="text-xs font-medium text-muted-foreground mb-2">
-            Active Keys
-          </h3>
+          <h3 className="text-xs font-medium text-muted-foreground mb-2">{tr("Active Keys")}{" "}</h3>
           <div className="border border-border rounded-lg divide-y divide-border">
             {activeKeys.map((key: AgentKey) => (
               <div key={key.id} className="flex items-center justify-between px-4 py-2.5">
                 <div>
                   <span className="text-sm font-medium">{key.name}</span>
-                  <span className="text-xs text-muted-foreground ml-3">
-                    Created {formatDate(key.createdAt)}
+                  <span className="text-xs text-muted-foreground ml-3"> {tr("Created")} {formatDate(key.createdAt)}
                   </span>
                 </div>
                 <Button
@@ -4315,9 +4254,7 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
                   className="text-destructive hover:text-destructive text-xs"
                   onClick={() => revokeKey.mutate(key.id)}
                   disabled={revokeKey.isPending}
-                >
-                  Revoke
-                </Button>
+                > {tr("Revoke")} </Button>
               </div>
             ))}
           </div>
@@ -4327,16 +4264,13 @@ export function KeysTab({ agentId, companyId }: { agentId: string; companyId?: s
       {/* Revoked keys */}
       {revokedKeys.length > 0 && (
         <div>
-          <h3 className="text-xs font-medium text-muted-foreground mb-2">
-            Revoked Keys
-          </h3>
+          <h3 className="text-xs font-medium text-muted-foreground mb-2">{tr("Revoked Keys")}{" "}</h3>
           <div className="border border-border rounded-lg divide-y divide-border opacity-50">
             {revokedKeys.map((key: AgentKey) => (
               <div key={key.id} className="flex items-center justify-between px-4 py-2.5">
                 <div>
                   <span className="text-sm line-through">{key.name}</span>
-                  <span className="text-xs text-muted-foreground ml-3">
-                    Revoked {key.revokedAt ? formatDate(key.revokedAt) : ""}
+                  <span className="text-xs text-muted-foreground ml-3"> {tr("Revoked")} {key.revokedAt ? formatDate(key.revokedAt) : ""}
                   </span>
                 </div>
               </div>

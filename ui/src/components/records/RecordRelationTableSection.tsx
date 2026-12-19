@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -580,7 +581,7 @@ export function RecordRelationTableSection({
 
   return (
     <div
-      aria-label={`${column.name} related records`}
+      aria-label={tr("{{v0}} related records", { v0: column.name })}
       className="space-y-1.5"
     >
       <div className="record-page-column flex items-center justify-between gap-2">
@@ -638,11 +639,11 @@ export function RecordRelationTableSection({
                 type="button"
                 variant="ghost"
                 size="xs"
-                aria-label={`Link record to ${column.name}`}
+                aria-label={tr("Link record to {{v0}}", { v0: column.name })}
                 className="h-6 gap-1 px-1.5 text-xs text-muted-foreground hover:text-foreground"
               >
                 <Plus className="size-3" />
-                <span>Link</span>
+                <span>{tr("Link")}</span>
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className={cn("w-64 space-y-2 p-2", ANALYTICS_WORK_CONTENT_CLASS)}>
@@ -654,8 +655,8 @@ export function RecordRelationTableSection({
                 <Input
                   value={linkSearch}
                   onChange={(e) => setLinkSearch(e.target.value)}
-                  placeholder="Search…"
-                  aria-label={`Search records for ${column.name}`}
+                  placeholder={tr("Search…")}
+                  aria-label={tr("Search records for {{v0}}", { v0: column.name })}
                   className="h-7 pl-7 text-base md:text-xs"
                   autoFocus
                 />
@@ -663,13 +664,9 @@ export function RecordRelationTableSection({
 
               <div className="max-h-48 space-y-0.5 overflow-y-auto">
                 {candidateRecordsQuery.isLoading ? (
-                  <p className="px-2 py-2 text-xs text-muted-foreground">
-                    Loading…
-                  </p>
+                  <p className="px-2 py-2 text-xs text-muted-foreground">{tr("Loading…")}{" "}</p>
                 ) : candidates.length === 0 ? (
-                  <p className="px-2 py-2 text-xs text-muted-foreground">
-                    No matching records
-                  </p>
+                  <p className="px-2 py-2 text-xs text-muted-foreground">{tr("No matching records")}{" "}</p>
                 ) : (
                   candidates.map((candidate) => (
                     <button
@@ -718,14 +715,12 @@ export function RecordRelationTableSection({
       {hasOnlyRedactedItems ? (
         <div className="record-page-column flex items-center gap-1.5 px-2 py-1.5 text-xs text-muted-foreground">
           <Lock className="size-3 shrink-0" aria-hidden="true" />
-          <span>
-            Private database · {items.length}{" "}
-            {items.length === 1 ? "linked record" : "linked records"}
+          <span>{tr("Private database ·")}{" "}{items.length}{" "}
+            {items.length === 1 ? tr("linked record") : tr("linked records")}
           </span>
         </div>
       ) : visibleItems.length === 0 ? (
-        <p className="record-page-column px-2 text-xs text-muted-foreground/60">
-          No linked {column.name.toLowerCase()}
+        <p className="record-page-column px-2 text-xs text-muted-foreground/60">{tr("No linked")}{" "}{column.name.toLowerCase()}
         </p>
       ) : collapsed ? null : isTableLoading && fallbackRecords.length === 0 ? (
         <div className="record-page-column space-y-1.5 py-1">
@@ -746,9 +741,8 @@ export function RecordRelationTableSection({
             <p className="record-page-column mt-1 flex items-center gap-1 px-1.5 text-xs text-muted-foreground">
               <Lock className="size-3 shrink-0" aria-hidden="true" />
               <span>
-                +{redactedCount} private{" "}
-                {redactedCount === 1 ? "record" : "records"} hidden
-              </span>
+                +{redactedCount} {tr("private")}{" "}
+                {redactedCount === 1 ? tr("record") : tr("records")} {tr("hidden")} </span>
             </p>
           ) : null}
         </div>

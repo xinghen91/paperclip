@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { ModelSourceMark } from "./onboarding/ModelSourceMark";
 import { selectOnboardingModel } from "../lib/onboarding-model-selection";
@@ -1181,7 +1182,7 @@ function OnboardingWizardInner({
   });
   const loginComputerReadFailed = candidateRequiresAgent && !loginComputer.ready && loginAgentQuery.isError;
   const loginComputerError = !candidateRequiresAgent || loginComputer.ready ? null
-    : loginComputerReadFailed ? "Could not check your agent's computer." : loginAgent?.lifecycleError ?? null;
+    : loginComputerReadFailed ? tr("Could not check your agent's computer.") : loginAgent?.lifecycleError ? tr(loginAgent.lifecycleError) : null;
   const [retryingLoginComputer, setRetryingLoginComputer] = useState(false);
   async function retryLoginComputer() {
     if (!createdCompanyId || retryingLoginComputer) return;
@@ -2628,12 +2629,12 @@ function OnboardingWizardInner({
                       title={
                         <motion.span key={step} {...titleSwapMotion} className="inline-block">
                           {step === 1
-                            ? "What is the name of your organization?"
+                            ? tr("What is the name of your organization?")
                             : step === 3
-                              ? "Create your first agent"
+                              ? tr("Create your first agent")
                               : step === 4
                                 ? connectModelHeading
-                                : "Let's get started..."}
+                                : tr("Let's get started...")}
                         </motion.span>
                       }
                     />
@@ -2655,7 +2656,7 @@ function OnboardingWizardInner({
                       <p className="pt-2 text-base leading-relaxed text-muted-foreground">
                         <motion.span key={step} {...titleSwapMotion} className="inline-block">
                           {step === 4
-                            ? "Paperclip works with your subscription or API keys."
+                            ? tr("Paperclip works with your subscription or API keys.")
                             : `${agentName.trim() || "Your first agent"} is ready to work!`}
                         </motion.span>
                       </p>
@@ -2682,12 +2683,12 @@ function OnboardingWizardInner({
               {step === 1 && (
                 <motion.div key="step-1" {...stepContentMotion} exit={stepHandoff ? stepContentMotion.exit : undefined} className="mx-auto flex w-full flex-col gap-9">
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="onboarding-company-name">Name</Label>
+                    <Label htmlFor="onboarding-company-name">{tr("Name")}</Label>
                     <Input
                       id="onboarding-company-name"
                       aria-describedby="onboarding-company-name-hint"
                       className="h-(--sz-44px) rounded-lg border-transparent bg-muted shadow-none dark:bg-muted"
-                      placeholder="e.g. Acme Co., Marketing department, Bob's team"
+                      placeholder={tr("e.g. Acme Co., Marketing department, Bob's team")}
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
                       onKeyDown={(e) => {
@@ -2698,9 +2699,7 @@ function OnboardingWizardInner({
                       }}
                       autoFocus
                     />
-                    <p id="onboarding-company-name-hint" className="text-sm text-muted-foreground">
-                      You can always change this later
-                    </p>
+                    <p id="onboarding-company-name-hint" className="text-sm text-muted-foreground">{tr("You can always change this later")}{" "}</p>
                   </div>
                 </motion.div>
               )}
@@ -2714,7 +2713,7 @@ function OnboardingWizardInner({
               {step === 3 && (
                 <motion.div key="step-3" {...stepContentMotion} exit={stepHandoff ? stepContentMotion.exit : undefined} className="mx-auto flex w-full flex-col gap-9">
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="onboarding-agent-name">Agent name</Label>
+                    <Label htmlFor="onboarding-agent-name">{tr("Agent name")}</Label>
                     {/*
                       Filled, not outlined, and the column's full width — the
                       same field the naming step before the hand-off draws.
@@ -2727,7 +2726,7 @@ function OnboardingWizardInner({
                     <Input
                       id="onboarding-agent-name"
                       className="h-(--sz-44px) rounded-lg border-transparent bg-muted shadow-none dark:bg-muted"
-                      placeholder="e.g. Chief of staff"
+                      placeholder={tr("e.g. Chief of staff")}
                       value={agentName}
                       onChange={(e) => setAgentName(e.target.value)}
                       onKeyDown={(e) => {
@@ -2755,16 +2754,12 @@ function OnboardingWizardInner({
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
                             <Sparkles className="size-4 text-primary" />
-                            <span className="text-sm font-semibold text-foreground">
-                              Start right away
-                            </span>
+                            <span className="text-sm font-semibold text-foreground">{tr("Start right away")}{" "}</span>
                             <Badge variant="secondary" className="rounded-full text-xs">
-                              {resolveCloudTrialModel(cloudTrialStatus?.defaultModel).split("/").pop() ?? "Starter"}
+                              {resolveCloudTrialModel(cloudTrialStatus?.defaultModel).split("/").pop() ?? tr("Starter")}
                             </Badge>
                           </div>
-                          <p className="text-xs text-muted-foreground">
-                            Try Paperclip right away without connecting an account. We’ll ask you to connect a model provider when it’s time to continue.
-                          </p>
+                          <p className="text-xs text-muted-foreground">{tr("Try Paperclip right away without connecting an account. We’ll ask you to connect a model provider when it’s time to continue.")}{" "}</p>
                         </div>
                         <Button
                           size="sm"
@@ -2774,13 +2769,9 @@ function OnboardingWizardInner({
                         >
                           {startingCloudTrial ? (
                             <>
-                              <Loader2 className="size-3.5 mr-1.5 animate-spin" />
-                              Starting…
-                            </>
+                              <Loader2 className="size-3.5 mr-1.5 animate-spin" />{tr("Starting…")}{" "}</>
                           ) : (
-                            <>
-                              Start free
-                              <ArrowRight className="size-3.5 ml-1.5" />
+                            <>{tr("Start free")}{" "}<ArrowRight className="size-3.5 ml-1.5" />
                             </>
                           )}
                         </Button>
@@ -2800,7 +2791,7 @@ function OnboardingWizardInner({
                   )}
                   <div ref={modelSourceContainer}>
                     <ModelSourceTiles
-                      label="Model source"
+                      label={tr("Model source")}
                       sources={[
                         ...managedHarnesses.map((managed) => ({
                           id: managed.choiceId,
@@ -2871,10 +2862,7 @@ function OnboardingWizardInner({
                     />
 
                     {adapterRegistryLoaded && recommendedAdapters.length === 0 && managedHarnesses.length === 0 && (
-                      <p role="status" className="text-sm text-muted-foreground">
-                        Claude, Codex, Grok, and Antigravity are unavailable on this instance. Ask an administrator to enable one,
-                        or exit setup and choose New Agent on the Agents page to use another provider.
-                      </p>
+                      <p role="status" className="text-sm text-muted-foreground">{tr("Claude, Codex, Grok, and Antigravity are unavailable on this instance. Ask an administrator to enable one, or exit setup and choose New Agent on the Agents page to use another provider.")}{" "}</p>
                     )}
                   </div>
 
@@ -3017,9 +3005,7 @@ function OnboardingWizardInner({
                             {hasGatewaySelection &&
                               (gatewayLookupFailed ? (
                                 <>
-                                  <p role="alert" className="text-sm text-destructive">
-                                    Your saved gateway connection could not be loaded. Retry to choose a model and connect your agent.
-                                  </p>
+                                  <p role="alert" className="text-sm text-destructive">{tr("Your saved gateway connection could not be loaded. Retry to choose a model and connect your agent.")}</p>
                                   <Button
                                     type="button"
                                     variant="outline"
@@ -3027,15 +3013,13 @@ function OnboardingWizardInner({
                                     onClick={() => {
                                       void connectionModelState.refresh();
                                     }}
-                                  >
-                                    Retry loading connection
-                                  </Button>
+                                  >{tr("Retry loading connection")}</Button>
                                 </>
                               ) : (
                                 <p role="status" className="text-sm text-muted-foreground">
                                   {connectionModelState.refreshing
-                                    ? "Loading your saved gateway connection…"
-                                    : "Gateway connection saved. Choose a model, then Connect to test it and finish setting up your agent."}
+                                    ? tr("Loading your saved gateway connection…")
+                                    : tr("Gateway connection saved. Choose a model, then Connect to test it and finish setting up your agent.")}
                                 </p>
                               ))}
                             {connectionModels && (
@@ -3060,9 +3044,7 @@ function OnboardingWizardInner({
                                 setGatewayConnection(undefined);
                                 setModel("");
                               }}
-                            >
-                              Use a different API key
-                            </Button>
+                            >{tr("Use a different API key")}</Button>
                           </>
                         ) : undefined
                       }
@@ -3106,9 +3088,7 @@ function OnboardingWizardInner({
                               });
                             }}
                           >
-                            <summary className="cursor-pointer text-sm text-muted-foreground">
-                              Advanced
-                            </summary>
+                            <summary className="cursor-pointer text-sm text-muted-foreground">{tr("Advanced")}</summary>
                             <OnboardingGatewaySetup
                               companyId={createdCompanyId}
                               agentId={setupAgentId ?? undefined}
@@ -3145,9 +3125,7 @@ function OnboardingWizardInner({
                                   loginPolicyFetching
                                 }
                                 onClick={() => void retryRunnerAvailability()}
-                              >
-                                Retry setup
-                              </Button>
+                              >{tr("Retry setup")}</Button>
                             )}
 
                             {adapterEnvResult && adapterEnvResult.status === "pass" ? (
@@ -3157,7 +3135,7 @@ function OnboardingWizardInner({
                                   style={{ "--sc": "var(--status-task-done)" } as CSSProperties}
                                 >
                                   <Check className="size-3.5 shrink-0" />
-                                  <span className="font-medium">Passed</span>
+                                  <span className="font-medium">{tr("Passed")}</span>
                                 </div>
                                 <AdapterEnvironmentResult
                                   result={adapterEnvResult}
@@ -3173,11 +3151,8 @@ function OnboardingWizardInner({
 
                             {shouldSuggestUnsetAnthropicApiKey && (
                               <div className={`rounded-md border ${uiStyle("border-amber-300/60 bg-amber-50/40", "border-warning/30 bg-warning-surface")} px-2.5 py-2 space-y-2`}>
-                                <p className={`text-(length:--text-micro) ${uiStyle("text-amber-900/90", "text-warning")} leading-relaxed`}>
-                                  Claude failed while{" "}
-                                  <span className="font-mono">ANTHROPIC_API_KEY</span>{" "}
-                                  is set. You can clear it in this adapter config and retry the probe.
-                                </p>
+                                <p className={`text-(length:--text-micro) ${uiStyle("text-amber-900/90", "text-warning")} leading-relaxed`}>{tr("Claude failed while")}{" "}
+                                  <span className="font-mono">{tr("ANTHROPIC_API_KEY")}</span>{" "}{tr("is set. You can clear it in this adapter config and retry the probe.")}</p>
                                 <Button
                                   size="sm"
                                   variant="outline"
@@ -3185,7 +3160,7 @@ function OnboardingWizardInner({
                                   disabled={adapterEnvLoading || unsetAnthropicLoading}
                                   onClick={() => void handleUnsetAnthropicApiKey()}
                                 >
-                                  {unsetAnthropicLoading ? "Retrying..." : "Unset ANTHROPIC_API_KEY"}
+                                  {unsetAnthropicLoading ? tr("Retrying...") : tr("Unset ANTHROPIC_API_KEY")}
                                 </Button>
                               </div>
                             )}
@@ -3196,20 +3171,17 @@ function OnboardingWizardInner({
                               !cloudInstance &&
                               !isAntigravity && (
                                 <div className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 text-(length:--text-micro) space-y-1.5">
-                                  <p className="font-medium">Manual debug</p>
+                                  <p className="font-medium">{tr("Manual debug")}</p>
                                   <p className="text-muted-foreground font-mono break-all">
                                     {adapterType === "codex_local"
-                                      ? "codex exec --json -"
+                                      ? tr("codex exec --json -")
                                       : adapterType === "grok_local"
-                                        ? 'grok --single "Respond with hello." --output-format streaming-json'
-                                        : "claude --print - --output-format stream-json --verbose"}
+                                        ? tr('grok --single "Respond with hello." --output-format streaming-json')
+                                        : tr("claude --print - --output-format stream-json --verbose")}
                                   </p>
-                                  <p className="text-muted-foreground">
-                                    Prompt: <span className="font-mono">Respond with hello.</span>
+                                  <p className="text-muted-foreground">{tr("Prompt:")}{" "}<span className="font-mono">{tr("Respond with hello.")}</span>
                                   </p>
-                                  <p className="text-muted-foreground">
-                                    If authentication fails, connect your subscription in the browser above or use an API key.
-                                  </p>
+                                  <p className="text-muted-foreground">{tr("If authentication fails, connect your subscription in the browser above or use an API key.")}</p>
                                 </div>
                               )}
                           </div>
@@ -3297,10 +3269,10 @@ function OnboardingWizardInner({
                   }
                   loadingLabel={
                     step === 1
-                      ? "Creating..."
+                      ? tr("Creating...")
                       : step === 3 && isFreeInferenceOnboarding
-                        ? "Starting..."
-                        : "Launching..."
+                        ? tr("Starting...")
+                        : tr("Launching...")
                   }
                   loading={step === 4 ? false : step === 3 ? (isFreeInferenceOnboarding && startingCloudTrial) : loading}
                   primaryDisabled={
@@ -3382,8 +3354,7 @@ function AdapterEnvironmentResult({
               </span>
             )}
             {showHints && check.hint && (
-              <span className="block opacity-90 break-words">
-                Hint: {check.hint}
+              <span className="block opacity-90 break-words">{tr("Hint:")}{" "}{check.hint}
               </span>
             )}
           </div>

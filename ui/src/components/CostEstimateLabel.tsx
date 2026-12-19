@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { CostByAgent } from "@paperclipai/shared";
 import { Badge } from "./ui/badge";
 
@@ -12,9 +13,11 @@ export function CostEstimateLabel({
     <Badge
       variant="outline"
       className="font-normal text-muted-foreground"
-      title={`${estimatedEventCount} estimated ${estimatedEventCount === 1 ? "charge" : "charges"}. Calculated from token usage and published rates; provider bills may differ.`}
+      title={estimatedEventCount === 1
+        ? tr("{{v0}} estimated charge. Calculated from token usage and published rates; provider bills may differ.", { v0: estimatedEventCount })
+        : tr("{{v0}} estimated charges. Calculated from token usage and published rates; provider bills may differ.", { v0: estimatedEventCount })}
     >
-      {allEstimated ? "Estimated" : "Partially estimated"}
+      {allEstimated ? tr("Estimated") : tr("Partially estimated")}
     </Badge>
   );
 }

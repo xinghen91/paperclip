@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
@@ -143,7 +144,7 @@ export function IssueChannelRow({
   }
 
   return (
-    <PropertyRow label="Channel">
+    <PropertyRow label={tr("Channel")}>
       <Badge
         variant="outline"
         data-testid="issue-channel-provenance"
@@ -340,7 +341,7 @@ export function IssueKvLabelsRow({
   }
 
   return (
-    <PropertyRow label="Key-values" wrap>
+    <PropertyRow label={tr("Key-values")} wrap>
       <div
         className="flex w-full min-w-0 flex-col items-start gap-1.5"
         data-testid="issue-kv-labels-row"
@@ -360,7 +361,7 @@ export function IssueKvLabelsRow({
                     <span className="shrink-0 text-muted-foreground">{key}=</span>
                     <input
                       type="text"
-                      aria-label={`Value for ${key}`}
+                      aria-label={tr("Value for {{v0}}", { v0: key })}
                       value={editingValue}
                       onChange={(e) => setEditingValue(e.target.value)}
                       onKeyDown={(e) => {
@@ -379,7 +380,7 @@ export function IssueKvLabelsRow({
                     />
                     <button
                       type="button"
-                      aria-label={`Save ${key}`}
+                      aria-label={tr("Save {{v0}}", { v0: key })}
                       disabled={saving}
                       onClick={() => void handleEditSave(key)}
                       className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
@@ -388,7 +389,7 @@ export function IssueKvLabelsRow({
                     </button>
                     <button
                       type="button"
-                      aria-label={`Cancel editing ${key}`}
+                      aria-label={tr("Cancel editing {{v0}}", { v0: key })}
                       onClick={() => {
                         setEditingKey(null);
                         setErrorMessage(null);
@@ -417,7 +418,7 @@ export function IssueKvLabelsRow({
                         setEditingValue(value);
                       }}
                       className="inline-flex max-w-full min-w-0 flex-wrap items-baseline gap-0.5 text-left hover:underline disabled:opacity-50"
-                      aria-label={`Edit ${key} key-value`}
+                      aria-label={tr("Edit {{v0}} key-value", { v0: key })}
                     >
                       <span className="break-all text-muted-foreground">{key}</span>
                       <span className="text-muted-foreground/70">=</span>
@@ -435,7 +436,7 @@ export function IssueKvLabelsRow({
                       type="button"
                       disabled={saving}
                       onClick={() => void handleDelete(key)}
-                      aria-label={`Remove ${key} key-value`}
+                      aria-label={tr("Remove {{v0}} key-value", { v0: key })}
                       className="ml-0.5 rounded p-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
                     >
                       <X className="h-2.5 w-2.5" aria-hidden="true" />
@@ -451,12 +452,10 @@ export function IssueKvLabelsRow({
                   setErrorMessage(null);
                   setAdding(true);
                 }}
-                aria-label="Add key-value"
+                aria-label={tr("Add key-value")}
                 className="inline-flex items-center gap-0.5 rounded-sm border border-dashed border-border px-1.5 py-0.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
               >
-                <Plus className="h-3 w-3 shrink-0" aria-hidden="true" />
-                Add
-              </button>
+                <Plus className="h-3 w-3 shrink-0" aria-hidden="true" /> {tr("Add")} </button>
             ) : null}
           </div>
         ) : null}
@@ -466,8 +465,8 @@ export function IssueKvLabelsRow({
             <div className="flex items-center gap-1">
               <input
                 type="text"
-                aria-label="Key"
-                placeholder="key"
+                aria-label={tr("Key")}
+                placeholder={tr("key")}
                 value={newKey}
                 onChange={(e) => handleKeyInputChange(e.target.value)}
                 onKeyDown={(e) => {
@@ -487,8 +486,8 @@ export function IssueKvLabelsRow({
               <span className="font-mono text-xs text-muted-foreground">=</span>
               <input
                 type="text"
-                aria-label="Value"
-                placeholder="value"
+                aria-label={tr("Value")}
+                placeholder={tr("value")}
                 value={newValue}
                 onChange={(e) => setNewValue(e.target.value)}
                 onKeyDown={(e) => {
@@ -515,17 +514,13 @@ export function IssueKvLabelsRow({
                   setErrorMessage(null);
                 }}
                 className="rounded-sm px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent/50 hover:text-foreground"
-              >
-                Cancel
-              </button>
+              > {tr("Cancel")} </button>
               <button
                 type="button"
                 disabled={saving || !newKey.trim() || !newValue.trim()}
                 onClick={() => void handleAddSubmit()}
                 className="rounded-sm border border-border bg-background px-2 py-0.5 text-xs font-medium text-foreground hover:bg-accent/50 disabled:opacity-50"
-              >
-                Save
-              </button>
+              > {tr("Save")} </button>
             </div>
           </div>
         ) : null}
@@ -639,7 +634,7 @@ export function IssueClaimLeaseRow({
     const summary = summaryParts.join(" · ");
 
     return (
-      <PropertyRow label="Lease" wrap>
+      <PropertyRow label={tr("Lease")} wrap>
         <span
           data-testid="issue-claim-lease"
           data-lease-state="active"
@@ -664,7 +659,7 @@ export function IssueClaimLeaseRow({
       ...(epoch > 0 ? [`epoch ${epoch}`] : []),
     ].join(" · ");
     return (
-      <PropertyRow label="Lease">
+      <PropertyRow label={tr("Lease")}>
         <span
           data-testid="issue-claim-lease"
           data-lease-state="released"
@@ -685,7 +680,7 @@ export function IssueClaimLeaseRow({
   ].join(" · ");
 
   return (
-    <PropertyRow label="Lease" wrap>
+    <PropertyRow label={tr("Lease")} wrap>
       <span
         data-testid="issue-claim-lease"
         data-lease-state="expired"
@@ -779,7 +774,7 @@ export function IssueResultSchemaRow({
   });
 
   return (
-    <PropertyRow label="Result schema" wrap>
+    <PropertyRow label={tr("Result schema")} wrap>
       <div
         data-testid="issue-result-schema"
         className="flex flex-wrap items-center gap-1.5"
@@ -797,22 +792,18 @@ export function IssueResultSchemaRow({
             className="status-chip gap-1 font-mono text-(length:--text-nano) font-normal"
             style={scStyle("--status-task-done")}
           >
-            <CheckCircle2 className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-            Matched
-          </Badge>
+            <CheckCircle2 className="h-2.5 w-2.5 shrink-0" aria-hidden="true" /> {tr("Matched")} </Badge>
         ) : matchState === "unverified" ? (
-          <span className="text-xs text-muted-foreground">Scan limit reached</span>
+          <span className="text-xs text-muted-foreground">{tr("Scan limit reached")}</span>
         ) : issue.status === "done" ? (
           <Badge
             variant="outline"
             className="status-chip gap-1 font-mono text-(length:--text-nano) font-normal"
             style={scStyle("--status-task-todo")}
           >
-            <AlertCircle className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-            Missing block
-          </Badge>
+            <AlertCircle className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />{tr("Missing block")}{" "}</Badge>
         ) : (
-          <span className="text-xs text-muted-foreground">Awaiting result</span>
+          <span className="text-xs text-muted-foreground">{tr("Awaiting result")}</span>
         )}
       </div>
     </PropertyRow>
@@ -841,7 +832,7 @@ export function IssueProfileAttributionRow({
     : null;
 
   return (
-    <PropertyRow label="Originating" wrap>
+    <PropertyRow label={tr("Originating")} wrap>
       <span
         data-testid="issue-created-by-profile"
         className="inline-flex min-w-0 flex-wrap items-center gap-1.5"
@@ -850,17 +841,14 @@ export function IssueProfileAttributionRow({
           {profile}
         </span>
         {humanLabel ? (
-          <span className="truncate text-xs text-muted-foreground">
-            via {humanLabel}
+          <span className="truncate text-xs text-muted-foreground"> {tr("via")} {humanLabel}
           </span>
         ) : (
           <Badge
             variant="outline"
             className="gap-1 px-1.5 py-0 font-mono text-(length:--text-nano) font-normal text-muted-foreground"
           >
-            <Terminal className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-            (profile)
-          </Badge>
+            <Terminal className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />{tr("(profile)")}{" "}</Badge>
         )}
       </span>
     </PropertyRow>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Agent, CompanyArtifact, ResponsibilityProjectSummary, ResponsibilityRoutineSummary, ResponsibilitySkillSummary } from "@paperclipai/shared";
@@ -137,7 +138,7 @@ function AddMenu({
       >
         {onNew ? <DropdownMenuItem onSelect={onNew}>{newLabel}</DropdownMenuItem> : null}
         {existing && onExisting ? (
-          <DropdownMenuItem onSelect={() => { pickExisting.current = true; }}>Add existing</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => { pickExisting.current = true; }}>{tr("Add existing")}</DropdownMenuItem>
         ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
@@ -169,7 +170,7 @@ function SkillsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" size="icon-xs" variant="ghost" className="text-muted-foreground" aria-label="Add or remove a skill" data-section-add="">
+        <Button type="button" size="icon-xs" variant="ghost" className="text-muted-foreground" aria-label={tr("Add or remove a skill")} data-section-add="">
           <Plus aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
@@ -182,16 +183,16 @@ function SkillsMenu({
           onExisting();
         }}
       >
-        <DropdownMenuItem onSelect={() => { pickExisting.current = true; }}>Add existing skill</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => { pickExisting.current = true; }}>{tr("Add existing skill")}</DropdownMenuItem>
         {filed.length > 0 ? (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Remove from this responsibility</DropdownMenuLabel>
+            <DropdownMenuLabel>{tr("Remove from this responsibility")}</DropdownMenuLabel>
             {filed.map((skill) => (
               <DropdownMenuItem
                 key={skill.id}
                 disabled={removingLinkId === skill.linkId}
-                aria-label={`Remove ${skill.name} from this responsibility`}
+                aria-label={tr("Remove {{v0}} from this responsibility", { v0: skill.name })}
                 onSelect={() => onRemove(skill)}
               >
                 {skill.name}
@@ -202,7 +203,7 @@ function SkillsMenu({
         {agents.length > 0 ? (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Give a skill to</DropdownMenuLabel>
+            <DropdownMenuLabel>{tr("Give a skill to")}</DropdownMenuLabel>
             {agents.map((agent) => (
               <DropdownMenuItem key={agent.id} asChild>
                 <Link to={agentDetailHref(agentRouteRef(agent), "skills")}>{agent.name}</Link>
@@ -254,14 +255,14 @@ function RenameDialog({ open, onOpenChange, title, onSave }: { open: boolean; on
       <DialogContent className="sm:max-w-md">
         <form className="flex flex-col gap-4" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>Rename</DialogTitle>
-            <DialogDescription className="sr-only">The short name this responsibility goes by.</DialogDescription>
+            <DialogTitle>{tr("Rename")}</DialogTitle>
+            <DialogDescription className="sr-only">{tr("The short name this responsibility goes by.")}</DialogDescription>
           </DialogHeader>
-          <Input aria-label="Name" value={value} maxLength={200} autoFocus onChange={(event) => setValue(event.target.value)} />
-          {error ? <p role="alert" className="text-sm text-destructive">Couldn’t rename it. {describeError(error).body}</p> : null}
+          <Input aria-label={tr("Name")} value={value} maxLength={200} autoFocus onChange={(event) => setValue(event.target.value)} />
+          {error ? <p role="alert" className="text-sm text-destructive">{tr("Couldn’t rename it.")}{" "}{describeError(error).body}</p> : null}
           <DialogFooter className="sm:justify-between">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={!value.trim() || saving}>{saving ? "Saving…" : "Save"}</Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{tr("Cancel")}</Button>
+            <Button type="submit" disabled={!value.trim() || saving}>{saving ? tr("Saving…") : tr("Save")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -354,16 +355,16 @@ export function ResponsibilityOneScreenV2({
   const whoFor = (agentId: string | null) => (agentId ? <WhoAvatar agentId={agentId} agentsById={agentsById} /> : null);
   const runnable = routines.filter((routine) => routine.status === "active");
   const runsAdd = !isActive ? null : runnable.length === 0 ? (
-    <DisabledAdd label="Run a routine now" reason={routines.length === 0 ? "No routines to run yet" : "No active routine to run"} />
+    <DisabledAdd label={tr("Run a routine now")} reason={routines.length === 0 ? "No routines to run yet" : "No active routine to run"} />
   ) : (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" size="icon-xs" variant="ghost" className="text-muted-foreground" aria-label="Run a routine now" disabled={runNow.isPending} data-section-add="">
+        <Button type="button" size="icon-xs" variant="ghost" className="text-muted-foreground" aria-label={tr("Run a routine now")} disabled={runNow.isPending} data-section-add="">
           <Plus aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Run now</DropdownMenuLabel>
+        <DropdownMenuLabel>{tr("Run now")}</DropdownMenuLabel>
         {runnable.map((routine) => (
           <DropdownMenuItem key={routine.id} onSelect={() => runNow.mutate(routine)}>{routine.title}</DropdownMenuItem>
         ))}
@@ -400,14 +401,14 @@ export function ResponsibilityOneScreenV2({
           <h1 className="min-w-0 flex-1 text-xl font-semibold text-foreground">{heading}</h1>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="icon-sm" variant="ghost" className="shrink-0 text-muted-foreground" aria-label="More actions for this responsibility">
+              <Button size="icon-sm" variant="ghost" className="shrink-0 text-muted-foreground" aria-label={tr("More actions for this responsibility")}>
                 <MoreHorizontal aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => setRenaming(true)}>Rename…</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setRenaming(true)}>{tr("Rename…")}</DropdownMenuItem>
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger>Move to area</DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger>{tr("Move to area")}</DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="max-h-(--sz-50vh) overflow-y-auto">
                   <AreaRadioItems
                     areas={responsibility.area && !areas.some((candidate) => candidate.id === responsibility.area!.id) ? [responsibility.area, ...areas] : areas}
@@ -419,21 +420,21 @@ export function ResponsibilityOneScreenV2({
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
               {isActive ? (
-                <DropdownMenuItem onSelect={() => actions.setStatus("let_go")}>Let go</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => actions.setStatus("let_go")}>{tr("Let go")}</DropdownMenuItem>
               ) : responsibility.status === "let_go" || responsibility.status === "dismissed" ? (
-                <DropdownMenuItem onSelect={() => actions.setStatus("active")}>Take it back on</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => actions.setStatus("active")}>{tr("Take it back on")}</DropdownMenuItem>
               ) : null}
               <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onSelect={actions.requestDelete}>Delete…</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={actions.requestDelete}>{tr("Delete…")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
         {responsibility.status === "let_go" ? (
-          <p className="text-sm text-muted-foreground">You let go of this.</p>
+          <p className="text-sm text-muted-foreground">{tr("You let go of this.")}</p>
         ) : responsibility.status === "dismissed" ? (
-          <p className="text-sm text-muted-foreground">You dismissed this.</p>
+          <p className="text-sm text-muted-foreground">{tr("You dismissed this.")}</p>
         ) : null}
-        {move.error ? <p role="alert" className="text-sm text-destructive">Couldn’t move it. {describeError(move.error).body}</p> : null}
+        {move.error ? <p role="alert" className="text-sm text-destructive">{tr("Couldn’t move it.")}{" "}{describeError(move.error).body}</p> : null}
         {notices}
       </header>
 
@@ -447,7 +448,7 @@ export function ResponsibilityOneScreenV2({
           title={SECTION_TITLE.routines}
           add={editable ? picker("routine", (
             <AddMenu
-              label="Add a routine"
+              label={tr("Add a routine")}
               newLabel="New routine"
               onNew={isActive ? () => setNewRoutine(true) : undefined}
               existing
@@ -491,7 +492,7 @@ export function ResponsibilityOneScreenV2({
           title={SECTION_TITLE.projects}
           add={editable ? picker("project", (
             <AddMenu
-              label="Add a project"
+              label={tr("Add a project")}
               newLabel="New project"
               onNew={isActive ? () => setNewProject(true) : undefined}
               existing
@@ -500,7 +501,7 @@ export function ResponsibilityOneScreenV2({
           )) : null}
           empty={projects.length === 0 ? (responsibility.projects.length > 0 ? "None open." : "None yet.") : null}
           footer={filingError ? (
-            <SectionTableNote alert>The project was made but couldn’t be filed here. {describeError(filingError).body}</SectionTableNote>
+            <SectionTableNote alert>{tr("The project was made but couldn’t be filed here.")}{" "}{describeError(filingError).body}</SectionTableNote>
           ) : null}
         >
           {projects.map((project) => (
@@ -521,7 +522,7 @@ export function ResponsibilityOneScreenV2({
           title={SECTION_TITLE.tasks}
           add={editable ? picker("task", (
             <AddMenu
-              label="Add a task"
+              label={tr("Add a task")}
               newLabel="New task"
               onNew={isActive ? () => actions.newTask({ defaultTitle: "" }) : undefined}
               existing
@@ -532,11 +533,11 @@ export function ResponsibilityOneScreenV2({
           footer={(
             <>
               {!showAllTasks && openTasks.length > TASK_CAP ? (
-                <SectionTableFooterButton onClick={() => setShowAllTasks(true)}>Show {openTasks.length - TASK_CAP} more</SectionTableFooterButton>
+                <SectionTableFooterButton onClick={() => setShowAllTasks(true)}>{tr("Show")}{" "}{openTasks.length - TASK_CAP}{" "}{tr("more")}</SectionTableFooterButton>
               ) : null}
               {doneTasks.length > 0 ? (
                 <SectionTableFooterButton onClick={() => setShowDoneTasks((shown) => !shown)}>
-                  {showDoneTasks ? "Hide done" : `Show ${doneTasks.length} done`}
+                  {showDoneTasks ? tr("Hide done") : `Show ${doneTasks.length} done`}
                 </SectionTableFooterButton>
               ) : null}
             </>
@@ -560,12 +561,12 @@ export function ResponsibilityOneScreenV2({
           title={SECTION_TITLE.runs}
           add={runsAdd}
           empty={runsView.kind === "error" ? (
-            <QueryErrorState error={runsView.error} size="inline" action="load the runs" onRetry={runsView.retry} retrying={runsView.isFetching} />
+            <QueryErrorState error={runsView.error} size="inline" action={tr("load the runs")} onRetry={runsView.retry} retrying={runsView.isFetching} />
           ) : !runs.data ? (
-            <span role="status">Loading…</span>
+            <span role="status">{tr("Loading…")}</span>
           ) : runs.data.runs.length === 0 ? "None yet." : null}
           footer={runNow.error ? (
-            <SectionTableNote alert>Couldn’t start the run. {describeError(runNow.error).body}</SectionTableNote>
+            <SectionTableNote alert>{tr("Couldn’t start the run.")}{" "}{describeError(runNow.error).body}</SectionTableNote>
           ) : null}
         >
           {(runsView.kind === "error" ? [] : runs.data?.runs ?? []).map((run) => {

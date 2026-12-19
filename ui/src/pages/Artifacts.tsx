@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { ArrowLeft, Layers, Package } from "lucide-react";
@@ -266,7 +267,7 @@ export function Artifacts() {
   }, [setBreadcrumbs, viewingSelectedStack, selectedGroup]);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={Package} message="Select an organization to view artifacts." />;
+    return <EmptyState icon={Package} message={tr("Select an organization to view artifacts.")} />;
   }
 
   const showGroupCards = viewingStackList;
@@ -305,9 +306,7 @@ export function Artifacts() {
             data-testid="artifact-stack-back"
             className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            All stacks
-          </Link>
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />{tr("All stacks")}{" "}</Link>
           {selectedGroup ? (
             <span className="truncate text-muted-foreground">
               <span className="text-foreground/80">{selectedGroup.issue.identifier}</span>{" "}
@@ -324,7 +323,7 @@ export function Artifacts() {
       ) : artifactsView.kind === "error" ? (
         <QueryErrorState
           error={artifactsView.error}
-          action="load artifacts"
+          action={tr("load artifacts")}
           onRetry={artifactsView.retry}
           retrying={artifactsView.isFetching}
         />
@@ -364,7 +363,7 @@ export function Artifacts() {
           )}
           {preview.modal}
           <div ref={loadMoreRef} className="flex min-h-10 items-center justify-center pb-2 text-xs text-muted-foreground">
-            {isFetchingNextPage ? "Loading more artifacts..." : hasNextPage ? null : isFetching ? "Updating artifacts..." : null}
+            {isFetchingNextPage ? tr("Loading more artifacts...") : hasNextPage ? null : isFetching ? tr("Updating artifacts...") : null}
           </div>
         </>
       ) : (
@@ -380,11 +379,11 @@ export function Artifacts() {
           </div>
           <div ref={loadMoreRef} className="flex min-h-10 items-center justify-center pb-2 text-xs text-muted-foreground">
             {isFetchingNextPage
-              ? "Loading more artifacts..."
+              ? tr("Loading more artifacts...")
               : hasNextPage
                 ? null
                 : isFetching
-                  ? "Updating artifacts..."
+                  ? tr("Updating artifacts...")
                   : null}
           </div>
         </>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { ChevronLeft, ChevronRight, Download, ExternalLink, X, ZoomIn, ZoomOut } from "lucide-react";
@@ -389,15 +390,15 @@ export function ImageGalleryModal({
                 <div
                   className="flex items-center gap-1 rounded-md border border-white/15 bg-white/10 px-1 py-0.5"
                   role="group"
-                  aria-label="Zoom controls"
+                  aria-label={tr("Zoom controls")}
                 >
                   <button
                     type="button"
                     onClick={zoomOut}
                     disabled={transform.zoom <= MIN_ZOOM}
                     className="rounded p-1 text-white/70 hover:text-white hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none transition-colors"
-                    title="Zoom out (-)"
-                    aria-label="Zoom out"
+                    title={tr("Zoom out (-)")}
+                    aria-label={tr("Zoom out")}
                   >
                     <ZoomOut className="h-4 w-4" />
                   </button>
@@ -405,8 +406,8 @@ export function ImageGalleryModal({
                     type="button"
                     onClick={resetZoom}
                     className="min-w-12 rounded px-1.5 py-0.5 text-center font-mono text-xs tabular-nums text-white/85 hover:text-white hover:bg-white/10 transition-colors"
-                    title="Reset zoom and pan (0)"
-                    aria-label={`Reset zoom, currently ${zoomPercent}%`}
+                    title={tr("Reset zoom and pan (0)")}
+                    aria-label={tr("Reset zoom, currently {{v0}}%", { v0: zoomPercent })}
                   >
                     {zoomPercent}%
                   </button>
@@ -415,8 +416,8 @@ export function ImageGalleryModal({
                     onClick={zoomIn}
                     disabled={transform.zoom >= MAX_ZOOM}
                     className="rounded p-1 text-white/70 hover:text-white hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none transition-colors"
-                    title="Zoom in (+)"
-                    aria-label="Zoom in"
+                    title={tr("Zoom in (+)")}
+                    aria-label={tr("Zoom in")}
                   >
                     <ZoomIn className="h-4 w-4" />
                   </button>
@@ -431,8 +432,8 @@ export function ImageGalleryModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-white/50 hover:text-white transition-colors"
-                  title="Open original"
-                  aria-label={`Open original ${filename}`}
+                  title={tr("Open original")}
+                  aria-label={tr("Open original {{v0}}", { v0: filename })}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <ExternalLink className="h-4.5 w-4.5" />
@@ -443,8 +444,8 @@ export function ImageGalleryModal({
                   href={attachmentDownloadPath(current)}
                   download={filename}
                   className="text-white/50 hover:text-white transition-colors"
-                  title="Download"
-                  aria-label={`Download ${filename}`}
+                  title={tr("Download")}
+                  aria-label={tr("Download {{v0}}", { v0: filename })}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <Download className="h-4.5 w-4.5" />
@@ -454,8 +455,8 @@ export function ImageGalleryModal({
                 type="button"
                 onClick={() => onOpenChange(false)}
                 className="text-white/50 hover:text-white transition-colors"
-                title="Close"
-                aria-label="Close"
+                title={tr("Close")}
+                aria-label={tr("Close")}
               >
                 <X className="h-5 w-5" />
               </button>
@@ -471,8 +472,8 @@ export function ImageGalleryModal({
                   type="button"
                   onClick={goPrev}
                   className="rounded-full bg-white/10 p-3 text-white/60 hover:text-white hover:bg-white/20 transition-colors"
-                  title="Previous"
-                  aria-label="Previous"
+                  title={tr("Previous")}
+                  aria-label={tr("Previous")}
                 >
                   <ChevronLeft className="h-7 w-7" />
                 </button>
@@ -522,8 +523,8 @@ export function ImageGalleryModal({
                   type="button"
                   onClick={goNext}
                   className="rounded-full bg-white/10 p-3 text-white/60 hover:text-white hover:bg-white/20 transition-colors"
-                  title="Next"
-                  aria-label="Next"
+                  title={tr("Next")}
+                  aria-label={tr("Next")}
                 >
                   <ChevronRight className="h-7 w-7" />
                 </button>

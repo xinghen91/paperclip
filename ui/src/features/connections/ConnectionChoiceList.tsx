@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Check, ChevronRight, Loader2 } from "lucide-react";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
+import { tr } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 /** The account-reuse rows shared by connection setup and agent bindings. */
@@ -23,8 +24,8 @@ export function ConnectionChoiceList({ choices, selectedId, pendingId, disabled,
     >
       {choice.icon && <span aria-hidden="true" className="shrink-0">{choice.icon}</span>}
       <span className="min-w-0 flex-1">
-        <span className={cn("block font-medium text-foreground", ANALYTICS_MASK_CLASS)}>{choice.name}</span>
-        <span className="mt-1 block text-xs text-muted-foreground">{choice.description}</span>
+        <span className={cn("block font-medium text-foreground", ANALYTICS_MASK_CLASS)}>{tr(choice.name)}</span>
+        <span className="mt-1 block text-xs text-muted-foreground">{typeof choice.description === "string" ? tr(choice.description) : choice.description}</span>
       </span>
       {pendingId === choice.id ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
         : selectedId === choice.id ? <Check className="h-4 w-4 shrink-0 text-muted-foreground" />

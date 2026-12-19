@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useRoutineListView } from "../hooks/useRoutineListView";
 import { routineFilterKeys } from "../lib/routine-list-view";
 import { buildRoutineFilterOptions, selectRoutineRows } from "../lib/routine-list-data";
@@ -109,7 +110,7 @@ export function buildRoutineGroups(
       })
       .map((key) => ({
         key,
-        label: key === "__unfiled" ? "Unfiled" : (folderById.get(key)?.name ?? "Unknown folder"),
+        label: key === "__unfiled" ? tr("Unfiled") : (folderById.get(key)?.name ?? tr("Unknown folder")),
         items: groups[key]!,
       }));
   }
@@ -283,7 +284,7 @@ export function Routines() {
           ]);
         } catch (moveError) {
           pushToast({
-            title: "Folder created, move failed",
+            title: tr("Folder created, move failed"),
             body: describeError(moveError, { action: "move the selected routines" }).body,
             tone: "error",
           });
@@ -292,11 +293,11 @@ export function Routines() {
       } else {
         setFolderSelection(folder.id);
       }
-      pushToast({ title: "Folder created", body: folder.name, tone: "success" });
+      pushToast({ title: tr("Folder created"), body: folder.name, tone: "success" });
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Failed to save folder",
+        title: tr("Failed to save folder"),
         body: describeError(mutationError, { action: "save the folder" }).body,
         tone: "error",
       });
@@ -312,7 +313,7 @@ export function Routines() {
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Folder save failed",
+        title: tr("Folder save failed"),
         body: describeError(mutationError, { action: "update the folder" }).body,
         tone: "error",
       });
@@ -327,11 +328,11 @@ export function Routines() {
         queryClient.invalidateQueries({ queryKey: queryKeys.routines.list(selectedCompanyId!) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.folders.list(selectedCompanyId!, "routine") }),
       ]);
-      pushToast({ title: "Folder deleted", body: "Items moved to Unfiled.", tone: "success" });
+      pushToast({ title: tr("Folder deleted"), body: tr("Items moved to Unfiled."), tone: "success" });
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Folder delete failed",
+        title: tr("Folder delete failed"),
         body: describeError(mutationError, { action: "delete the folder" }).body,
         tone: "error",
       });
@@ -348,7 +349,7 @@ export function Routines() {
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Move failed",
+        title: tr("Move failed"),
         body: describeError(mutationError, { action: "move the routine" }).body,
         tone: "error",
       });
@@ -377,7 +378,7 @@ export function Routines() {
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Failed to update routine",
+        title: tr("Failed to update routine"),
         body: describeError(mutationError, { action: "update the routine" }).body,
         tone: "error",
       });
@@ -414,7 +415,7 @@ export function Routines() {
     },
     onError: (mutationError) => {
       pushToast({
-        title: "Routine run failed",
+        title: tr("Routine run failed"),
         body: describeError(mutationError, { action: "start the routine run" }).body,
         tone: "error",
       });
@@ -494,10 +495,10 @@ export function Routines() {
         queryClient.invalidateQueries({ queryKey: queryKeys.routines.list(selectedCompanyId!) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.folders.list(selectedCompanyId!, "routine") }),
       ]);
-      pushToast({ title: "Routines moved", body: `${ids.length} routine${ids.length === 1 ? "" : "s"} filed.`, tone: "success" });
+      pushToast({ title: tr("Routines moved"), body: tr("{{v0}} routine{{v1}} filed.", { v0: ids.length, v1: ids.length === 1 ? "" : "s" }), tone: "success" });
     } catch (moveError) {
       pushToast({
-        title: "Failed to move routines",
+        title: tr("Failed to move routines"),
         body: describeError(moveError, { action: "move the selected routines" }).body,
         tone: "error",
       });
@@ -511,8 +512,8 @@ export function Routines() {
   function handleToggleEnabled(routine: RoutineListItem, enabled: boolean) {
     if (!enabled && !routine.assigneeAgentId) {
       pushToast({
-        title: "Default agent required",
-        body: "Set a default agent before enabling routine automation.",
+        title: tr("Default agent required"),
+        body: tr("Set a default agent before enabling routine automation."),
         tone: "warn",
       });
       return;
@@ -531,7 +532,7 @@ export function Routines() {
   }
 
   if (!selectedCompanyId) {
-    return <EmptyState placement="upper" icon={Repeat} message="Select a company to view routines." />;
+    return <EmptyState placement="upper" icon={Repeat} message={tr("Select a company to view routines.")} />;
   }
 
   // Keep loaded routines on screen through a failed refetch; only a real
@@ -543,7 +544,7 @@ export function Routines() {
   const emptyList = activeTab === "routines" && sortedRoutines.length === 0;
   return (
     <div className={cn("space-y-6", emptyList && "empty-state-page")}>
-      <h1 className="sr-only">Routines</h1>
+      <h1 className="sr-only">{tr("Routines")}</h1>
       <RoutinesToolbar
         showListControls={activeTab === "routines"}
         query={query} onQueryChange={query => updateRoutineView({ query })}
@@ -610,14 +611,14 @@ export function Routines() {
       {routinesView.kind === "error" ? (
         <QueryErrorState
           error={routinesView.error}
-          action="load routines"
+          action={tr("load routines")}
           onRetry={routinesView.retry}
           retrying={routinesView.isFetching}
         />
       ) : null}
 
       {activeTab === "routines" && companyMembersView.kind === "error" ? (
-        <QueryErrorState error={companyMembersView.error} action="load responsible people" size="inline"
+        <QueryErrorState error={companyMembersView.error} action={tr("load responsible people")} size="inline"
           onRetry={companyMembersView.retry} retrying={companyMembersView.isFetching} />
       ) : null}
 
@@ -644,11 +645,11 @@ export function Routines() {
           <div className={cn("min-w-0 flex-1", emptyList && "flex flex-col")}>
           {routineViewState.groupBy === "folder" && hasRoutineFolders ? (
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              {folderSelection === "all" ? <FolderIconHeader label="All routines" count={sortedRoutines.length} /> : (
+              {folderSelection === "all" ? <FolderIconHeader label={tr("All routines")} count={sortedRoutines.length} /> : (
                 <div className="flex min-w-0 items-center gap-2 text-sm">
                   <FolderSwatch color={activeFolder?.color} />
-                  <span className="truncate font-medium">{folderSelection === "unfiled" ? "Unfiled" : activeFolder?.name ?? "Folder"}</span>
-                  <span className="text-muted-foreground">{sortedRoutines.length} routine{sortedRoutines.length === 1 ? "" : "s"}</span>
+                  <span className="truncate font-medium">{folderSelection === "unfiled" ? tr("Unfiled") : activeFolder?.name ?? tr("Folder")}</span>
+                  <span className="text-muted-foreground">{sortedRoutines.length} {tr("routine")}{sortedRoutines.length === 1 ? "" : "s"}</span>
                 </div>
               )}
             </div>
@@ -660,7 +661,7 @@ export function Routines() {
               onCreateFolder={() => openCreateFolder()}
             />
           ) : null}
-          {canShowFolderRail ? <Button variant="ghost" size="sm" onClick={() => setSelectMode(current => !current)}>{selectMode ? "Done" : "Select"}</Button> : null}
+          {canShowFolderRail ? <Button variant="ghost" size="sm" onClick={() => setSelectMode(current => !current)}>{selectMode ? tr("Done") : tr("Select")}</Button> : null}
           {selectMode ? (
             <BulkBar
               selectedCount={selectedRoutineIds.length}
@@ -675,15 +676,15 @@ export function Routines() {
             />
           ) : null}
           {visibleRoutines.length === 0 && !routineViewState.statuses.length ? (
-            <EmptyState placement="upper" message="No active routines." action="New routine" onAction={openCreateRoutine} />
+            <EmptyState placement="upper" message={tr("No active routines.")} action={tr("New routine")} onAction={openCreateRoutine} />
           ) : sortedRoutines.length === 0 ? (
             <EmptyState placement="upper"
-              message={query.trim() ? "No routines match your search." : routineFilterKeys.some(key => routineViewState[key].length) || folderSelection === "all" ? "No routines match this view." : "This folder is empty."}
-              action={folderSelection !== "all" ? "New routine in this folder" : undefined}
+              message={query.trim() ? tr("No routines match your search.") : routineFilterKeys.some(key => routineViewState[key].length) || folderSelection === "all" ? tr("No routines match this view.") : tr("This folder is empty.")}
+              action={folderSelection !== "all" ? tr("New routine in this folder") : undefined}
               onAction={openCreateRoutine}
             />
           ) : (
-            <RoutineTable columns={routineViewState.columns} label="Routines" selectMode={selectMode} grouped>
+            <RoutineTable columns={routineViewState.columns} label={tr("Routines")} selectMode={selectMode} grouped>
               {routineSections.map((group) => {
                 const isOpen = !routineViewState.collapsedGroups.includes(group.key);
                 return (
@@ -734,10 +735,10 @@ export function Routines() {
                               const previousFolderId = routine.folderId ?? null;
                               moveRoutineToFolder.mutate({ itemId: routine.id, folderId });
                               pushToast({
-                                title: "Routine moved",
+                                title: tr("Routine moved"),
                                 body: folderId
-                                  ? `Moved "${routine.title}" to ${routineFolders?.folders.find((folder) => folder.id === folderId)?.name ?? "folder"}.`
-                                  : `Moved "${routine.title}" to Unfiled.`,
+                                  ? `tr("Moved \"{{title}}\" to {{folder}}.", { title: routine.title, folder: routineFolders?.folders.find((folder) => folder.id === folderId)?.name ?? tr("folder") })`
+                                  : tr("Moved \"{{title}}\" to Unfiled.", { title: routine.title }),
                                 tone: "success",
                                 action: {
                                   label: "Undo",
@@ -820,7 +821,7 @@ function FolderIconHeader({ label, count }: { label: string; count: number }) {
     <div className="flex min-w-0 items-center gap-2 text-sm">
       <Repeat className="h-3.5 w-3.5 text-muted-foreground" />
       <span className="truncate font-medium">{label}</span>
-      <span className="text-muted-foreground">{count} routine{count === 1 ? "" : "s"}</span>
+      <span className="text-muted-foreground">{count} {tr("routine")}{count === 1 ? "" : "s"}</span>
     </div>
   );
 }

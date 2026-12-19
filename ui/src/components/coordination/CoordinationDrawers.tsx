@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Kanban, ListChecks, Pencil, Table2 } from "lucide-react";
@@ -153,17 +154,17 @@ export function RoutineCoordinationDrawerContent({
           onKeyDown={(event) => {
             if (event.key === "Enter") event.currentTarget.blur();
           }}
-          aria-label="Routine title"
+          aria-label={tr("Routine title")}
           className="h-9 text-base font-semibold"
         />
 
         <div className="flex items-center justify-between gap-3 rounded-md border border-border/70 bg-muted/20 px-3 py-2">
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-medium text-foreground">{isActive ? "Active" : "Paused"}</span>
+            <span className="font-medium text-foreground">{isActive ? tr("Active") : tr("Paused")}</span>
             <span className="text-muted-foreground">· {routine.nextOrLastRunSummary}</span>
           </div>
           <ToggleSwitch
-            aria-label="Toggle routine active state"
+            aria-label={tr("Toggle routine active state")}
             checked={isActive}
             disabled={updateRoutineMutation.isPending}
             onCheckedChange={(checked: boolean) =>
@@ -175,14 +176,14 @@ export function RoutineCoordinationDrawerContent({
 
       <div className="grid grid-cols-1 gap-3 border-y border-border/60 py-3.5">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-muted-foreground">Default agent</span>
+          <span className="text-xs text-muted-foreground">{tr("Default agent")}</span>
           <InlineEntitySelector
             value={currentAgentId}
             options={agentOptions}
-            placeholder="Select agent"
+            placeholder={tr("Select agent")}
             noneLabel="No agent"
-            searchPlaceholder="Search agents…"
-            emptyMessage="No agents found"
+            searchPlaceholder={tr("Search agents…")}
+            emptyMessage={tr("No agents found")}
             disablePortal
             onChange={(nextId) =>
               updateRoutineMutation.mutate({ assigneeAgentId: nextId || null })
@@ -196,7 +197,7 @@ export function RoutineCoordinationDrawerContent({
                 </span>
               ) : (
                 <span className="text-xs text-muted-foreground">
-                  {option?.label ?? "Select agent"}
+                  {option?.label ?? tr("Select agent")}
                 </span>
               );
             }}
@@ -205,15 +206,15 @@ export function RoutineCoordinationDrawerContent({
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-muted-foreground">Project</span>
+          <span className="text-xs text-muted-foreground">{tr("Project")}</span>
           <InlineEntitySelector
             value={currentProjectId}
             options={projectOptions}
-            placeholder="No project"
+            placeholder={tr("No project")}
             noneLabel="No project"
             noneAtTop
-            searchPlaceholder="Search projects…"
-            emptyMessage="No projects found"
+            searchPlaceholder={tr("Search projects…")}
+            emptyMessage={tr("No projects found")}
             disablePortal
             onChange={(nextId) => updateRoutineMutation.mutate({ projectId: nextId || null })}
             className="h-8 rounded-md border border-border bg-background px-2.5 text-xs"
@@ -222,7 +223,7 @@ export function RoutineCoordinationDrawerContent({
       </div>
 
       <section className="flex flex-col gap-2">
-        <h3 className="text-xs font-medium text-muted-foreground">When this runs</h3>
+        <h3 className="text-xs font-medium text-muted-foreground">{tr("When this runs")}</h3>
         <div className="flex flex-col gap-2.5 rounded-lg border border-border/80 bg-muted/25 p-3">
           <RuleSegmentsLine segments={routine.whenThisRunsSegments} />
           {routine.eventTriggers.length > 0 ? (
@@ -237,8 +238,8 @@ export function RoutineCoordinationDrawerContent({
           <AskPrimaryAgentInput
             companyId={companyId}
             compact
-            placeholder="Ask agent to change schedule or record/review triggers…"
-            ariaLabel="Ask agent to change when this routine runs"
+            placeholder={tr("Ask agent to change schedule or record/review triggers…")}
+            ariaLabel={tr("Ask agent to change when this routine runs")}
             contextLines={[
               `target_type: routine`,
               `routine_id: ${routine.id} (title: ${routine.title})`,
@@ -251,7 +252,7 @@ export function RoutineCoordinationDrawerContent({
 
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">Instructions</h3>
+          <h3 className="text-xs font-medium text-muted-foreground">{tr("Instructions")}</h3>
           {!editingInstructions ? (
             <Button
               type="button"
@@ -260,33 +261,31 @@ export function RoutineCoordinationDrawerContent({
               className="text-muted-foreground"
               onClick={() => setEditingInstructions(true)}
             >
-              <Pencil className="h-3 w-3" />
-              Edit Markdown
-            </Button>
+              <Pencil className="h-3 w-3" />{tr("Edit Markdown")}{" "}</Button>
           ) : null}
         </div>
         <CoordinationMarkdownSection
           value={currentInstructions}
-          ariaLabel="Routine instructions Markdown"
+          ariaLabel={tr("Routine instructions Markdown")}
           saveLabel="Save instructions"
           editing={editingInstructions}
           onEditingChange={setEditingInstructions}
           saving={updateRoutineMutation.isPending}
           minHeightClass="min-h-36"
-          emptyLabel="No instructions written yet."
+          emptyLabel={tr("No instructions written yet.")}
           onSave={(next) => updateRoutineMutation.mutateAsync({ description: next })}
         />
       </section>
 
       {routine.skillSlugs.length > 0 ? (
         <section className="flex flex-col gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">Skills used</h3>
+          <h3 className="text-xs font-medium text-muted-foreground">{tr("Skills used")}</h3>
           <div className="flex flex-wrap items-center gap-1.5">
             {routine.skillSlugs.map((slug) => (
               <SkillNameChip
                 key={slug}
                 slug={slug}
-                tooltip={`Referenced in "${routine.title}"`}
+                tooltip={tr("Referenced in \"{{v0}}\"", { v0: routine.title })}
               />
             ))}
           </div>
@@ -295,7 +294,7 @@ export function RoutineCoordinationDrawerContent({
 
       {routine.recentTasks.length > 0 ? (
         <section className="flex flex-col gap-2">
-          <h3 className="text-xs font-medium text-muted-foreground">Recent tasks</h3>
+          <h3 className="text-xs font-medium text-muted-foreground">{tr("Recent tasks")}</h3>
           <ul className="divide-y divide-border/60 rounded-lg border border-border/70">
             {routine.recentTasks.map((task) => (
               <li key={task.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
@@ -469,7 +468,7 @@ export function DatabaseCoordinationDrawerContent({
       <section className="flex flex-col gap-2 rounded-lg border border-border/70 bg-muted/15 p-3">
         <div className="flex items-center gap-2">
           <ListChecks className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-          <h3 className="text-xs font-medium text-foreground">Requirements</h3>
+          <h3 className="text-xs font-medium text-foreground">{tr("Requirements")}</h3>
         </div>
 
         {standingRequirements.length > 0 ? (
@@ -495,15 +494,13 @@ export function DatabaseCoordinationDrawerContent({
             ))}
           </ul>
         ) : (
-          <p className="text-xs text-muted-foreground">
-            No standing requirements attached to this database yet.
-          </p>
+          <p className="text-xs text-muted-foreground">{tr("No standing requirements attached to this database yet.")}{" "}</p>
         )}
 
         <AskPrimaryAgentInput
           companyId={companyId}
           compact
-          placeholder={`Ask agent to add or change requirements on ${databaseSummary.name}…`}
+          placeholder={tr("Ask agent to add or change requirements on {{v0}}…", { v0: databaseSummary.name })}
           ariaLabel={`Ask agent to edit requirements on ${databaseSummary.name}`}
           contextLines={[
             `target_type: database_requirements`,
@@ -516,7 +513,7 @@ export function DatabaseCoordinationDrawerContent({
       {views.length > 0 ? (
         <div
           role="tablist"
-          aria-label="Database views"
+          aria-label={tr("Database views")}
           className="flex flex-wrap items-center gap-1 border-b border-border/70 pb-2"
         >
           {views.map((view) => {
@@ -564,7 +561,7 @@ export function DatabaseCoordinationDrawerContent({
         <QueryErrorState
           size="panel"
           error={dbDetailQuery.error}
-          action="load database"
+          action={tr("load database")}
           onRetry={dbQueryView.retry}
           retrying={dbQueryView.isFetching}
         />
@@ -572,7 +569,7 @@ export function DatabaseCoordinationDrawerContent({
         <QueryErrorState
           size="panel"
           error={recordsQuery.error}
-          action="load database records"
+          action={tr("load database records")}
           onRetry={recordsQueryView.retry}
           retrying={recordsQueryView.isFetching}
         />
@@ -686,7 +683,7 @@ export function RecordCoordinationDrawerContent({
       <QueryErrorState
         size="panel"
         error={recordQuery.error}
-        action="load record"
+        action={tr("load record")}
         onRetry={recordView.retry}
         retrying={recordView.isFetching}
       />

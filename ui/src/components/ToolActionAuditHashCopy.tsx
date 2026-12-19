@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { Check, Copy, X } from "lucide-react";
 import { useCopyAction } from "@/lib/use-copy-action";
@@ -22,7 +23,7 @@ export function ToolActionAuditHashCopy({ hash }: { hash: string }) {
         size="xs"
         variant="ghost"
         className="text-muted-foreground"
-        title="Copy the hash that identifies these exact arguments"
+        title={tr("Copy the hash that identifies these exact arguments")}
         onClick={() => {
           void copy(hash).then(result => {
             if (result === "failed") setCopyFailed(true);
@@ -33,7 +34,7 @@ export function ToolActionAuditHashCopy({ hash }: { hash: string }) {
         {label}
       </Button>
       {copyFailed ? (
-        <p className="select-all break-all font-mono text-xs text-muted-foreground" aria-label="Audit hash">
+        <p className="select-all break-all font-mono text-xs text-muted-foreground" aria-label={tr("Audit hash")}>
           {hash}
         </p>
       ) : null}

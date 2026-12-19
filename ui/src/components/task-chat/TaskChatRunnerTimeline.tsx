@@ -7,6 +7,7 @@ import { humanizeToolName } from "./tool-taxonomy";
 import { groupImageResources } from "./image-resources";
 import type { TaskChatActivityPhaseItem, TaskChatTurnChildItem, TaskChatTurnItem } from "./task-chat-model";
 
+import { tr } from "@/i18n";
 function isRunnerWorkRow(row: TaskChatTurnChildItem) {
   return row.kind === "activity_phase" || row.kind === "subagent_group";
 }
@@ -69,7 +70,7 @@ export function TaskChatRunnerTimeline({ turnId, rows, completed, history, rende
             data-timeline-row-id={row.id} data-thread-anchor={row.id}>
             {fold && row.kind === "activity_phase" ? <>
               {row.interstitial && <TaskChatMessageBody item={row.interstitial} testId="task-chat-phase-interstitial" />}
-              <ol className="flex min-w-0 flex-col gap-1 pl-2" aria-label="Activity history">
+              <ol className="flex min-w-0 flex-col gap-1 pl-2" aria-label={tr("Activity history")}>
                 {row.items.map(item => <ExpandedActivity key={item.id} item={item} active={false}
                   showDetails={single && (Boolean(callName(item)) || activities.length === 1)} />)}
               </ol>

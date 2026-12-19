@@ -15,6 +15,7 @@ import { ToolbarSearch } from "@/components/ToolbarSearch";
 import { cn } from "@/lib/utils";
 import type { SidePanelLauncherItem, SidePanelLauncherSection } from "./types";
 
+import { tr } from "@/i18n";
 export interface SidePanelLauncherProps {
   sections: SidePanelLauncherSection[];
   onSelect: (item: SidePanelLauncherItem) => void;
@@ -65,9 +66,7 @@ function LauncherContent({
             <CommandGroup heading={section.label} className={streamlined ? "p-0" : undefined}>
               {section.loading ? (
                 <div className="flex items-center gap-2 px-2 py-3 text-sm text-muted-foreground" role="status">
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
-                  Loading…
-                </div>
+                  <Loader2 className="size-4 animate-spin" aria-hidden />{tr("Loading…")}{" "}</div>
               ) : null}
               {section.error ? (
                 <div className="flex items-start gap-2 px-2 py-3 text-sm text-muted-foreground" role="status">
@@ -96,7 +95,7 @@ function LauncherContent({
                       </span>
                     ) : null}
                   </span>
-                  {item.alreadyOpen ? <Check className="size-4 text-muted-foreground" aria-label="Already open" /> : null}
+                  {item.alreadyOpen ? <Check className="size-4 text-muted-foreground" aria-label={tr("Already open")} /> : null}
                   {item.shortcut ? <CommandShortcut>{item.shortcut}</CommandShortcut> : null}
                 </CommandItem>
               ))}

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Project } from "@paperclipai/shared";
@@ -47,26 +48,20 @@ function GitAuthorizationForm({ project }: { project: Project }) {
   });
   const data = authorization.data;
   return (
-    <section aria-label="Background GitHub authorization" className="flex flex-col gap-3 py-4">
-      <h3 className="text-sm font-medium">Background GitHub authorization</h3>
-      <p className="text-sm text-muted-foreground">
-        Allow this project’s workspace provider to use your GitHub Connector for repository provisioning and maintenance
-        until revoked. This shares the Connector credential with the provider using its existing GitHub permissions.
-        Project repository editors can add repositories covered by this connection. Manage repository access in the GitHub connection.
-        Task runs continue to use their own identity.
-      </p>
+    <section aria-label={tr("Background GitHub authorization")} className="flex flex-col gap-3 py-4">
+      <h3 className="text-sm font-medium">{tr("Background GitHub authorization")}</h3>
+      <p className="text-sm text-muted-foreground">{tr("Allow this project’s workspace provider to use your GitHub Connector for repository provisioning and maintenance until revoked. This shares the Connector credential with the provider using its existing GitHub permissions. Project repository editors can add repositories covered by this connection. Manage repository access in the GitHub connection. Task runs continue to use their own identity.")}{" "}</p>
       {data?.grantId && (
-        <p role="status" className={cn("text-sm", ANALYTICS_MASK_CLASS)}>
-          Authorized:{" "}
+        <p role="status" className={cn("text-sm", ANALYTICS_MASK_CLASS)}>{tr("Authorized:")}{" "}
           {data.options.find((option) => option.grantId === data.grantId)?.login ??
-            "selected grant (unavailable or owned by another member)"}
+            tr("selected grant (unavailable or owned by another member)")}
         </p>
       )}
       {data && (
         <div className="flex flex-wrap gap-2">
           <Select value={selected} onValueChange={setSelected} disabled={save.isPending}>
-            <SelectTrigger aria-label="Your GitHub authorization" className={ANALYTICS_MASK_CLASS}>
-              <SelectValue placeholder="Select your GitHub account" />
+            <SelectTrigger aria-label={tr("Your GitHub authorization")} className={ANALYTICS_MASK_CLASS}>
+              <SelectValue placeholder={tr("Select your GitHub account")} />
             </SelectTrigger>
             <SelectContent>
               {data.options.map((option) => (
@@ -76,20 +71,14 @@ function GitAuthorizationForm({ project }: { project: Project }) {
               ))}
             </SelectContent>
           </Select>
-          <Button disabled={!selected || save.isPending} onClick={() => save.mutate(selected)}>
-            Authorize project
-          </Button>
+          <Button disabled={!selected || save.isPending} onClick={() => save.mutate(selected)}>{tr("Authorize project")}{" "}</Button>
           {data.grantId && (
-            <Button variant="outline" disabled={save.isPending} onClick={() => save.mutate(null)}>
-              Revoke authorization
-            </Button>
+            <Button variant="outline" disabled={save.isPending} onClick={() => save.mutate(null)}>{tr("Revoke authorization")}{" "}</Button>
           )}
         </div>
       )}
       {data && !data.options.length && (
-        <p className="text-sm text-muted-foreground">
-          Connect your GitHub account and install the Connector for this company to authorize it.
-        </p>
+        <p className="text-sm text-muted-foreground">{tr("Connect your GitHub account and install the Connector for this company to authorize it.")}{" "}</p>
       )}
       {(authorization.error || save.error) && (
         <p role="alert" className="text-sm text-destructive">

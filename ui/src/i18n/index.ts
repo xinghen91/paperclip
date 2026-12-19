@@ -2,7 +2,7 @@ import i18n, { type InitOptions, type TOptions } from "i18next";
 import { initReactI18next, useTranslation as useReactI18nextTranslation } from "react-i18next";
 
 import { DEFAULT_LOCALE, i18nextResources, supportedLocales } from "./locales";
-import { translateInterface } from "./interface/translate";
+import { hasInterfaceTranslation, translateInterface } from "./interface/translate";
 
 const i18nextOptions: InitOptions = {
   resources: i18nextResources,
@@ -30,5 +30,6 @@ export function tr(source: string, values?: Record<string, unknown>): string {
   return translateInterface(source, values);
 }
 
+export { hasInterfaceTranslation };
 export const useTranslation = useReactI18nextTranslation;
 export { i18n };

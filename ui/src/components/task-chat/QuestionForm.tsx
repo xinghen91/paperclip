@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -218,9 +219,7 @@ function SelectOption({
             {label}
           </MarkdownBody>
           {recommended ? (
-            <span className="rounded-sm bg-background/70 px-1.5 py-0.5 text-(length:--text-micro) font-medium text-muted-foreground">
-              Recommended
-            </span>
+            <span className="rounded-sm bg-background/70 px-1.5 py-0.5 text-(length:--text-micro) font-medium text-muted-foreground"> {tr("Recommended")} </span>
           ) : null}
         </span>
         {description ? (
@@ -351,9 +350,7 @@ function QuestionFormForRequest({
   );
   if (!question)
     return (
-      <p className="text-sm text-muted-foreground">
-        No answerable questions were provided.
-      </p>
+      <p className="text-sm text-muted-foreground">{tr("No answerable questions were provided.")}{" "}</p>
     );
   const answer = answers[question.id] ?? {};
   const selected = answer.selectedOptionIds ?? [];
@@ -515,26 +512,26 @@ function QuestionFormForRequest({
     questionSet.questions.length > 1 ? (
       <nav
         className="flex shrink-0 items-center gap-1"
-        aria-label="Question pagination"
+        aria-label={tr("Question pagination")}
       >
         <Button
           type="button"
           size="icon-xs"
           variant="ghost"
-          aria-label="Previous question"
+          aria-label={tr("Previous question")}
           disabled={busy || page === 0}
           onClick={() => setPage(page - 1)}
         >
           <ChevronLeft aria-hidden />
         </Button>
         <span className="min-w-10 text-center tabular-nums">
-          {page + 1} of {questionSet.questions.length}
+          {page + 1} {tr("of")} {questionSet.questions.length}
         </span>
         <Button
           type="button"
           size="icon-xs"
           variant="ghost"
-          aria-label="Next question"
+          aria-label={tr("Next question")}
           // The arrows browse; they do not validate. A send that finds an
           // earlier answer missing returns to that question (see submit).
           disabled={busy || isLastPage}
@@ -564,7 +561,7 @@ function QuestionFormForRequest({
       {questionSet.description ? (
         <div
           role="region"
-          aria-label="Question context"
+          aria-label={tr("Question context")}
           tabIndex={0}
           className={cn("max-h-96 overflow-auto text-muted-foreground", decision ? "text-xs" : "mb-3 text-sm")}
         >
@@ -580,7 +577,7 @@ function QuestionFormForRequest({
       ) : null}
       {question.answerMode === "text" && !decision ? (
         <div className="mb-2 flex items-center gap-3 text-xs text-muted-foreground">
-          {question.answerMode === "text" ? <span>Write an answer</span> : null}
+          {question.answerMode === "text" ? <span>{tr("Write an answer")}</span> : null}
         </div>
       ) : null}
       {pagination ? (
@@ -613,7 +610,7 @@ function QuestionFormForRequest({
             </MarkdownBody>
           </div>
           {decision ? <span aria-hidden className={cn("text-muted-foreground", uiRefresh && "text-xs")}>
-            {uiRefresh ? null : " · "}{question.required ? "Required" : "Optional"}
+            {uiRefresh ? null : " · "}{question.required ? tr("Required") : tr("Optional")}
           </span> : null}
         </div>
         {question.helpText ? (
@@ -639,7 +636,7 @@ function QuestionFormForRequest({
             value={answer.text ?? ""}
             disabled={disabled || working != null}
             onChange={(value) => updateAnswer({ text: value })}
-            placeholder={decision ? "Add context for the agent…" : "Write your answer"}
+            placeholder={decision ? tr("Add context for the agent…") : tr("Write your answer")}
             imageUploadHandler={imageUploadHandler && images.stage}
             imagePreviewHandler={images.preview}
             mentions={mentions}
@@ -671,8 +668,8 @@ function QuestionFormForRequest({
                     [question.id]: event.target.value,
                   }))
                 }
-                placeholder="Filter choices"
-                aria-label={`Filter choices for ${question.prompt}`}
+                placeholder={tr("Filter choices")}
+                aria-label={tr("Filter choices for {{v0}}", { v0: question.prompt })}
                 className="pl-8"
               />
             </label>
@@ -714,7 +711,7 @@ function QuestionFormForRequest({
             <div className="space-y-1.5">
               <SelectOption
                 id={`${id}-${question.id}-custom`}
-                label={question.customAnswer?.label ?? "Other"}
+                label={question.customAnswer?.label ?? tr("Other")}
                 selected={isCustomActive}
                 multiple={multiple}
                 disabled={disabled || working != null}
@@ -728,7 +725,7 @@ function QuestionFormForRequest({
                   testId="question-other-answer-composer"
                   value={answer.customText ?? ""}
                   placeholder={
-                    question.customAnswer?.placeholder ?? "Type your answer"
+                    question.customAnswer?.placeholder ?? tr("Type your answer")
                   }
                   disabled={disabled || working != null}
                   onChange={(value) =>
@@ -797,9 +794,7 @@ function QuestionFormForRequest({
             >
               {working === "cancel" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
-              ) : null}{" "}
-              Cancel
-            </Button>
+              ) : null}{" "} {tr("Cancel")} </Button>
           ) : null}
           {!question.required ? (
             <Button
@@ -808,9 +803,7 @@ function QuestionFormForRequest({
               variant="outline"
               disabled={busy}
               onClick={skipQuestion}
-            >
-              Skip
-            </Button>
+            > {tr("Skip")} </Button>
           ) : null}
           <Button
             type="button"
@@ -822,7 +815,7 @@ function QuestionFormForRequest({
             {working === "submit" ? (
               <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
             ) : null}
-            {isLastPage ? (questionSet.submitLabel ?? "Submit answers") : "Next"}
+            {isLastPage ? (questionSet.submitLabel ?? tr("Submit answers")) : tr("Next")}
           </Button>
         </div>
       </DecisionCardFooter>

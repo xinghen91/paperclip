@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { AI_PROVIDERS } from "./model";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
+import { tr } from "@/i18n";
 export function AiDefaultCrown({ account }: { account: Pick<AiManagedConnectionSummary, "provider"> }) {
   const [open, setOpen] = useState(false);
   const label = `Your default for ${AI_PROVIDERS[account.provider].name}`;
@@ -39,7 +40,7 @@ export function AiDefaultError({ provider, pending, onRetry }: {
   provider: string; pending: boolean; onRetry: () => void;
 }) {
   return <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
-    <p>Couldn’t change your {provider} default.</p>
-    <Button variant="outline" size="sm" disabled={pending} onClick={onRetry}>Retry</Button>
+    <p>{tr("Couldn’t change your")}{" "}{provider}{" "}{tr("default.")}</p>
+    <Button variant="outline" size="sm" disabled={pending} onClick={onRetry}>{tr("Retry")}</Button>
   </div>;
 }

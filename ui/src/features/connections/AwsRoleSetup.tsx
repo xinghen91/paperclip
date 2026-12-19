@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, ChevronRight, Download, Loader2 } from "lucide-react";
 import type { AwsConnectionSetup } from "@paperclipai/shared";
@@ -152,68 +153,61 @@ export function AwsRoleSetup({
 
   return (
     <div className="space-y-5" data-testid="aws-role-setup">
-      <p className="text-sm text-foreground">
-        Paperclip saved this connection. Now create a role in your AWS account that trusts this connection only.
-        Paperclip stores no AWS keys: it proves who it is each time it needs access.
-      </p>
+      <p className="text-sm text-foreground">{tr("Paperclip saved this connection. Now create a role in your AWS account that trusts this connection only. Paperclip stores no AWS keys: it proves who it is each time it needs access.")}{" "}</p>
 
-      {error ? <InlineBanner tone="warning" title="AWS didn’t accept the connection yet">{error}</InlineBanner> : null}
-      {loadError ? <InlineBanner tone="danger" title="Couldn’t load the AWS setup">{loadError}</InlineBanner> : null}
+      {error ? <InlineBanner tone="warning" title={tr("AWS didn’t accept the connection yet")}>{error}</InlineBanner> : null}
+      {loadError ? <InlineBanner tone="danger" title={tr("Couldn’t load the AWS setup")}>{loadError}</InlineBanner> : null}
       {setup?.available === false ? (
         setup.reason === "address_changed" ? (
-          <InlineBanner tone="warning" title="Save the connection again">
-            {UNAVAILABLE_REASON[setup.reason]} Go back and click Connect to use the current address.
-          </InlineBanner>
+          <InlineBanner tone="warning" title={tr("Save the connection again")}>
+            {UNAVAILABLE_REASON[setup.reason]}{" "}{tr("Go back and click Connect to use the current address.")}{" "}</InlineBanner>
         ) : (
           <InlineBanner
             tone="warning"
-            title="Use an access key instead"
+            title={tr("Use an access key instead")}
             actions={onUseAccessKey ? (
-              <Button size="sm" variant="outline" onClick={onUseAccessKey} disabled={testing}>Use an access key</Button>
+              <Button size="sm" variant="outline" onClick={onUseAccessKey} disabled={testing}>{tr("Use an access key")}</Button>
             ) : undefined}
           >
             {UNAVAILABLE_REASON[setup.reason]}{" "}
             {onUseAccessKey
-              ? "Connect with an AWS access key instead."
-              : "Go back and choose Access key."}
+              ? tr("Connect with an AWS access key instead.")
+              : tr("Go back and choose Access key.")}
           </InlineBanner>
         )
       ) : null}
 
       {!setup && !loadError ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Preparing the AWS setup…
-        </p>
+          <Loader2 className="h-4 w-4 animate-spin" />{" "}{tr("Preparing the AWS setup…")}{" "}</p>
       ) : null}
 
       {ready ? (
         <>
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              <span className="text-foreground">Give this prompt to an agent on a computer signed in to your AWS account.</span>{" "}
-              {ready.savedRoleArn ? "It updates the existing role" : "It creates the role"} with the AWS CLI
-              {agentProgress.handoff
-                ? ", shows its progress here, and hands back the role when it finishes."
-                : " and tells you the role ARN to paste under Or do it by hand."}
+              <span className="text-foreground">{tr("Give this prompt to an agent on a computer signed in to your AWS account.")}</span>{" "}
+              {ready.savedRoleArn ? tr("It updates the existing role") : tr("It creates the role")}{" "}{tr("with the AWS CLI")}{" "}{agentProgress.handoff
+                ? tr(", shows its progress here, and hands back the role when it finishes.")
+                : tr(" and tells you the role ARN to paste under Or do it by hand.")}
             </p>
             {agentProgress.error ? (
-              <InlineBanner tone="warning" title="Live progress isn’t available">
-                {agentProgress.error} The prompt still works; your agent just won’t show its steps here.{" "}
-                <Button type="button" variant="outline" size="sm" className="ml-1" onClick={agentProgress.renew}>Try again</Button>
+              <InlineBanner tone="warning" title={tr("Live progress isn’t available")}>
+                {agentProgress.error}{" "}{tr("The prompt still works; your agent just won’t show its steps here.")}{" "}
+                <Button type="button" variant="outline" size="sm" className="ml-1" onClick={agentProgress.renew}>{tr("Try again")}</Button>
               </InlineBanner>
             ) : null}
             {promptReady ? (
               <AgentSetupPrompt
                 prompt={awsAgentSetupPrompt(ready, agentProgress.handoff ? agentSetupProgressInstructions(agentProgress.handoff, AWS_AGENT_SETUP_STEPS) : null)}
-                label="Set it up with your agent"
-                title="Set up AWS with your agent"
-                description="Paste this into your own agent, such as Claude Code or Codex, on a computer signed in to the AWS account agents should use. It includes a short-lived link for this setup, so don’t share it."
+                label={tr("Set it up with your agent")}
+                title={tr("Set up AWS with your agent")}
+                description={tr("Paste this into your own agent, such as Claude Code or Codex, on a computer signed in to the AWS account agents should use. It includes a short-lived link for this setup, so don’t share it.")}
                 side="bottom"
               />
             ) : (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Preparing the prompt…
-              </p>
+                <Loader2 className="h-4 w-4 animate-spin" />{" "}{tr("Preparing the prompt…")}{" "}</p>
             )}
             {agentProgress.handoff ? (
               <AgentSetupProgressPanel
@@ -228,31 +222,26 @@ export function AwsRoleSetup({
           </div>
 
           {reportedArn && trimmedArn === reportedArn ? (
-            <p className="text-sm text-muted-foreground">Your agent’s role is ready. Test the connection to finish.</p>
+            <p className="text-sm text-muted-foreground">{tr("Your agent’s role is ready. Test the connection to finish.")}</p>
           ) : agentFinished && !reportedArn ? (
-            <p className="text-sm text-muted-foreground">
-              Your agent finished without a role ARN Paperclip could use. Paste it under Or do it by hand.
-            </p>
+            <p className="text-sm text-muted-foreground">{tr("Your agent finished without a role ARN Paperclip could use. Paste it under Or do it by hand.")}{" "}</p>
           ) : null}
 
           <Collapsible open={byHandOpen} onOpenChange={setByHandOpen}>
             <CollapsibleTrigger className="group flex items-center gap-1 text-sm font-medium text-foreground">
-              <ChevronRight className="h-4 w-4 transition-transform group-data-[state=open]:rotate-90" />
-              Or do it by hand
-            </CollapsibleTrigger>
+              <ChevronRight className="h-4 w-4 transition-transform group-data-[state=open]:rotate-90" />{tr("Or do it by hand")}{" "}</CollapsibleTrigger>
             <CollapsibleContent className="mt-3 space-y-6">
               <section className="space-y-3" aria-labelledby="aws-role-cloudformation">
-                <h3 id="aws-role-cloudformation" className="text-sm font-medium text-foreground">With CloudFormation</h3>
+                <h3 id="aws-role-cloudformation" className="text-sm font-medium text-foreground">{tr("With CloudFormation")}</h3>
                 <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
                   <li>
-                    <span className="text-foreground">Download the template.</span>{" "}
+                    <span className="text-foreground">{tr("Download the template.")}</span>{" "}
                     {ready.accessLevel === "read_only"
-                      ? "It is made for this connection, so it needs no edits."
-                      : "It is made for this connection; it only needs the access policy you choose in step 3."}
+                      ? tr("It is made for this connection, so it needs no edits.")
+                      : tr("It is made for this connection; it only needs the access policy you choose in step 3.")}
                     <div className="mt-2">
                       <Button type="button" variant="outline" size="sm" onClick={() => downloadTemplate(ready)}>
-                        <Download className="mr-2 h-4 w-4" /> Download template
-                      </Button>
+                        <Download className="mr-2 h-4 w-4" />{" "}{tr("Download template")}{" "}</Button>
                     </div>
                   </li>
                   <li>
@@ -261,61 +250,48 @@ export function AwsRoleSetup({
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-foreground underline underline-offset-4"
-                    >
-                      Open CloudFormation <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>{" "}
-                    in the AWS account agents should use, create a stack, choose Upload a template file, and select the downloaded file.
-                  </li>
+                    >{tr("Open CloudFormation")}{" "}<ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>{" "}{tr("in the AWS account agents should use, create a stack, choose Upload a template file, and select the downloaded file.")}{" "}</li>
                   <li>
                     {ready.accessLevel === "read_only"
-                      ? "Keep the defaults: AccessPolicyArn is ReadOnlyAccess, matching this read-only connection."
-                      : "Set AccessPolicyArn to the managed policy agents should have. This connection has full access, so there is no default."}{" "}
-                    If this AWS account already has an identity provider for this Paperclip address, set
-                    CreateIdentityProvider to false. On the last page, tick the box that acknowledges the stack creates IAM
-                    resources.
-                  </li>
-                  <li>
-                    When the stack finishes, copy RoleArn from its Outputs tab into the Role ARN field below. If this role came from
-                    this template before, update that stack (<span className="font-mono text-foreground">{ready.roleName}</span>)
-                    with the new template instead of creating another.
-                  </li>
+                      ? tr("Keep the defaults: AccessPolicyArn is ReadOnlyAccess, matching this read-only connection.")
+                      : tr("Set AccessPolicyArn to the managed policy agents should have. This connection has full access, so there is no default.")}{" "}{tr("If this AWS account already has an identity provider for this Paperclip address, set CreateIdentityProvider to false. On the last page, tick the box that acknowledges the stack creates IAM resources.")}{" "}</li>
+                  <li>{tr("When the stack finishes, copy RoleArn from its Outputs tab into the Role ARN field below. If this role came from this template before, update that stack (")}<span className="font-mono text-foreground">{ready.roleName}</span>{tr(") with the new template instead of creating another.")}{" "}</li>
                 </ol>
               </section>
 
               <section className="space-y-3" aria-labelledby="aws-role-manual">
-                <h3 id="aws-role-manual" className="text-sm font-medium text-foreground">In the IAM console or AWS CLI</h3>
+                <h3 id="aws-role-manual" className="text-sm font-medium text-foreground">{tr("In the IAM console or AWS CLI")}</h3>
                 <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
-                  <li>Add an OpenID Connect identity provider with the provider URL and audience below, unless the account already has one for it.</li>
+                  <li>{tr("Add an OpenID Connect identity provider with the provider URL and audience below, unless the account already has one for it.")}</li>
                   <li>
-                    {ready.savedRoleArn ? "Update the role " : "Create the role "}
+                    {ready.savedRoleArn ? tr("Update the role ") : tr("Create the role ")}
                     <span className="font-mono text-foreground">{ready.savedRoleArn ?? ready.roleName}</span>{" "}
-                    {ready.savedRoleArn ? "so its trust policy is the one below" : "with the trust policy below"}, replacing
-                    ACCOUNT_ID with your AWS account ID. The CLI commands do either.
-                  </li>
-                  <li>Attach AWSMCPSignInOAuthAccessPolicy and the permissions agents should have, then paste the role ARN below.</li>
+                    {ready.savedRoleArn ? tr("so its trust policy is the one below") : tr("with the trust policy below")}{tr(", replacing ACCOUNT_ID with your AWS account ID. The CLI commands do either.")}{" "}</li>
+                  <li>{tr("Attach AWSMCPSignInOAuthAccessPolicy and the permissions agents should have, then paste the role ARN below.")}</li>
                 </ol>
-                <CopyRow label="Provider URL" value={ready.issuer} />
-                <CopyRow label="Audience" value={ready.audience} />
-                <CopyRow label="Role name" value={ready.roleName} />
-                <CopyRow label="Connection subject" value={ready.subject} />
-                <CopyBlock label="Trust policy" value={JSON.stringify(ready.trustPolicy, null, 2)} />
-                <CopyBlock label="AWS CLI commands" value={awsCliCommands(ready)} />
+                <CopyRow label={tr("Provider URL")} value={ready.issuer} />
+                <CopyRow label={tr("Audience")} value={ready.audience} />
+                <CopyRow label={tr("Role name")} value={ready.roleName} />
+                <CopyRow label={tr("Connection subject")} value={ready.subject} />
+                <CopyBlock label={tr("Trust policy")} value={JSON.stringify(ready.trustPolicy, null, 2)} />
+                <CopyBlock label={tr("AWS CLI commands")} value={awsCliCommands(ready)} />
               </section>
 
-              <section className="space-y-2" aria-label="Role ARN">
-                <label htmlFor="aws-role-arn" className="text-sm font-medium text-foreground">Role ARN</label>
+              <section className="space-y-2" aria-label={tr("Role ARN")}>
+                <label htmlFor="aws-role-arn" className="text-sm font-medium text-foreground">{tr("Role ARN")}</label>
                 <Input
                   id="aws-role-arn"
                   value={roleArn}
                   onChange={(event) => { setRoleArnEdited(true); setRoleArn(event.target.value); }}
-                  placeholder={`arn:aws:iam::<account ID>:role/${ready.roleName}`}
+                  placeholder={tr("arn:aws:iam::<account ID>:role/{{v0}}", { v0: ready.roleName })}
                   aria-invalid={arnInvalid || undefined}
                   className="font-mono text-base md:text-xs"
                   autoComplete="off"
                   spellCheck={false}
                 />
                 {arnInvalid ? (
-                  <p className="text-xs text-destructive">Use the full role ARN, like arn:aws:iam::123456789012:role/{ready.roleName}.</p>
+                  <p className="text-xs text-destructive">{tr("Use the full role ARN, like arn:aws:iam::123456789012:role/")}{ready.roleName}.</p>
                 ) : null}
               </section>
             </CollapsibleContent>
@@ -326,10 +302,10 @@ export function AwsRoleSetup({
       {beforeFooter}
 
       <div className="flex items-center justify-between pt-3">
-        <Button variant="ghost" onClick={onBack} disabled={testing}>Back</Button>
+        <Button variant="ghost" onClick={onBack} disabled={testing}>{tr("Back")}</Button>
         <Button onClick={() => onTest(trimmedArn)} disabled={testing || !ready || !trimmedArn || arnInvalid}>
           {testing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {testing ? "Testing…" : "Test connection"}
+          {testing ? tr("Testing…") : tr("Test connection")}
         </Button>
       </div>
     </div>
@@ -424,12 +400,12 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       type="button"
       variant="outline"
       size="sm"
-      aria-label={`Copy ${label}`}
+      aria-label={tr("Copy {{v0}}", { v0: label })}
       onClick={async () => {
         await copyTextToClipboard(value).then(() => setCopied(true), () => setCopied(false));
       }}
     >
-      {copied ? "Copied" : "Copy"}
+      {copied ? tr("Copied") : tr("Copy")}
     </Button>
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, Loader2 } from "lucide-react";
 import {
@@ -283,7 +284,7 @@ export function GoogleOAuthAgentSetup({
 
       {workspaceServices && onWorkspaceServicesChange ? (
         <div className="space-y-2" data-testid="google-workspace-inline-services">
-          <div className="text-sm font-medium text-foreground">Choose Google services</div>
+          <div className="text-sm font-medium text-foreground">{tr("Choose Google services")}</div>
           <div className="rounded-lg border border-border px-4">
             <GoogleWorkspaceServiceFields
               value={workspaceServices}
@@ -291,36 +292,30 @@ export function GoogleOAuthAgentSetup({
             />
           </div>
           {noWorkspaceServicesSelected ? (
-            <p role="status" className="text-xs text-muted-foreground">
-              Select at least one service to continue.
-            </p>
+            <p role="status" className="text-xs text-muted-foreground">{tr("Select at least one service to continue.")}{" "}</p>
           ) : null}
         </div>
       ) : null}
 
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          <span className="text-foreground">Have your agent set up a Google OAuth client for {entry.name}.</span>{" "}
-          Paste this prompt into an agent such as Claude Code, Codex, or ChatGPT.
-          {agentProgress.handoff
-            ? " It will enable the required APIs, report live progress here, and send the OAuth client back to Paperclip automatically."
-            : " It will help enable the required APIs, register Paperclip’s callback URL, and give you a Client ID and Client secret to paste under Advanced."}
+          <span className="text-foreground">{tr("Have your agent set up a Google OAuth client for")}{" "}{entry.name}.</span>{" "}{tr("Paste this prompt into an agent such as Claude Code, Codex, or ChatGPT.")}{" "}{agentProgress.handoff
+            ? tr(" It will enable the required APIs, report live progress here, and send the OAuth client back to Paperclip automatically.")
+            : tr(" It will help enable the required APIs, register Paperclip’s callback URL, and give you a Client ID and Client secret to paste under Advanced.")}
         </p>
 
         {agentProgress.error ? (
-          <InlineBanner tone="warning" title="Live progress isn’t available">
-            {agentProgress.error} The prompt still works; your agent just won’t show its steps here.{" "}
-            <Button type="button" variant="outline" size="sm" className="ml-1" onClick={agentProgress.renew}>
-              Try again
-            </Button>
+          <InlineBanner tone="warning" title={tr("Live progress isn’t available")}>
+            {agentProgress.error}{" "}{tr("The prompt still works; your agent just won’t show its steps here.")}{" "}
+            <Button type="button" variant="outline" size="sm" className="ml-1" onClick={agentProgress.renew}>{tr("Try again")}{" "}</Button>
           </InlineBanner>
         ) : null}
 
         {promptReady ? (
           <AgentSetupPrompt
             prompt={prompt}
-            label="Set it up with your agent"
-            title={`Set up ${entry.name} with your agent`}
+            label={tr("Set it up with your agent")}
+            title={tr("Set up {{v0}} with your agent", { v0: entry.name })}
             description={
               agentProgress.handoff
                 ? `Paste this into your agent to set up a Google OAuth client for ${entry.name}. It includes a short-lived link for this setup, so don’t share it.`
@@ -330,8 +325,7 @@ export function GoogleOAuthAgentSetup({
           />
         ) : (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Preparing the prompt…
-          </p>
+            <Loader2 className="h-4 w-4 animate-spin" />{" "}{tr("Preparing the prompt…")}{" "}</p>
         )}
 
         {agentProgress.handoff ? (
@@ -346,9 +340,7 @@ export function GoogleOAuthAgentSetup({
         ) : null}
 
         {agentClientReady ? (
-          <p role="status" className="text-sm text-foreground" data-testid="agent-oauth-client-ready">
-            Your agent configured the Google OAuth client. Click Continue to sign in.
-          </p>
+          <p role="status" className="text-sm text-foreground" data-testid="agent-oauth-client-ready">{tr("Your agent configured the Google OAuth client. Click Continue to sign in.")}{" "}</p>
         ) : null}
 
         {agentClientError ? (
@@ -360,21 +352,16 @@ export function GoogleOAuthAgentSetup({
                 variant="outline"
                 size="sm"
                 onClick={() => setAgentClientRetryNonce((count) => count + 1)}
-              >
-                Try again
-              </Button>
+              >{tr("Try again")}</Button>
             }
           >
-            {agentClientError} Try again, or paste the Client ID and Client secret under Advanced.
-          </InlineBanner>
+            {agentClientError}{" "}{tr("Try again, or paste the Client ID and Client secret under Advanced.")}{" "}</InlineBanner>
         ) : null}
       </div>
 
       <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
         <CollapsibleTrigger className="group flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
-          <ChevronRight className="h-4 w-4 transition-transform group-data-[state=open]:rotate-90" />
-          Advanced
-        </CollapsibleTrigger>
+          <ChevronRight className="h-4 w-4 transition-transform group-data-[state=open]:rotate-90" /> {tr("Advanced")} </CollapsibleTrigger>
         <CollapsibleContent className="mt-3">
           {manualFields}
         </CollapsibleContent>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { memo, useMemo, useState, type DragEvent } from "react";
 import {
   ArrowUpRight,
@@ -151,7 +152,7 @@ function renderCardPropertyValue(params: {
               className="inline-flex min-w-0 max-w-full items-center gap-1 truncate rounded px-1 py-0.5 text-xs text-muted-foreground"
             >
               <Lock className="size-3 shrink-0" aria-hidden="true" />
-              <span className="truncate">Private record</span>
+              <span className="truncate">{tr("Private record")}</span>
             </span>
           ) : (
             <Link
@@ -304,12 +305,12 @@ function BoardCardMediaCover({ attachment }: { attachment: RecordHydratedAttachm
               // Ignore seek errors on synthetic test streams.
             }
           }}
-          aria-label={`Video preview for ${attachment.filename}`}
+          aria-label={tr("Video preview for {{v0}}", { v0: attachment.filename })}
           className="aspect-video w-full object-cover"
         />
         <span className="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/85 px-2 py-0.5 text-xs font-medium text-foreground">
           <Play className="size-3" aria-hidden="true" />
-          <span>Video</span>
+          <span>{tr("Video")}</span>
         </span>
       </div>
     );
@@ -384,7 +385,7 @@ const RecordBoardCard = memo(function RecordBoardCard({
         {hasDoc ? (
           <FileText
             className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
-            aria-label="Has document body"
+            aria-label={tr("Has document body")}
           />
         ) : null}
         <button
@@ -564,7 +565,7 @@ export function RecordBoardView({
         return (
           <section
             key={lane.id}
-            aria-label={`${lane.label} column`}
+            aria-label={tr("{{v0}} column", { v0: lane.label })}
             onDragOver={
               readOnly
                 ? undefined
@@ -635,7 +636,7 @@ export function RecordBoardView({
             disabled={loadingMore}
             onClick={onLoadMore}
           >
-            {loadingMore ? "Loading…" : "Load more"}
+            {loadingMore ? tr("Loading…") : tr("Load more")}
           </Button>
         </div>
       ) : null}

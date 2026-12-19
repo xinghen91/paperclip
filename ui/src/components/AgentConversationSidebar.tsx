@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { ToolbarSearch } from "@/components/ToolbarSearch";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
@@ -77,7 +78,7 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
     return total;
   }, [activeId, mobileSwitcher, unreadMessageCounts]);
   const pickerTrigger = compact ? (
-    <Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label="Browse chats" title="Browse chats">
+    <Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label={tr("Browse chats")} title={tr("Browse chats")}>
       <PanelLeftOpen className="size-4" aria-hidden />
     </Button>
   ) : mobileSwitcher ? (
@@ -85,7 +86,7 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
       variant="ghost"
       size="sm"
       data-mobile-contextual-nav="agent-chat"
-      aria-label="Browse chats"
+      aria-label={tr("Browse chats")}
       className="h-8 w-full max-w-full justify-between gap-2 px-2 text-xs font-medium text-foreground"
     >
       <span className="flex min-w-0 items-center gap-2">
@@ -94,7 +95,7 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
         ) : (
           <Users className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
         )}
-        <span className="truncate">{activeAgent ? activeAgent.name : "Choose an agent"}</span>
+        <span className="truncate">{activeAgent ? activeAgent.name : tr("Choose an agent")}</span>
       </span>
       <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
         {otherUnreadCount > 0 ? (
@@ -127,11 +128,9 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
         {picker}
         {historyError ? (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-2 px-2 py-1">
-            <p className="text-xs text-muted-foreground">Some chat history couldn’t load.</p>
+            <p className="text-xs text-muted-foreground">{tr("Some chat history couldn’t load.")}</p>
             {onRetryHistory ? (
-              <Button variant="outline" size="sm" onClick={onRetryHistory}>
-                Retry chat history
-              </Button>
+              <Button variant="outline" size="sm" onClick={onRetryHistory}>{tr("Retry chat history")}{" "}</Button>
             ) : null}
           </div>
         ) : null}
@@ -152,34 +151,34 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
     searchRef.current?.focus();
   }
   return <aside aria-labelledby={headingId} className="flex h-full min-h-0 flex-col border-r border-border bg-background">
-    <h2 id={headingId} className="sr-only">Chat contacts</h2>
+    <h2 id={headingId} className="sr-only">{tr("Chat contacts")}</h2>
     <div className="flex shrink-0 items-center gap-2 px-3 pb-3 pt-5">
       {uiRefresh ? (
-        <ToolbarSearch inputRef={searchRef} query={search} onQueryChange={setSearch} label="Search chats" placeholder="Search chats" />
+        <ToolbarSearch inputRef={searchRef} query={search} onQueryChange={setSearch} label={tr("Search chats")} placeholder={tr("Search chats")} />
       ) : (
         <div className="relative min-w-0 flex-1">
           <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input ref={searchRef} aria-label="Search chats" placeholder="Search chats" value={search} onChange={event => setSearch(event.target.value)}
+          <Input ref={searchRef} aria-label={tr("Search chats")} placeholder={tr("Search chats")} value={search} onChange={event => setSearch(event.target.value)}
             onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); setSearch(""); } }}
             className="h-9 pl-8 pr-8 text-xs md:text-xs" />
-          {search && <Button variant="ghost" size="icon-xs" aria-label="Clear search" className="absolute right-1 top-1/2 -translate-y-1/2" onClick={focusSearch}><X className="size-3" /></Button>}
+          {search && <Button variant="ghost" size="icon-xs" aria-label={tr("Clear search")} className="absolute right-1 top-1/2 -translate-y-1/2" onClick={focusSearch}><X className="size-3" /></Button>}
         </div>
       )}
     </div>
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3 scrollbar-auto-hide">
-      <span role="status" className="sr-only">{loading ? "Loading agents" : `${visible.length} ${visible.length === 1 ? "agent" : "agents"}`}</span>
-      {historyLoading && <p role="status" className="px-2 text-xs text-muted-foreground">Loading chat history…</p>}
+      <span role="status" className="sr-only">{loading ? tr("Loading agents") : tr("{{v0}} 个 Agent", { v0: visible.length })}</span>
+      {historyLoading && <p role="status" className="px-2 text-xs text-muted-foreground">{tr("Loading chat history…")}</p>}
       {historyError && <div role="alert" className="flex flex-col items-start gap-2 px-2 py-3">
-        <p className="text-xs text-muted-foreground">Some chat history couldn’t load.</p>
-        <Button variant="outline" size="sm" onClick={onRetryHistory}>Retry chat history</Button>
+        <p className="text-xs text-muted-foreground">{tr("Some chat history couldn’t load.")}</p>
+        <Button variant="outline" size="sm" onClick={onRetryHistory}>{tr("Retry chat history")}</Button>
       </div>}
       {pinError && <p role="alert" className="px-2 text-xs text-destructive">{pinError}</p>}
-      {error ? <div role="alert" className="flex flex-col items-start gap-2 px-2 py-6"><p className="text-sm">Couldn’t load your chats.</p><Button variant="outline" size="sm" onClick={onRetry}>Try again</Button></div> : loading ? <div aria-hidden="true" className="flex flex-col gap-1">
+      {error ? <div role="alert" className="flex flex-col items-start gap-2 px-2 py-6"><p className="text-sm">{tr("Couldn’t load your chats.")}</p><Button variant="outline" size="sm" onClick={onRetry}>{tr("Try again")}</Button></div> : loading ? <div aria-hidden="true" className="flex flex-col gap-1">
         {[0, 1, 2, 3].map(index => <div key={index} className="flex items-center gap-3 rounded-md px-2 py-3 motion-safe:animate-pulse">
           <div className="size-8 shrink-0 rounded-lg bg-muted" />
           <div className="flex flex-1 flex-col gap-2"><div className="h-3 w-2/3 rounded-sm bg-muted" /><div className="h-2 w-full rounded-sm bg-muted" /></div>
         </div>)}
-      </div> : visible.length ? <nav aria-label="Agent conversations" className="flex flex-col gap-1">
+      </div> : visible.length ? <nav aria-label={tr("Agent conversations")} className="flex flex-col gap-1">
         <SortablePinnedList keys={visiblePinnedIds} onReorder={onReorderPins}>
         {visible.map(agent => {
           const selected = activeId === agent.id;
@@ -200,7 +199,7 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
                   : "group-hover/agent-pin:bg-accent/60 group-focus-within/agent-pin:bg-accent/60 group-data-[menu-open=true]/agent-pin:bg-accent/60",
               )}>
                 <Link to={`/chats/${routeRef}`}
-                  aria-label={`Open chat with ${agent.name}`}
+                  aria-label={tr("Open chat with {{v0}}", { v0: agent.name })}
                   aria-current={selected ? "page" : undefined}
                   title={`${agent.name}${agent.title ? ` · ${agent.title}` : ""}`}
                   onClick={event => { if (onSelect) { event.preventDefault(); onSelect(agent); } }}
@@ -213,8 +212,8 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
                   <span className="truncate text-sm font-medium">{agent.name}</span>
                   <span className="truncate text-xs text-muted-foreground">{agent.status === "terminated" ? "Terminated" : agent.title ?? agent.role}</span>
                 </span>
-                {unreadCount > 0 ? <Badge variant="ghost" aria-label={`${unreadCount} unread ${unreadCount === 1 ? "message" : "messages"} from ${agent.name}`} className={`shrink-0 ${uiStyle("bg-primary font-mono tabular-nums text-primary-foreground", "count-unread")} transition-opacity group-hover/agent-pin:opacity-0 group-focus-within/agent-pin:opacity-0 group-data-[menu-open=true]/agent-pin:opacity-0 pointer-coarse:pointer-events-none pointer-coarse:absolute pointer-coarse:left-9 pointer-coarse:top-1.5 pointer-coarse:z-10 pointer-coarse:h-4 pointer-coarse:min-w-4 pointer-coarse:px-1 pointer-coarse:py-0 pointer-coarse:text-(length:--text-nano) pointer-coarse:leading-none pointer-coarse:ring-2 pointer-coarse:ring-background pointer-coarse:opacity-100`}>{unreadCount}</Badge>
-                  : unreadIds.has(agent.id) && <span role="img" aria-label={`Unread messages from ${agent.name}`} className={`size-2 shrink-0 rounded-full ${uiStyle("bg-primary", "bg-interactive")} transition-opacity group-hover/agent-pin:opacity-0 group-focus-within/agent-pin:opacity-0 group-data-[menu-open=true]/agent-pin:opacity-0 pointer-coarse:pointer-events-none pointer-coarse:absolute pointer-coarse:left-11 pointer-coarse:top-2.5 pointer-coarse:z-10 pointer-coarse:ring-2 pointer-coarse:ring-background pointer-coarse:opacity-100`} />}
+                {unreadCount > 0 ? <Badge variant="ghost" aria-label={tr("{{v0}} unread {{v1}} from {{v2}}", { v0: unreadCount, v1: unreadCount === 1 ? "message" : "messages", v2: agent.name })} className={`shrink-0 ${uiStyle("bg-primary font-mono tabular-nums text-primary-foreground", "count-unread")} transition-opacity group-hover/agent-pin:opacity-0 group-focus-within/agent-pin:opacity-0 group-data-[menu-open=true]/agent-pin:opacity-0 pointer-coarse:pointer-events-none pointer-coarse:absolute pointer-coarse:left-9 pointer-coarse:top-1.5 pointer-coarse:z-10 pointer-coarse:h-4 pointer-coarse:min-w-4 pointer-coarse:px-1 pointer-coarse:py-0 pointer-coarse:text-(length:--text-nano) pointer-coarse:leading-none pointer-coarse:ring-2 pointer-coarse:ring-background pointer-coarse:opacity-100`}>{unreadCount}</Badge>
+                  : unreadIds.has(agent.id) && <span role="img" aria-label={tr("Unread messages from {{v0}}", { v0: agent.name })} className={`size-2 shrink-0 rounded-full ${uiStyle("bg-primary", "bg-interactive")} transition-opacity group-hover/agent-pin:opacity-0 group-focus-within/agent-pin:opacity-0 group-data-[menu-open=true]/agent-pin:opacity-0 pointer-coarse:pointer-events-none pointer-coarse:absolute pointer-coarse:left-11 pointer-coarse:top-2.5 pointer-coarse:z-10 pointer-coarse:ring-2 pointer-coarse:ring-background pointer-coarse:opacity-100`} />}
               </div>
               <div className="agent-contact-actions pointer-events-none absolute inset-y-1 right-2 pointer-coarse:right-1 flex items-center rounded-md opacity-0 transition-opacity group-hover/agent-pin:pointer-events-auto group-hover/agent-pin:opacity-100 group-focus-within/agent-pin:pointer-events-auto group-focus-within/agent-pin:opacity-100 group-data-[menu-open=true]/agent-pin:pointer-events-auto group-data-[menu-open=true]/agent-pin:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100">
                 <DropdownMenu
@@ -226,8 +225,8 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
                   <DropdownMenuTrigger asChild>
                     <button
                       type="button"
-                      aria-label={`More actions for ${agent.name}`}
-                      title={`More actions for ${agent.name}`}
+                      aria-label={tr("More actions for {{v0}}", { v0: agent.name })}
+                      title={tr("More actions for {{v0}}", { v0: agent.name })}
                       onClick={event => event.stopPropagation()}
                       className="flex size-8 pointer-coarse:size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:text-foreground"
                     >
@@ -243,7 +242,7 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
                         }}
                       >
                         <Settings2 aria-hidden="true" className="size-4" />
-                        <span className="truncate">Configure {agent.name}</span>
+                        <span className="truncate">{tr("Configure")} {agent.name}</span>
                       </Link>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -256,21 +255,20 @@ export function AgentConversationSidebar({ agents, compact = false, mobileSwitch
         })}
         </SortablePinnedList>
       </nav> : !agents.length && (historyLoading || historyError) ? null : <div className="flex flex-col items-start gap-2 px-2 py-6">
-        <p className="text-sm font-medium">{agents.length ? "No agents found" : "No chats yet"}</p>
-        <p className="text-xs leading-relaxed text-muted-foreground">{agents.length ? "Try another name or role." : "Choose an agent to start a conversation."}</p>
-        {!agents.length && <Button variant="outline" size="sm" onClick={() => setPickerOpen(true)}>Choose an agent</Button>}
-        {agents.length > 0 && <Button variant="outline" size="sm" onClick={focusSearch}>Clear search</Button>}
+        <p className="text-sm font-medium">{agents.length ? tr("No agents found") : tr("No chats yet")}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{agents.length ? tr("Try another name or role.") : tr("Choose an agent to start a conversation.")}</p>
+        {!agents.length && <Button variant="outline" size="sm" onClick={() => setPickerOpen(true)}>{tr("Choose an agent")}</Button>}
+        {agents.length > 0 && <Button variant="outline" size="sm" onClick={focusSearch}>{tr("Clear search")}</Button>}
       </div>}
       {onCreateAgent && !loading && !error && <button type="button" onClick={onCreateAgent}
         className="flex min-w-0 items-center gap-3 rounded-md px-2.5 py-3 text-left hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
         <span aria-hidden className="flex size-10 shrink-0 items-center justify-center"><span className="agent-contact-create flex size-8 items-center justify-center bg-muted"><Plus className="size-5 text-foreground" /></span></span>
-        <span className="text-sm font-medium">Create a new agent</span>
+        <span className="text-sm font-medium">{tr("Create a new agent")}</span>
       </button>}
     </div>
     {onBrowse && <div className="shrink-0 px-3 py-4">
       <Button variant="ghost" size="sm" className="w-full justify-start gap-2 px-2 text-muted-foreground" onClick={onBrowse}>
-        <Users className="size-4" />Browse all agents
-      </Button>
+        <Users className="size-4" />{tr("Browse all agents")}{" "}</Button>
     </div>}
     {picker}
   </aside>;

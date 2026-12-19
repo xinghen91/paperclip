@@ -1,3 +1,5 @@
+import { tr } from "@/i18n";
+
 export type AuditSection = "activity" | "runs" | "costs" | "budgets" | "timeline" | "commentary";
 
 export const AUDIT_SECTIONS: ReadonlyArray<{
@@ -5,12 +7,12 @@ export const AUDIT_SECTIONS: ReadonlyArray<{
   label: string;
   href: string;
 }> = [
-  { value: "activity", label: "Activity", href: "/activity" },
-  { value: "runs", label: "Runs", href: "/activity/runs" },
-  { value: "commentary", label: "Commentary", href: "/activity/commentary" },
-  { value: "costs", label: "Costs", href: "/activity/costs" },
-  { value: "budgets", label: "Budgets", href: "/activity/budgets" },
-  { value: "timeline", label: "Timeline", href: "/activity/timeline" },
+  { value: "activity", label: tr("Activity"), href: "/activity" },
+  { value: "runs", label: tr("Runs"), href: "/activity/runs" },
+  { value: "commentary", label: tr("Commentary"), href: "/activity/commentary" },
+  { value: "costs", label: tr("Costs"), href: "/activity/costs" },
+  { value: "budgets", label: tr("Budgets"), href: "/activity/budgets" },
+  { value: "timeline", label: tr("Timeline"), href: "/activity/timeline" },
 ];
 
 export interface AuditLinkScope {

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { readThreadScrollAnchor, threadScrollAnchorDelta, type ThreadScrollAnchor } from "./scroll-anchor";
 import { cn } from "@/lib/utils";
@@ -362,7 +363,7 @@ export function TaskMessageScroller({ children, contentKey, className, scrolling
         onPointerDown={() => { pendingHashTarget.current = null; }}
         tabIndex={keyboardTranscript || scrollingHistory ? 0 : undefined}
         role={keyboardTranscript || scrollingHistory ? "region" : undefined}
-        aria-label={transcriptKind === "task" ? "Task conversation messages" : keyboardTranscript || scrollingHistory ? "Conversation messages" : undefined}
+        aria-label={transcriptKind === "task" ? tr("Task conversation messages") : keyboardTranscript || scrollingHistory ? tr("Conversation messages") : undefined}
         onClick={keyboardTranscript ? event => {
           const { currentTarget, target } = event;
           if (event.defaultPrevented || event.detail !== 1 || event.button !== 0 ||
@@ -427,9 +428,9 @@ export function TaskMessageScroller({ children, contentKey, className, scrolling
         {scrollingHistory && (scrollingHistory.hasMore || scrollingHistory.loading || scrollingHistory.error) ? (
           <div role="status" className="flex h-8 items-center justify-center gap-2 text-xs text-muted-foreground" data-testid="chat-history-status">
             {scrollingHistory.error ? <>
-              <span>Earlier messages couldn’t load.</span>
-              <button type="button" className="underline underline-offset-4" onClick={() => scrollingHistory.load()}>Retry</button>
-            </> : scrollingHistory.loading ? "Loading earlier messages…" : "Scroll up for earlier messages"}
+              <span>{tr("Earlier messages couldn’t load.")}</span>
+              <button type="button" className="underline underline-offset-4" onClick={() => scrollingHistory.load()}>{tr("Retry")}</button>
+            </> : scrollingHistory.loading ? tr("Loading earlier messages…") : tr("Scroll up for earlier messages")}
           </div>
         ) : null}
         {children}
@@ -438,7 +439,7 @@ export function TaskMessageScroller({ children, contentKey, className, scrolling
       {pillPhase !== "hidden" ? (
         <button
           type="button"
-          aria-label="Scroll to latest"
+          aria-label={tr("Scroll to latest")}
           onClick={handleJumpToLatest}
           onAnimationEnd={() => {
             if (pillPhase === "out") setPillPhase("hidden");

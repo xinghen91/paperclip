@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SidePanelFrame, SidePanelWindowControls } from "@/components/side-panel/SidePanelFrame";
@@ -49,7 +50,7 @@ export function PanelFrame({ kit, artifacts, width = TASK_DETAIL_PANE_WIDTH }: {
                   variant="ghost"
                   size="icon-sm"
                   className="shrink-0 text-muted-foreground hover:text-foreground focus-visible:text-foreground h-(--side-panel-tab-height) w-(--side-panel-tab-height) rounded-md"
-                  aria-label="Open a new tab"
+                  aria-label={tr("Open a new tab")}
                 >
                   <Plus aria-hidden />
                 </Button>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
@@ -42,7 +43,7 @@ export function ComposioAppSetup({ name, toolkit, connections, onClose, onBack, 
       await queries.invalidateQueries({ queryKey: queryKeys.tools.composioApps(connection.id), exact: true });
       await queries.invalidateQueries({ queryKey: queryKeys.tools.aggregatorApps(connection.id, userId), exact: true });
       if (next.status === "connected") {
-        pushToast({ title: `${name} is connected through Composio.`, tone: "success" });
+        pushToast({ title: tr("{{v0}} is connected through Composio.", { v0: name }), tone: "success" });
         onClose();
       }
     } catch (cause) {
@@ -52,37 +53,37 @@ export function ComposioAppSetup({ name, toolkit, connections, onClose, onBack, 
 
   return <div className="space-y-4">
     <div className="space-y-2">
-      <Label htmlFor="composio-app-account">Composio account</Label>
+      <Label htmlFor="composio-app-account">{tr("Composio account")}</Label>
       <select id="composio-app-account" value={connectionId} disabled={busy} onChange={event => {
         setConnectionId(event.target.value); setResult(null); setError(null);
       }} className={cn("h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", ANALYTICS_MASK_CLASS)}>
         {connections.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-        <option value="__new__">Connect a new account…</option>
+        <option value="__new__">{tr("Connect a new account…")}</option>
       </select>
     </div>
     {error ? <div className="space-y-2">
       <p role="alert" className="text-sm text-destructive">{offerDirectBuffer
-        ? "Buffer requires a custom OAuth app in Composio. Connect directly to Buffer in Paperclip with browser sign-in or a personal API key."
+        ? tr("Buffer requires a custom OAuth app in Composio. Connect directly to Buffer in Paperclip with browser sign-in or a personal API key.")
         : error.message}</p>
       {offerDirectBuffer ? <Button asChild variant="outline" className="w-full">
-        <Link to="/apps/connect?source=buffer" onClick={onClose}>Connect directly to Buffer</Link>
+        <Link to="/apps/connect?source=buffer" onClick={onClose}>{tr("Connect directly to Buffer")}</Link>
       </Button> : error.missingSignInLink ? <Button asChild variant="outline" className="w-full">
-        <a href={COMPOSIO_APP_MANAGEMENT_URL} target="_blank" rel="noopener noreferrer">Manage apps in Composio<ExternalLink className="size-4" /></a>
+        <a href={COMPOSIO_APP_MANAGEMENT_URL} target="_blank" rel="noopener noreferrer">{tr("Manage apps in Composio")}<ExternalLink className="size-4" /></a>
       </Button> : null}
     </div> : null}
-    {result ? <p role="status" className="text-sm text-muted-foreground">Finish connecting {name} in Composio, then return here.</p> : null}
+    {result ? <p role="status" className="text-sm text-muted-foreground">{tr("Finish connecting")}{" "}{name} {tr("in Composio, then return here.")}</p> : null}
     {result?.authorizationUrl ? <Button asChild variant="outline" className="w-full">
-      <a href={result.authorizationUrl} target="_blank" rel="noopener noreferrer">Connect {name} in Composio<ExternalLink className="size-4" /></a>
+      <a href={result.authorizationUrl} target="_blank" rel="noopener noreferrer">{tr("Connect")} {name}{" "}{tr("in Composio")}<ExternalLink className="size-4" /></a>
     </Button> : null}
     <div className="flex items-center justify-between gap-2">
-      <Button variant="ghost" disabled={busy} onClick={onBack ?? onClose}>{onBack ? "Back" : "Cancel"}</Button>
+      <Button variant="ghost" disabled={busy} onClick={onBack ?? onClose}>{onBack ? tr("Back") : tr("Cancel")}</Button>
       <div className="flex items-center gap-2">
-      {result && result.status !== "connected" ? <Button variant="ghost" disabled={busy} onClick={() => void submit({ action: "start" })}>Get a new link</Button> : null}
+      {result && result.status !== "connected" ? <Button variant="ghost" disabled={busy} onClick={() => void submit({ action: "start" })}>{tr("Get a new link")}</Button> : null}
       <Button disabled={!settled || busy || (!connection && connectionId !== "__new__")} onClick={() => {
         if (connectionId === "__new__") onConnectNew();
         else void submit(result ? { action: "complete" } : { action: "start" });
       }}>
-        {busy ? "Checking…" : connectionId === "__new__" ? "Connect new account" : result ? "I’ve connected it" : "Continue"}
+        {busy ? tr("Checking…") : connectionId === "__new__" ? tr("Connect new account") : result ? tr("I’ve connected it") : tr("Continue")}
       </Button>
       </div>
     </div>

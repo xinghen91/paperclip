@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Agent } from "@paperclipai/shared";
 import { describeError } from "@/api/errors";
@@ -42,13 +43,13 @@ export function EmailConnectionAccess({
     return (
       <QueryErrorState
         error={failedView.error}
-        action="load connection access"
+        action={tr("load connection access")}
         onRetry={failedView.retry}
         retrying={failedView.isFetching}
       />
     );
   if (grants.isLoading || installs.isLoading || grantsView.kind === "reconnecting" || installsView.kind === "reconnecting")
-    return <p className="text-sm text-muted-foreground">Loading access…</p>;
+    return <p className="text-sm text-muted-foreground">{tr("Loading access…")}</p>;
   const active = grants.data?.grants.filter((g) => g.status === "active") ?? [];
   const everyone = active.some((g) => g.kind === "organization");
   const personal = active.find((g) => g.kind === "user");
@@ -70,17 +71,13 @@ export function EmailConnectionAccess({
   return (
     <div className="space-y-8">
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold">
-          Which humans can use this credential?
-        </h2>
+        <h2 className="text-sm font-semibold">{tr("Which humans can use this credential?")}{" "}</h2>
         <p className="text-sm">{humanLabel}</p>
       </section>
       <section className="space-y-4">
-        <h2 className="text-sm font-semibold">
-          Which agents can use this connection?
-        </h2>
+        <h2 className="text-sm font-semibold">{tr("Which agents can use this connection?")}{" "}</h2>
         <RadioCardGroup
-          ariaLabel="Which agents can use this connection"
+          ariaLabel={tr("Which agents can use this connection")}
           value={allAgents ? "all" : "selected"}
           disabled={disabled}
           className="sm:grid-cols-2"
@@ -114,9 +111,7 @@ export function EmailConnectionAccess({
             }
           />
         )}
-        <p className="text-xs text-muted-foreground">
-          Removing an assigned agent stops receiving and sending from its inbox.
-        </p>
+        <p className="text-xs text-muted-foreground">{tr("Removing an assigned agent stops receiving and sending from its inbox.")}{" "}</p>
         {save.error && (
           <p role="alert" className="text-sm text-destructive">
             {describeError(save.error).body}

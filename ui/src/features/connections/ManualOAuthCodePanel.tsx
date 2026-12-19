@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState, type FormEvent } from "react";
 import { ChevronRight, Loader2 } from "lucide-react";
 import { parseManualOAuthCodeInput } from "@paperclipai/shared";
@@ -50,29 +51,25 @@ export function ManualOAuthCodePanel({
           <ChevronRight
             className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-90")}
             aria-hidden="true"
-          />
-          Have an authorization code or callback URL?
-        </button>
+          />{tr("Have an authorization code or callback URL?")}{" "}</button>
       </CollapsibleTrigger>
       <CollapsibleContent className="mt-3">
         <form onSubmit={handleSubmit} className="space-y-3">
-          <p className="text-xs text-muted-foreground">
-            If sign-in finished in another browser or didn’t redirect back, paste the authorization code or full callback URL here.
-          </p>
+          <p className="text-xs text-muted-foreground">{tr("If sign-in finished in another browser or didn’t redirect back, paste the authorization code or full callback URL here.")}{" "}</p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Input
               id="manual-oauth-code-input"
               type="text"
               autoComplete="off"
               spellCheck={false}
-              aria-label="Authorization code or callback URL"
+              aria-label={tr("Authorization code or callback URL")}
               value={value}
               onChange={(event) => {
                 setValue(event.target.value);
                 if (localError) setLocalError(null);
                 if (error) onClearError?.();
               }}
-              placeholder="Paste authorization code or callback URL"
+              placeholder={tr("Paste authorization code or callback URL")}
               disabled={submitting}
               className={cn("h-10 font-mono text-base md:text-sm", ANALYTICS_NO_CAPTURE_CLASS)}
             />
@@ -84,11 +81,9 @@ export function ManualOAuthCodePanel({
             >
               {submitting ? (
                 <>
-                  <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
-                  Completing…
-                </>
+                  <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />{tr("Completing…")}{" "}</>
               ) : (
-                "Complete sign-in"
+                tr("Complete sign-in")
               )}
             </Button>
           </div>

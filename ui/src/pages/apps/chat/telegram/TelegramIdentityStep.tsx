@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Copy, ExternalLink, Loader2 } from "lucide-react";
@@ -101,20 +102,15 @@ export function TelegramIdentityStep({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold">Connect your Telegram account</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Open the bot in Telegram and tap Start (or send{" "}
-          <code className="font-mono">/connect</code>) so Paperclip can identify
-          your account. This won&apos;t start agent work.
-        </p>
+        <h1 className="text-xl font-bold">{tr("Connect your Telegram account")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{tr("Open the bot in Telegram and tap Start (or send")}{" "}
+          <code className="font-mono">{tr("/connect")}</code>{tr(") so Paperclip can identify your account. This won't start agent work.")}{" "}</p>
       </div>
 
       {cleanUsername && (
         <div>
           <Button asChild variant="outline">
-            <a href={deepLink} target="_blank" rel="noopener noreferrer">
-              Open @{cleanUsername} in Telegram
-              <ExternalLink className="size-4" />
+            <a href={deepLink} target="_blank" rel="noopener noreferrer">{tr("Open @")}{cleanUsername}{" "}{tr("in Telegram")}{" "}<ExternalLink className="size-4" />
             </a>
           </Button>
         </div>
@@ -136,27 +132,21 @@ export function TelegramIdentityStep({
           }}
         >
           <Copy className="size-4" />
-          {copied ? "Copied" : "Copy command"}
+          {copied ? tr("Copied") : tr("Copy command")}
         </Button>
       </div>
       {copyError && (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn&apos;t copy the command. Select and copy it above.
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tr("Couldn't copy the command. Select and copy it above.")}{" "}</p>
       )}
 
       {identitiesView.kind === "error" ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn&apos;t check for your Telegram account. We&apos;ll keep trying.
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tr("Couldn't check for your Telegram account. We'll keep trying.")}{" "}</p>
       ) : candidates.length === 0 ? (
         <p
           role="status"
           className="flex items-center gap-2 text-sm text-muted-foreground"
         >
-          <Loader2 className="size-4 animate-spin" />
-          Waiting for your connect command…
-        </p>
+          <Loader2 className="size-4 animate-spin" />{tr("Waiting for your connect command…")}{" "}</p>
       ) : (
         <div
           className={`space-y-3 rounded-lg border p-4 ${
@@ -167,18 +157,11 @@ export function TelegramIdentityStep({
         >
           <p className="text-sm">
             {linkedToMe ? (
-              <>
-                Your Telegram account is linked to{" "}
-                <strong>{userLabel ?? "your Paperclip account"}</strong>. Future
-                messages will use your Paperclip permissions.
-              </>
+              <>{tr("Your Telegram account is linked to")}{" "}
+                <strong>{userLabel ?? tr("your Paperclip account")}</strong>{tr(". Future messages will use your Paperclip permissions.")}{" "}</>
             ) : (
-              <>
-                Choose your Telegram account below to link it to{" "}
-                <strong>{userLabel ?? "your Paperclip account"}</strong>. Only
-                confirm an account that belongs to you. Future messages will use
-                your Paperclip permissions.
-              </>
+              <>{tr("Choose your Telegram account below to link it to")}{" "}
+                <strong>{userLabel ?? tr("your Paperclip account")}</strong>{tr(". Only confirm an account that belongs to you. Future messages will use your Paperclip permissions.")}{" "}</>
             )}
           </p>
           {candidates.map((identity) => {
@@ -200,12 +183,9 @@ export function TelegramIdentityStep({
                 </div>
                 {mine ? (
                   <p role="status" className="flex items-center gap-2 text-sm">
-                    <CheckCircle2 className="size-4 text-(--status-task-done)" />
-                    Linked to you
-                  </p>
+                    <CheckCircle2 className="size-4 text-(--status-task-done)" />{tr("Linked to you")}{" "}</p>
                 ) : identity.status === "linked" ? (
-                  <p className="text-sm text-muted-foreground">
-                    Linked to{" "}
+                  <p className="text-sm text-muted-foreground">{tr("Linked to")}{" "}
                     {identity.paperclipUserLabel ?? "another Paperclip account"}
                   </p>
                 ) : (
@@ -213,14 +193,12 @@ export function TelegramIdentityStep({
                     variant="outline"
                     disabled={!userId || link.isPending}
                     onClick={() => link.mutate(identity.principalId)}
-                    aria-label={`Link ${identity.externalLabel} to my Paperclip account`}
+                    aria-label={tr("Link {{v0}} to my Paperclip account", { v0: identity.externalLabel })}
                   >
                     {link.isPending &&
                       link.variables === identity.principalId && (
                         <Loader2 className="size-4 animate-spin" />
-                      )}
-                    This is my Telegram account
-                  </Button>
+                      )}{tr("This is my Telegram account")}{" "}</Button>
                 )}
               </div>
             );
@@ -233,22 +211,14 @@ export function TelegramIdentityStep({
         !health.isPending &&
         sessionView.kind !== "reconnecting" &&
         healthView.kind !== "reconnecting" && (
-          <p role="alert" className="text-sm text-destructive">
-            Sign in to Paperclip to link your Telegram account. Refresh this
-            page after signing in.
-          </p>
+          <p role="alert" className="text-sm text-destructive">{tr("Sign in to Paperclip to link your Telegram account. Refresh this page after signing in.")}{" "}</p>
         )}
       {link.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn&apos;t link your account. Check that you are a member of this
-          company and try again.
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tr("Couldn't link your account. Check that you are a member of this company and try again.")}{" "}</p>
       ) : null}
 
       <SetupWizardFooter onSaveExit={onSaveExit} disabled={link.isPending}>
-        <Button disabled={!linkedToMe} onClick={onConnected}>
-          Continue to message test
-        </Button>
+        <Button disabled={!linkedToMe} onClick={onConnected}>{tr("Continue to message test")}{" "}</Button>
       </SetupWizardFooter>
     </div>
   );

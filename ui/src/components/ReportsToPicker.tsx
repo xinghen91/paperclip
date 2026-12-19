@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useState, type ReactElement } from "react";
@@ -63,7 +64,7 @@ export function ReportsToPicker({
           {unknownManager ? (
             <>
               <User className="h-3 w-3 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 truncate text-muted-foreground">Unknown manager (stale ID)</span>
+              <span className="min-w-0 truncate text-muted-foreground">{tr("Unknown manager (stale ID)")}</span>
             </>
           ) : current ? (
             <>
@@ -87,8 +88,8 @@ export function ReportsToPicker({
           )}
         </button>}
       </PopoverTrigger>
-      <PopoverContent className="w-64" align="start" aria-label="Choose manager">
-        <FlyoutHeader>Reports to</FlyoutHeader>
+      <PopoverContent className="w-64" align="start" aria-label={tr("Choose manager")}>
+        <FlyoutHeader>{tr("Reports to")}</FlyoutHeader>
         <FlyoutOptions className="max-h-80 overflow-y-auto">
         <button
           type="button"
@@ -103,21 +104,17 @@ export function ReportsToPicker({
           }}
         >
           <User className="size-5 shrink-0" aria-hidden />
-          <span className="min-w-0 flex-1 text-left">No manager</span>
+          <span className="min-w-0 flex-1 text-left">{tr("No manager")}</span>
           {value === null && <Check className="size-4 shrink-0" aria-hidden />}
         </button>
         {terminatedManager && (
           <div className="flex min-w-0 items-center gap-2 overflow-hidden px-2 py-1.5 text-xs text-muted-foreground border-b border-border mb-0.5">
             <AgentAvatar agent={current} size={16} className="shrink-0 h-3 w-3"/>
-            <span className="min-w-0 truncate">
-              Current: {current.name} (terminated)
-            </span>
+            <span className="min-w-0 truncate">{tr("Current:")}{" "}{current.name}{" "}{tr("(terminated)")}{" "}</span>
           </div>
         )}
         {unknownManager && (
-          <div className="px-2 py-1.5 text-xs text-muted-foreground border-b border-border mb-0.5">
-            Saved manager is missing from this organization. Choose a new manager or clear.
-          </div>
+          <div className="px-2 py-1.5 text-xs text-muted-foreground border-b border-border mb-0.5">{tr("Saved manager is missing from this organization. Choose a new manager or clear.")}{" "}</div>
         )}
         {rows.map((a) => (
           <button

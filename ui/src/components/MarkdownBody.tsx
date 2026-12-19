@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { PatchLines } from "./PatchLines";
 import { MermaidDiagramBlock } from "./MermaidDiagramBlock";
 import {
@@ -722,7 +723,7 @@ function CodeBlock({
         <button
           type="button"
           onClick={handleCopy}
-          aria-label="Copy code"
+          aria-label={tr("Copy code")}
           title={copyLabel}
           className="paperclip-markdown-codeblock-action paperclip-markdown-codeblock-copy"
           style={codeBlockActionStyle}
@@ -809,7 +810,7 @@ const MarkdownTable: NonNullable<Components["table"]> = ({
   <div
     className="paperclip-markdown-table-scroll max-w-full overflow-x-auto"
     role="region"
-    aria-label="Scrollable table"
+    aria-label={tr("Scrollable table")}
     tabIndex={0}
   >
     <table {...tableProps} style={tableStyle as React.CSSProperties | undefined}>
@@ -999,8 +1000,7 @@ const MarkdownAnchor: NonNullable<Components["a"]> = ({
 const MarkdownOmitImg: NonNullable<Components["img"]> = () => null;
 
 const MarkdownReferenceImg: NonNullable<Components["img"]> = ({ src, alt, title }) => (
-  <span data-markdown-image-reference title={title}>
-    Image: {alt || "Untitled image"}{src ? ` (${src})` : ""}
+  <span data-markdown-image-reference title={title}>{tr("Image:")}{" "}{alt || tr("Untitled image")}{src ? ` (${src})` : ""}
   </span>
 );
 

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { describeError } from "@/api/errors";
 import { useMemo, useState } from "react";
 import { agentHarnessType } from "@paperclipai/shared";
@@ -160,17 +161,15 @@ export function ConfigureBuiltInAgentModal({
     <Dialog open={open} onOpenChange={(next) => (provision.isPending ? undefined : onOpenChange(next))}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Set up the {definition.displayName}</DialogTitle>
+          <DialogTitle>{tr("Set up the")}{" "}{definition.displayName}</DialogTitle>
           <DialogDescription>{definition.shortPurpose}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
-          <InlineBanner tone="info" compact>
-            Creates <strong>{definition.displayName}</strong> in your roster, badged{" "}
-            <strong>Built-in</strong>. If your organization requires approval for new hires, this agent will wait for approval.
-          </InlineBanner>
+          <InlineBanner tone="info" compact> {tr("Creates")} <strong>{definition.displayName}</strong>{" "}{tr("in your roster, badged")}{" "}
+            <strong>{tr("Built-in")}</strong>{tr(". If your organization requires approval for new hires, this agent will wait for approval.")}{" "}</InlineBanner>
 
-          <Field label="Harness">
+          <Field label={tr("Harness")}>
             <AdapterTypeDropdown
               value={adapterType}
               onChange={(next) => {
@@ -204,13 +203,10 @@ export function ConfigureBuiltInAgentModal({
           )}
 
           {!setupSupportedInModal && (
-            <InlineBanner tone="warning" compact>
-              This adapter needs command or endpoint fields before it can run. Provision the
-              built-in row now, then finish those fields from the full agent configuration.
-            </InlineBanner>
+            <InlineBanner tone="warning" compact>{tr("This adapter needs command or endpoint fields before it can run. Provision the built-in row now, then finish those fields from the full agent configuration.")}{" "}</InlineBanner>
           )}
 
-          <Field label="Monthly budget (optional)" hint="Leave blank for no cap.">
+          <Field label={tr("Monthly budget (optional)")} hint={tr("Leave blank for no cap.")}>
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">$</span>
               <Input
@@ -223,7 +219,7 @@ export function ConfigureBuiltInAgentModal({
                 onChange={(event) => setBudgetDollars(event.target.value)}
                 className="w-32"
               />
-              <span className="text-sm text-muted-foreground">/ month</span>
+              <span className="text-sm text-muted-foreground">{tr("/ month")}</span>
             </div>
           </Field>
 
@@ -239,9 +235,7 @@ export function ConfigureBuiltInAgentModal({
             variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={provision.isPending}
-          >
-            Not now
-          </Button>
+          >{tr("Not now")}{" "}</Button>
           <Button
             onClick={() => {
               setError(null);
@@ -249,7 +243,7 @@ export function ConfigureBuiltInAgentModal({
             }}
             disabled={!canSubmit || provision.isPending}
           >
-            {provision.isPending ? "Configuring…" : submitLabel}
+            {provision.isPending ? tr("Configuring…") : submitLabel}
           </Button>
         </DialogFooter>
       </DialogContent>

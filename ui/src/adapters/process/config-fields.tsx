@@ -7,6 +7,7 @@ import {
   help,
 } from "../../components/agent-config-primitives";
 
+import { tr } from "@/i18n";
 const inputClass =
   `w-full rounded-md border ${uiStyle("border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40", "field-outline px-2.5 py-1.5 bg-transparent text-sm font-mono")}`;
 
@@ -54,7 +55,7 @@ export function ProcessConfigFields({
           placeholder="e.g. node, python"
         />
       </Field>
-      <Field configSection="advanced" label="Args (comma-separated)" hint={help.args}>
+      <Field configSection="advanced" label={tr("Args (comma-separated)")} hint={help.args}>
         <DraftInput
           value={
             isCreate

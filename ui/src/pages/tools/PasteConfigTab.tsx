@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -295,18 +296,11 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
   return (
     <div className="space-y-5">
       <div className="flex max-w-2xl items-start gap-1.5">
-        <p className="text-sm text-muted-foreground">
-          Paste the MCP config snippet from the tool's README and we'll turn it into a friendly setup.
-        </p>
+        <p className="text-sm text-muted-foreground">{tr("Paste the MCP config snippet from the tool's README and we'll turn it into a friendly setup.")}{" "}</p>
         <McpConfigHelpDialog />
       </div>
-      <p className="text-xs text-muted-foreground">
-        Just a URL?{" "}
-        <Link to="/apps" className="text-primary hover:underline">
-          Browse planned app connections
-        </Link>{" "}
-        instead.
-      </p>
+      <p className="text-xs text-muted-foreground">{tr("Just a URL?")}{" "}
+        <Link to="/apps" className="text-primary hover:underline">{tr("Browse planned app connections")}{" "}</Link>{" "}{tr("instead.")}{" "}</p>
 
       <div className="space-y-2">
         <Textarea
@@ -325,9 +319,7 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
         {localParseError ? (
           <p className={uiStyle("text-xs text-amber-600", "text-xs text-warning")}>{localParseError}</p>
         ) : (
-          <p className="text-xs text-muted-foreground">
-            Paste an MCP config — the snippet a README tells you to copy.
-          </p>
+          <p className="text-xs text-muted-foreground">{tr("Paste an MCP config — the snippet a README tells you to copy.")}{" "}</p>
         )}
       </div>
 
@@ -336,26 +328,20 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
           onClick={() => importMutation.mutate(draftText)}
           disabled={!canSubmit || Boolean(localParseError)}
         >
-          {importMutation.isPending ? "Checking…" : "Check config"}
+          {importMutation.isPending ? tr("Checking…") : tr("Check config")}
         </Button>
-        <span className="text-xs text-muted-foreground">
-          We'll read it and show what we found before anything is saved.
-        </span>
+        <span className="text-xs text-muted-foreground">{tr("We'll read it and show what we found before anything is saved.")}{" "}</span>
       </div>
 
-      {importMutation.error ? <QueryErrorState error={importMutation.error} action="check the config" /> : null}
+      {importMutation.error ? <QueryErrorState error={importMutation.error} action={tr("check the config")} /> : null}
 
       {preview ? (
         drafts.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
-            We couldn't find an app in that config. Double-check you pasted the whole snippet.
-          </div>
+          <div className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">{tr("We couldn't find an app in that config. Double-check you pasted the whole snippet.")}{" "}</div>
         ) : (
           <div className="space-y-3">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-              <CheckCircle2 className={uiStyle("h-4 w-4 text-emerald-600", "h-4 w-4 text-success")} />
-              We found {drafts.length} {drafts.length === 1 ? "app" : "apps"} in that config
-            </h3>
+              <CheckCircle2 className={uiStyle("h-4 w-4 text-emerald-600", "h-4 w-4 text-success")} />{tr("We found")}{" "}{drafts.length} {drafts.length === 1 ? tr("app") : tr("apps")}{" "}{tr("in that config")}{" "}</h3>
             {drafts.map((draft, index) => {
               const url = draftConnectUrl(draft);
               const missingFields = missingCredentialFields(draft, credentialValues);
@@ -378,21 +364,15 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
               );
             })}
             {drafts.some((d) => draftConnectUrl(d)) ? (
-              <p className="text-xs text-muted-foreground">
-                Checking a remote app creates a draft connection, stores any header replacements as Paperclip secrets,
-                and runs health/catalog discovery before activation.
-              </p>
+              <p className="text-xs text-muted-foreground">{tr("Checking a remote app creates a draft connection, stores any header replacements as Paperclip secrets, and runs health/catalog discovery before activation.")}{" "}</p>
             ) : (
-              <p className="text-xs text-muted-foreground">
-                We humanized the field names from the config. These run-in-your-workspace tools stay as drafts until an
-                admin maps them to an approved template.
-              </p>
+              <p className="text-xs text-muted-foreground">{tr("We humanized the field names from the config. These run-in-your-workspace tools stay as drafts until an admin maps them to an approved template.")}{" "}</p>
             )}
           </div>
         )
       ) : null}
 
-      {connectMutation.error ? <QueryErrorState error={connectMutation.error} action="check the app" /> : null}
+      {connectMutation.error ? <QueryErrorState error={connectMutation.error} action={tr("check the app")} /> : null}
       {connectResult ? (
         <CatalogReview
           result={connectResult}
@@ -410,7 +390,7 @@ export function PasteConfigTab({ companyId }: { companyId: string }) {
           onFinish={() => finishMutation.mutate()}
         />
       ) : null}
-      {finishMutation.error ? <QueryErrorState error={finishMutation.error} action="finish setup" /> : null}
+      {finishMutation.error ? <QueryErrorState error={finishMutation.error} action={tr("finish setup")} /> : null}
     </div>
   );
 }
@@ -443,16 +423,12 @@ function DraftCard({
         </div>
         {onCheck ? (
           <Button size="sm" className="shrink-0" onClick={onCheck} disabled={checking || !canCheck}>
-            {checking ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-            Check actions
-          </Button>
+            {checking ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}{tr("Check actions")}{" "}</Button>
         ) : null}
       </div>
 
       {onCheck ? (
-        <label className="mt-4 block max-w-sm space-y-1 text-xs font-medium text-foreground">
-          Connection name
-          <Input
+        <label className="mt-4 block max-w-sm space-y-1 text-xs font-medium text-foreground">{tr("Connection name")}{" "}<Input
             value={connectionName}
             onChange={(event) => onConnectionNameChange(event.target.value)}
             placeholder={draft.name}
@@ -477,7 +453,7 @@ function DraftCard({
                   type="password"
                   value={credentialValues[credentialValueKey(draft, field.configPath)] ?? ""}
                   onChange={(event) => onCredentialChange(field.configPath, event.target.value)}
-                  placeholder="Paste replacement value"
+                  placeholder={tr("Paste replacement value")}
                   className="h-8 max-w-sm text-xs"
                 />
               </div>
@@ -485,11 +461,9 @@ function DraftCard({
           ))}
         </div>
       ) : draft.credentialRefs.length > 0 ? (
-        <p className="mt-3 text-xs text-muted-foreground">
-          Keys from this config stay draft-only until an admin maps them to an approved template.
-        </p>
+        <p className="mt-3 text-xs text-muted-foreground">{tr("Keys from this config stay draft-only until an admin maps them to an approved template.")}{" "}</p>
       ) : (
-        <p className="mt-3 text-xs text-muted-foreground">No keys needed for this one.</p>
+        <p className="mt-3 text-xs text-muted-foreground">{tr("No keys needed for this one.")}</p>
       )}
 
       {draft.warnings.length > 0 ? (
@@ -530,20 +504,16 @@ function CatalogReview({
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <ShieldCheck className={uiStyle("h-4 w-4 text-emerald-600", "h-4 w-4 text-success")} />
-            Review actions for {result.application.name}
+            <ShieldCheck className={uiStyle("h-4 w-4 text-emerald-600", "h-4 w-4 text-success")} />{tr("Review actions for")}{" "}{result.application.name}
           </h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Health and catalog checks passed. Every discovered action starts allowed; you can narrow access after activation.
-          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{tr("Health and catalog checks passed. Every discovered action starts allowed; you can narrow access after activation.")}{" "}</p>
         </div>
         <Button size="sm" onClick={onFinish} disabled={finishing || enabledCount === 0 || Boolean(activatedName)}>
-          {finishing ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-          Activate {enabledCount} of {total}
+          {finishing ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null} {tr("Activate")} {enabledCount} {tr("of")} {total}
         </Button>
       </div>
       <ActionGroup
-        title="Read-only"
+        title={tr("Read-only")}
         actions={result.actions.readOnly}
         enabled={enabled}
         onToggle={onToggle}
@@ -551,7 +521,7 @@ function CatalogReview({
         askFirstLevels={askFirstLevels}
       />
       <ActionGroup
-        title="Can make changes"
+        title={tr("Can make changes")}
         actions={result.actions.canMakeChanges}
         enabled={enabled}
         onToggle={onToggle}
@@ -559,7 +529,7 @@ function CatalogReview({
         askFirstLevels={askFirstLevels}
       />
       {activatedName ? (
-        <p className={uiStyle("text-xs font-medium text-emerald-700", "text-xs font-medium text-success")}>{activatedName} is active for all agents.</p>
+        <p className={uiStyle("text-xs font-medium text-emerald-700", "text-xs font-medium text-success")}>{activatedName}{" "}{tr("is active for all agents.")}</p>
       ) : null}
     </div>
   );
@@ -586,12 +556,8 @@ function ActionGroup({
       <div className="flex items-center justify-between gap-3">
         <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</div>
         <div className="flex gap-2">
-          <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => onBulk(true)}>
-            Turn all on
-          </Button>
-          <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => onBulk(false)}>
-            Turn all off
-          </Button>
+          <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => onBulk(true)}>{tr("Turn all on")}{" "}</Button>
+          <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => onBulk(false)}>{tr("Turn all off")}{" "}</Button>
         </div>
       </div>
       <div className="divide-y divide-border rounded-lg border border-border">

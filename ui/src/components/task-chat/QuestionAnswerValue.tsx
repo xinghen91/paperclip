@@ -7,6 +7,7 @@ import { MarkdownBody } from "@/components/MarkdownBody";
 import { ImageGalleryModal, type GalleryMediaItem } from "@/components/ImageGalleryModal";
 import { IssueGalleryContext } from "@/context/IssueGalleryContext";
 
+import { tr } from "@/i18n";
 export function QuestionAnswerValue({ choices, written, plain = false, onAccent = false }: {
   choices: string[];
   written?: string | null;
@@ -21,7 +22,7 @@ export function QuestionAnswerValue({ choices, written, plain = false, onAccent 
     trigger.current = element;
     setImage({ id: src, contentPath: src, contentType: "image/*", originalFilename: element.alt || "Screenshot" });
   };
-  if (!choices.length && !written) return <>No answer</>;
+  if (!choices.length && !written) return <>{tr("No answer")}</>;
   return <>
     {choices.length > 0 && (
       <span className="inline-flex flex-wrap items-center gap-x-1">

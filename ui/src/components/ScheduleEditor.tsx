@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -253,8 +254,8 @@ export function ScheduleEditor({
   return (
     <div className={inline ? "flex flex-wrap items-center gap-2" : "space-y-3"}>
       <Select value={preset} onValueChange={(v) => handlePresetChange(v as SchedulePreset)}>
-        <SelectTrigger className={inline ? "w-36" : "w-full"} aria-label="Schedule frequency">
-          <SelectValue placeholder="Choose frequency..." />
+        <SelectTrigger className={inline ? "w-36" : "w-full"} aria-label={tr("Schedule frequency")}>
+          <SelectValue placeholder={tr("Choose frequency...")} />
         </SelectTrigger>
         <SelectContent>
           {PRESETS.map((p) => (
@@ -283,13 +284,11 @@ export function ScheduleEditor({
               }
             }}
             placeholder="0 10 * * *"
-            aria-label="Cron expression"
+            aria-label={tr("Cron expression")}
             aria-invalid={!customValidation.valid}
             className="font-mono text-sm"
           />
-          <p className="text-xs text-muted-foreground">
-            Five fields: minute hour day-of-month month day-of-week
-          </p>
+          <p className="text-xs text-muted-foreground">{tr("Five fields: minute hour day-of-month month day-of-week")}{" "}</p>
           <p
             className={customValidation.valid ? "text-xs text-muted-foreground" : "text-xs text-destructive"}
             aria-live="polite"
@@ -304,7 +303,7 @@ export function ScheduleEditor({
         <div className={inline ? "contents" : "flex flex-wrap items-center gap-2"}>
           {preset !== "every_minute" && preset !== "every_hour" && (
             <>
-              <span className="text-sm text-muted-foreground">at</span>
+              <span className="text-sm text-muted-foreground">{tr("at")}</span>
               <Select
                 value={hour}
                 onValueChange={(h) => {
@@ -347,7 +346,7 @@ export function ScheduleEditor({
 
           {preset === "every_hour" && (
             <>
-              <span className="text-sm text-muted-foreground">at minute</span>
+              <span className="text-sm text-muted-foreground">{tr("at minute")}</span>
               <Select
                 value={minute}
                 onValueChange={(m) => {
@@ -371,7 +370,7 @@ export function ScheduleEditor({
 
           {preset === "weekly" && (
             <>
-              <span className="text-sm text-muted-foreground">on</span>
+              <span className="text-sm text-muted-foreground">{tr("on")}</span>
               <div className="flex gap-1">
                 {DAYS_OF_WEEK.map((d) => (
                   <Button
@@ -395,7 +394,7 @@ export function ScheduleEditor({
 
           {preset === "monthly" && (
             <>
-              <span className="text-sm text-muted-foreground">on day</span>
+              <span className="text-sm text-muted-foreground">{tr("on day")}</span>
               <Select
                 value={dayOfMonth}
                 onValueChange={(dom) => {

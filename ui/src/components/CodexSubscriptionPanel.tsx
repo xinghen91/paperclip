@@ -2,6 +2,7 @@ import { quotaUnavailableMessage } from "@/lib/quota-refresh";
 import type { QuotaWindow } from "@paperclipai/shared";
 import { cn, quotaSourceDisplayName } from "@/lib/utils";
 
+import { tr } from "@/i18n";
 interface CodexSubscriptionPanelProps {
   windows: QuotaWindow[];
   source?: string | null;
@@ -66,12 +67,8 @@ export function CodexSubscriptionPanel({
     <div className="border border-border px-4 py-4">
       <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
         <div className="min-w-0">
-          <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-            Codex subscription
-          </div>
-          <div className="mt-1 text-sm text-muted-foreground">
-            Quota from the Codex subscription connected to this server.
-          </div>
+          <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">{tr("Codex subscription")}{" "}</div>
+          <div className="mt-1 text-sm text-muted-foreground">{tr("Quota from the Codex subscription connected to this server.")}{" "}</div>
         </div>
         {source ? (
           <span className="shrink-0 border border-border px-2.5 py-1 text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
@@ -88,9 +85,7 @@ export function CodexSubscriptionPanel({
 
       <div className="mt-4 space-y-5">
         <div className="space-y-3">
-          <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-            Account windows
-          </div>
+          <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">{tr("Account windows")}{" "}</div>
           <div className="space-y-3">
             {accountWindows.map((window) => (
               <QuotaWindowRow key={window.label} window={window} />
@@ -100,9 +95,7 @@ export function CodexSubscriptionPanel({
 
         {modelWindows.length > 0 ? (
           <div className="space-y-3">
-            <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-              Model windows
-            </div>
+            <div className="text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">{tr("Model windows")}{" "}</div>
             <div className="space-y-3">
               {modelWindows.map((window) => (
                 <QuotaWindowRow key={window.label} window={window} />
@@ -143,8 +136,7 @@ function QuotaWindowRow({ window }: { window: QuotaWindow }) {
           ) : null}
         </div>
         <div className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
-          {window.usedPercent}% used
-        </div>
+          {window.usedPercent}{tr("% used")}{" "}</div>
       </div>
 
       <div className="mt-3 h-2 overflow-hidden bg-muted">

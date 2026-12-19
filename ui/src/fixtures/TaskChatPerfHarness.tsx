@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -42,13 +43,13 @@ function Harness() {
   return (
     <div className="flex h-dvh flex-col px-6">
       <header className="flex shrink-0 items-center gap-4 py-3">
-        <h1>Task chat: 200 responses, 4,000 tools</h1>
-        <button onClick={() => setStreaming((value) => !value)}>{streaming ? "Stop streaming" : "Start streaming"}</button>
-        <label><input type="checkbox" checked={reproject} onChange={(event) => setReproject(event.target.checked)} /> Recreate history objects</label>
+        <h1>{tr("Task chat: 200 responses, 4,000 tools")}</h1>
+        <button onClick={() => setStreaming((value) => !value)}>{streaming ? tr("Stop streaming") : tr("Start streaming")}</button>
+        <label><input type="checkbox" checked={reproject} onChange={(event) => setReproject(event.target.checked)} />{" "}{tr("Recreate history objects")}</label>
         <output data-testid="stream-tick">{tick}</output>
       </header>
-      <TaskChatThreadView items={reproject ? history.map((item) => ({ ...item })) : history} contentKey={tick} tail={<p>Live response {tick}</p>} />
-      <textarea className="shrink-0 border p-3" aria-label="Reply" placeholder="Reply to the task" />
+      <TaskChatThreadView items={reproject ? history.map((item) => ({ ...item })) : history} contentKey={tick} tail={<p>{tr("Live response")}{" "}{tick}</p>} />
+      <textarea className="shrink-0 border p-3" aria-label={tr("Reply")} placeholder={tr("Reply to the task")} />
     </div>
   );
 }

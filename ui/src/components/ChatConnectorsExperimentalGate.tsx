@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { chatEndpointsApi } from "@/api/chatEndpoints";
@@ -30,7 +31,7 @@ function ProviderEndpointGate({
         size="page"
         className="p-6"
         error={endpoint.error}
-        action="load this endpoint"
+        action={tr("load this endpoint")}
         onRetry={endpointView.retry}
         retrying={endpointView.isFetching}
       />

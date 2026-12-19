@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useRef, useState } from "react";
 import type { LabArtifact } from "../../kit";
 import { KindTag, PlatePicture } from "./KindBlock";
@@ -34,7 +35,7 @@ function VideoLead({ artifact }: { artifact: LabArtifact }) {
         <button
           type="button"
           aria-label={`Play video: ${artifact.title}`}
-          title="Play video"
+          title={tr("Play video")}
           onClick={() => {
             setStarted(true);
             void video.current?.play();

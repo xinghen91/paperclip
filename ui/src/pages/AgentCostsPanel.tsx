@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Coins, DollarSign, PlayCircle, ReceiptText } from "lucide-react";
@@ -47,39 +48,39 @@ export function AgentCostsPanel({ agentId, agentName, companyId }: { agentId: st
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Cost period">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={tr("Cost period")}>
         {PRESET_KEYS.map((key) => (
           <Button key={key} variant={preset === key ? "secondary" : "ghost"} size="sm" onClick={() => setPreset(key)} aria-pressed={preset === key}>
-            {PRESET_LABELS[key]}
+            {tr(PRESET_LABELS[key])}
           </Button>
         ))}
       </div>
       {preset === "custom" ? (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
-          <input type="date" aria-label="From" value={customFrom} onChange={(event) => setCustomFrom(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
-          <span className="text-sm text-muted-foreground">to</span>
-          <input type="date" aria-label="To" value={customTo} onChange={(event) => setCustomTo(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
+          <input type="date" aria-label={tr("From")} value={customFrom} onChange={(event) => setCustomFrom(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
+          <span className="text-sm text-muted-foreground">{tr("to")}</span>
+          <input type="date" aria-label={tr("To")} value={customTo} onChange={(event) => setCustomTo(event.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground" />
         </div>
       ) : null}
       {!customReady ? (
-        <p className="text-sm text-muted-foreground">Select a start and end date to load data.</p>
+        <p className="text-sm text-muted-foreground">{tr("Select a start and end date to load data.")}</p>
       ) : spend.isLoading ? (
         <PageSkeleton variant="costs" />
       ) : spend.error && !spend.data ? (
-        <p role="alert" className="text-sm text-destructive">{agentName}'s costs could not be loaded. Please try again shortly.</p>
+        <p role="alert" className="text-sm text-destructive">{agentName}{tr("'s costs could not be loaded. Please try again shortly.")}</p>
       ) : !row ? (
-        <EmptyState icon={DollarSign} message={`No cost events for ${agentName} in this period.`} />
+        <EmptyState icon={DollarSign} message={tr("No cost events for {{name}} in this period.", { name: agentName })} />
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
-            <MetricCard appearance="card" icon={ReceiptText} value={formatCents(row.costCents)} label="Spend" description={`${row.eventCount} ledger events`} />
-            <MetricCard appearance="card" icon={Coins} value={formatTokens(totalTokens)} label="Tokens" description={`in ${formatTokens(row.inputTokens + row.cachedInputTokens)} (${formatTokens(row.cachedInputTokens)} cached) · out ${formatTokens(row.outputTokens)}`} />
-            <MetricCard appearance="card" icon={PlayCircle} value={row.apiRunCount + row.subscriptionRunCount} label="Runs" description={`${row.apiRunCount} api · ${row.subscriptionRunCount} subscription`} />
+            <MetricCard appearance="card" icon={ReceiptText} value={formatCents(row.costCents)} label={tr("Spend")} description={tr("{{v0}} ledger events", { v0: row.eventCount })} />
+            <MetricCard appearance="card" icon={Coins} value={formatTokens(totalTokens)} label={tr("Tokens")} description={tr("in {{v0}} ({{v1}} cached) · out {{v2}}", { v0: formatTokens(row.inputTokens + row.cachedInputTokens), v1: formatTokens(row.cachedInputTokens), v2: formatTokens(row.outputTokens) })} />
+            <MetricCard appearance="card" icon={PlayCircle} value={row.apiRunCount + row.subscriptionRunCount} label={tr("Runs")} description={tr("{{v0}} api · {{v1}} subscription", { v0: row.apiRunCount, v1: row.subscriptionRunCount })} />
           </div>
           <section className="space-y-3" aria-labelledby="agent-cost-models-heading">
-            <h3 id="agent-cost-models-heading" className="text-sm font-medium text-foreground">By model</h3>
+            <h3 id="agent-cost-models-heading" className="text-sm font-medium text-foreground">{tr("By model")}</h3>
             {models.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No model breakdown for this period.</p>
+              <p className="text-sm text-muted-foreground">{tr("No model breakdown for this period.")}</p>
             ) : (
               <ul className="divide-y divide-border rounded-lg border border-border">
                 {models.map((model) => {
@@ -104,8 +105,7 @@ export function AgentCostsPanel({ agentId, agentName, companyId }: { agentId: st
                           suffix={<span className="ml-1 font-normal text-muted-foreground">({share}%)</span>}
                         />
                         <div className="text-xs text-muted-foreground">
-                          {formatTokens(model.inputTokens + model.cachedInputTokens + model.outputTokens)} tok
-                        </div>
+                          {formatTokens(model.inputTokens + model.cachedInputTokens + model.outputTokens)} {tr("tok")} </div>
                       </div>
                     </li>
                   );

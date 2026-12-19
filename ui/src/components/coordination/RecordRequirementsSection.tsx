@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Database, ListChecks, Maximize2, Pencil, RotateCcw } from "lucide-react";
@@ -97,15 +98,15 @@ export function RequirementInspectPopover({
               onKeyDown={(event) => {
                 if (event.key === "Enter") event.currentTarget.blur();
               }}
-              aria-label="Requirement title"
+              aria-label={tr("Requirement title")}
               className="h-8 text-base font-medium md:text-sm"
             />
           </div>
           <Button asChild variant="ghost" size="icon-xs">
             <Link
               to={`/requirements/${encodeURIComponent(requirement.id)}`}
-              aria-label="Open requirement page"
-              title="Open full requirement page"
+              aria-label={tr("Open requirement page")}
+              title={tr("Open full requirement page")}
               onClick={() => setOpen(false)}
             >
               <Maximize2 className="h-3.5 w-3.5" />
@@ -116,7 +117,7 @@ export function RequirementInspectPopover({
         <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 py-3.5">
           {requirement.ownerDatabaseId || requirement.ownerDatabasePath ? (
             <div className="flex items-center justify-between gap-3 rounded-md bg-muted/40 px-2.5 py-2 text-xs">
-              <span className="shrink-0 text-muted-foreground">On database</span>
+              <span className="shrink-0 text-muted-foreground">{tr("On database")}</span>
               {onOpenDatabase && requirement.ownerDatabaseId ? (
                 <button
                   type="button"
@@ -149,9 +150,9 @@ export function RequirementInspectPopover({
           ) : null}
 
           <div className="flex items-center justify-between gap-3">
-            <span className="text-xs text-muted-foreground">Policy level</span>
+            <span className="text-xs text-muted-foreground">{tr("Policy level")}</span>
             <SelectPopover
-              aria-label="Requirement policy level"
+              aria-label={tr("Requirement policy level")}
               value={strength}
               onValueChange={(val) => {
                 const next = val as RequirementStrength;
@@ -171,8 +172,8 @@ export function RequirementInspectPopover({
             <AskPrimaryAgentInput
               companyId={companyId}
               compact
-              placeholder="Ask agent to change stages, relations, or conditions…"
-              ariaLabel="Ask Primary Agent to change requirement condition"
+              placeholder={tr("Ask agent to change stages, relations, or conditions…")}
+              ariaLabel={tr("Ask Primary Agent to change requirement condition")}
               contextLines={[
                 `target_type: requirement`,
                 `requirement_id: ${requirement.id} (key: ${requirement.key})`,
@@ -190,7 +191,7 @@ export function RequirementInspectPopover({
 
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs text-muted-foreground">Guidance</span>
+              <span className="text-xs text-muted-foreground">{tr("Guidance")}</span>
               {!editingGuidance ? (
                 <Button
                   type="button"
@@ -199,21 +200,19 @@ export function RequirementInspectPopover({
                   className="text-muted-foreground"
                   onClick={() => setEditingGuidance(true)}
                 >
-                  <Pencil className="h-3 w-3" />
-                  Edit Markdown
-                </Button>
+                  <Pencil className="h-3 w-3" />{tr("Edit Markdown")}{" "}</Button>
               ) : null}
             </div>
 
             <CoordinationMarkdownSection
               value={requirement.description ?? ""}
-              ariaLabel="Requirement guidance Markdown"
+              ariaLabel={tr("Requirement guidance Markdown")}
               saveLabel="Save guidance"
               editing={editingGuidance}
               onEditingChange={setEditingGuidance}
               saving={updateMutation.isPending}
               minHeightClass="min-h-28"
-              emptyLabel="No guidance written yet."
+              emptyLabel={tr("No guidance written yet.")}
               onSave={(next) => updateMutation.mutateAsync({ description: next })}
             />
           </div>
@@ -327,13 +326,13 @@ export function RecordRequirementsSection({
   if (requirementsView.kind === "error" && items.length === 0) {
     return (
       <section
-        aria-label="Plan & requirements"
+        aria-label={tr("Plan & requirements")}
         className={cn("flex flex-col gap-2.5 rounded-lg border border-border/70 bg-muted/15 p-3.5", className)}
       >
         <QueryErrorState
           size="inline"
           error={requirementsQuery.error}
-          action="load plan requirements"
+          action={tr("load plan requirements")}
           onRetry={requirementsView.retry}
           retrying={requirementsView.isFetching}
         />
@@ -346,19 +345,16 @@ export function RecordRequirementsSection({
 
   return (
     <section
-      aria-label="Plan & requirements"
+      aria-label={tr("Plan & requirements")}
       className={cn("flex flex-col gap-2.5 rounded-lg border border-border/70 bg-muted/15 p-3.5", className)}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <ListChecks className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-          <h3 className="text-xs font-semibold tracking-wide text-foreground uppercase">
-            Plan &amp; requirements
-          </h3>
+          <h3 className="text-xs font-semibold tracking-wide text-foreground uppercase">{tr("Plan & requirements")}{" "}</h3>
         </div>
         <span className="font-mono text-xs text-muted-foreground">
-          {resolvedCount}/{items.length} met
-        </span>
+          {resolvedCount}/{items.length} {tr("met")} </span>
       </div>
 
       <ul className="divide-y divide-border/60">
@@ -402,9 +398,7 @@ export function RecordRequirementsSection({
                         </span>
                       ) : null}
                       {item.isStaleReview ? (
-                        <span className="rounded bg-destructive/10 px-1.5 py-0.5 text-xs font-medium text-destructive">
-                          Edited since approval
-                        </span>
+                        <span className="rounded bg-destructive/10 px-1.5 py-0.5 text-xs font-medium text-destructive">{tr("Edited since approval")}{" "}</span>
                       ) : null}
                     </div>
                     <p className="text-xs text-muted-foreground">{item.reason}</p>
@@ -444,9 +438,7 @@ export function RecordRequirementsSection({
                             })
                           }
                         >
-                          <Check className="h-3 w-3" />
-                          Approve
-                        </Button>
+                          <Check className="h-3 w-3" /> {tr("Approve")} </Button>
                         <Button
                           type="button"
                           size="xs"
@@ -456,9 +448,7 @@ export function RecordRequirementsSection({
                             setReviewNoteForId(reviewNoteForId === item.id ? null : item.id);
                             setReviewNoteText("");
                           }}
-                        >
-                          Request changes
-                        </Button>
+                        >{tr("Request changes")}{" "}</Button>
                       </>
                     ) : null}
 
@@ -511,13 +501,11 @@ export function RecordRequirementsSection({
                   <Input
                     value={reviewNoteText}
                     onChange={(event) => setReviewNoteText(event.target.value)}
-                    placeholder="What needs to change?"
-                    aria-label="Changes requested note"
+                    placeholder={tr("What needs to change?")}
+                    aria-label={tr("Changes requested note")}
                     className="h-7 text-xs"
                   />
-                  <Button type="submit" size="xs" variant="outline" disabled={decideReviewMutation.isPending}>
-                    Send
-                  </Button>
+                  <Button type="submit" size="xs" variant="outline" disabled={decideReviewMutation.isPending}> {tr("Send")} </Button>
                 </form>
               ) : null}
             </li>
@@ -620,13 +608,13 @@ export function RequirementDetail() {
     <QueryView
       query={requirementQuery}
       size="page"
-      action="load this requirement"
+      action={tr("load this requirement")}
       loading={<PageSkeleton variant="detail" />}
       notFound={
         <div className="mx-auto flex max-w-xl flex-col items-start gap-3 py-10">
-          <h1 className="text-xl font-semibold text-foreground">Requirement not found</h1>
+          <h1 className="text-xl font-semibold text-foreground">{tr("Requirement not found")}</h1>
           <Button asChild variant="outline">
-            <Link to="/records">Back to records</Link>
+            <Link to="/records">{tr("Back to records")}</Link>
           </Button>
         </div>
       }
@@ -640,8 +628,7 @@ export function RequirementDetail() {
               <span>{REQUIREMENT_KIND_LABELS[req.kind]}</span>
               <span>·</span>
               <span>
-                {req.metRecordCount}/{req.activeRecordCount} active records met
-              </span>
+                {req.metRecordCount}/{req.activeRecordCount}{" "}{tr("active records met")}{" "}</span>
             </div>
 
             {editingTitle ? (
@@ -660,7 +647,7 @@ export function RequirementDetail() {
                   if (event.key === "Enter") event.currentTarget.blur();
                   if (event.key === "Escape") setEditingTitle(false);
                 }}
-                aria-label="Requirement title"
+                aria-label={tr("Requirement title")}
                 className="h-10 text-xl font-semibold"
               />
             ) : (
@@ -679,9 +666,9 @@ export function RequirementDetail() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="flex flex-col gap-5 lg:col-span-7">
               <div className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-background px-3.5 py-2.5">
-                <span className="text-xs font-medium text-muted-foreground">Policy level</span>
+                <span className="text-xs font-medium text-muted-foreground">{tr("Policy level")}</span>
                 <SelectPopover
-                  aria-label="Requirement policy level"
+                  aria-label={tr("Requirement policy level")}
                   value={req.strength}
                   onValueChange={(val) =>
                     updateMutation.mutate({ strength: val as RequirementStrength })
@@ -697,7 +684,7 @@ export function RequirementDetail() {
 
               <section className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-foreground">Guidance</h2>
+                  <h2 className="text-sm font-semibold text-foreground">{tr("Guidance")}</h2>
                   {!editingGuidance ? (
                     <Button
                       type="button"
@@ -706,22 +693,20 @@ export function RequirementDetail() {
                       className="text-muted-foreground"
                       onClick={() => setEditingGuidance(true)}
                     >
-                      <Pencil className="h-3 w-3" />
-                      Edit Markdown
-                    </Button>
+                      <Pencil className="h-3 w-3" />{tr("Edit Markdown")}{" "}</Button>
                   ) : null}
                 </div>
 
                 <CoordinationMarkdownSection
                   value={req.description ?? ""}
-                  placeholder="Write human and agent guidance for satisfying or reviewing this requirement…"
-                  ariaLabel="Requirement guidance Markdown"
+                  placeholder={tr("Write human and agent guidance for satisfying or reviewing this requirement…")}
+                  ariaLabel={tr("Requirement guidance Markdown")}
                   saveLabel="Save guidance"
                   editing={editingGuidance}
                   onEditingChange={setEditingGuidance}
                   saving={updateMutation.isPending}
                   minHeightClass="min-h-56"
-                  emptyLabel="No guidance written yet."
+                  emptyLabel={tr("No guidance written yet.")}
                   onSave={(next) => updateMutation.mutateAsync({ description: next })}
                 />
               </section>
@@ -735,11 +720,11 @@ export function RequirementDetail() {
 
             <aside className="flex flex-col gap-4 lg:col-span-5">
               <section className="flex flex-col gap-2 rounded-xl border border-border/80 bg-muted/20 p-3.5">
-                <h2 className="text-xs font-medium text-foreground">Edit with agent</h2>
+                <h2 className="text-xs font-medium text-foreground">{tr("Edit with agent")}</h2>
                 <AskPrimaryAgentInput
                   companyId={selectedCompanyId}
-                  placeholder="Ask agent to update this requirement, its rule, reviewer, or guidance…"
-                  ariaLabel="Ask primary agent to edit this requirement"
+                  placeholder={tr("Ask agent to update this requirement, its rule, reviewer, or guidance…")}
+                  ariaLabel={tr("Ask primary agent to edit this requirement")}
                   contextLines={[
                     `target_type: requirement`,
                     `requirement_id: ${req.id} (key: ${req.key})`,
@@ -756,7 +741,7 @@ export function RequirementDetail() {
 
               {req.ownerDatabasePath || req.ownerDatabaseName ? (
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-background px-3.5 py-2.5 text-xs">
-                  <span className="shrink-0 text-muted-foreground">On database</span>
+                  <span className="shrink-0 text-muted-foreground">{tr("On database")}</span>
                   {req.ownerDatabasePath ? (
                     <Link
                       to={`/records/${req.ownerDatabasePath}`}
@@ -779,17 +764,17 @@ export function RequirementDetail() {
                 </div>
               ) : null}
 
-              <VisualRuleCard rule={req.structuredRule} title="Enforced rule" />
+              <VisualRuleCard rule={req.structuredRule} title={tr("Enforced rule")} />
 
               {referencedSkills.length > 0 ? (
                 <section className="flex flex-col gap-2 rounded-lg border border-border/70 bg-background p-3.5">
-                  <h2 className="text-xs font-medium text-muted-foreground">Skills referenced</h2>
+                  <h2 className="text-xs font-medium text-muted-foreground">{tr("Skills referenced")}</h2>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {referencedSkills.map((slug) => (
                       <SkillNameChip
                         key={slug}
                         slug={slug}
-                        tooltip={`Referenced in "${req.title}" guidance`}
+                        tooltip={tr("Referenced in \"{{v0}}\" guidance", { v0: req.title })}
                       />
                     ))}
                   </div>

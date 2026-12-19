@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiRefresh } from "@/lib/ui-refresh";
 import { useState } from "react";
 import { ArrowUpDown, Check, Columns3, Filter, Layers, PanelLeftClose, PanelLeftOpen, Plus } from "lucide-react";
@@ -37,16 +38,15 @@ export function RoutinesToolbar({ query, onQueryChange, sortField, sortDir, grou
   const activeFilters = routineFilterKeys.reduce((count, key) => count + filters[key].length, 0);
   const createButton = (
     <Button variant="outline" className="design-toolbar-button" data-toolbar-primary onClick={onCreateRoutine}>
-      <Plus aria-hidden />New routine
-    </Button>
+      <Plus aria-hidden />{tr("New routine")}{" "}</Button>
   );
-  return <FlyoutAppearanceProvider appearance="refreshed"><div data-canonical-toolbar="routines" role="toolbar" aria-label="Routines controls" className="design-page-toolbar">
+  return <FlyoutAppearanceProvider appearance="refreshed"><div data-canonical-toolbar="routines" role="toolbar" aria-label={tr("Routines controls")} className="design-page-toolbar">
     {onToggleFolderRail ? (
       <Button
         variant="outline"
         className={cn("design-toolbar-button hidden md:inline-flex", !folderRailCollapsed && "design-toolbar-icon")}
-        title={folderRailCollapsed ? "Show folders" : "Hide folders"}
-        aria-label={folderRailCollapsed ? "Show folders" : "Hide folders"}
+        title={folderRailCollapsed ? tr("Show folders") : tr("Hide folders")}
+        aria-label={folderRailCollapsed ? tr("Show folders") : tr("Hide folders")}
         aria-expanded={!folderRailCollapsed}
         onClick={onToggleFolderRail}
       >
@@ -56,11 +56,11 @@ export function RoutinesToolbar({ query, onQueryChange, sortField, sortDir, grou
     {!uiRefresh && createButton}
     <div className={uiRefresh ? "design-toolbar-controls min-w-0" : "ml-auto flex min-w-0 flex-wrap items-center gap-2"}>
       {showListControls ? <>
-      <ToolbarSearch query={query} onQueryChange={onQueryChange} label="Search routines" placeholder="Search routines…" />
+      <ToolbarSearch query={query} onQueryChange={onQueryChange} label={tr("Search routines")} placeholder={tr("Search routines…")} />
       <Popover>
-        <PopoverTrigger asChild><Button variant="outline" className="design-toolbar-button design-toolbar-icon" title="Sort" aria-label="Sort routines"><ArrowUpDown aria-hidden /></Button></PopoverTrigger>
+        <PopoverTrigger asChild><Button variant="outline" className="design-toolbar-button design-toolbar-icon" title={tr("Sort")} aria-label={tr("Sort routines")}><ArrowUpDown aria-hidden /></Button></PopoverTrigger>
         <PopoverContent align="end" className="w-44 p-0">
-          <FlyoutHeader>Sort</FlyoutHeader>
+          <FlyoutHeader>{tr("Sort")}</FlyoutHeader>
           <div className="p-2 space-y-0.5">
             {([["updated", "Updated"], ["created", "Created"], ["lastRun", "Last run"], ["title", "Title"]] as const).map(([field, label]) => (
               <button type="button" key={field} className={`flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-sm ${sortField === field ? "bg-accent/50 text-foreground" : "text-muted-foreground hover:bg-accent/50"}`}
@@ -72,9 +72,9 @@ export function RoutinesToolbar({ query, onQueryChange, sortField, sortDir, grou
         </PopoverContent>
       </Popover>
       <Popover>
-        <PopoverTrigger asChild><Button variant="outline" className="design-toolbar-button design-toolbar-icon" title="Filter" aria-label={activeFilters ? `Filter routines (${activeFilters})` : "Filter routines"} data-active={activeFilters > 0}><Filter aria-hidden /></Button></PopoverTrigger>
+        <PopoverTrigger asChild><Button variant="outline" className="design-toolbar-button design-toolbar-icon" title={tr("Filter")} aria-label={activeFilters ? `Filter routines (${activeFilters})` : tr("Filter routines")} data-active={activeFilters > 0}><Filter aria-hidden /></Button></PopoverTrigger>
         <PopoverContent align="end" className="task-filters-popover">
-          <FlyoutHeader className="task-filters-header"><span>Filters{activeFilters ? ` (${activeFilters})` : ""}</span>{activeFilters ? <Button variant="ghost" onClick={() => onFiltersChange?.(Object.fromEntries(routineFilterKeys.map(key => [key, []])))}>Clear</Button> : null}</FlyoutHeader>
+          <FlyoutHeader className="task-filters-header"><span>{tr("Filters")}{activeFilters ? ` (${activeFilters})` : ""}</span>{activeFilters ? <Button variant="ghost" onClick={() => onFiltersChange?.(Object.fromEntries(routineFilterKeys.map(key => [key, []])))}>{tr("Clear")}</Button> : null}</FlyoutHeader>
           <div className="task-filters-grid">
             {([["projects", "Project"], ["agents", "Agent"], ["statuses", "Enabled"], ["responsibleUsers", "Responsible user"], ["origins", "Source"]] as const).map(([key, title]) => {
               const selected = new Set(filters[key]);
@@ -82,28 +82,28 @@ export function RoutinesToolbar({ query, onQueryChange, sortField, sortDir, grou
               const visible = options.filter(option => option.name.toLowerCase().includes((optionQueries[key] ?? "").toLowerCase()));
               return <FilterGroup key={key} title={title} optionsKey={key} searchLabel={options.length > 6 ? title.toLowerCase() : undefined} query={optionQueries[key] ?? ""} onQueryChange={value => setOptionQueries(current => ({ ...current, [key]: value }))}>
                 {visible.map(option => <FilterRow key={option.id} label={option.name} checked={selected.has(option.id)} onToggle={() => onFiltersChange?.({ [key]: selected.has(option.id) ? filters[key].filter(value => value !== option.id) : [...filters[key], option.id] })} />)}
-                {!visible.length ? <p className="text-xs text-muted-foreground">No options</p> : null}
+                {!visible.length ? <p className="text-xs text-muted-foreground">{tr("No options")}</p> : null}
               </FilterGroup>;
             })}
           </div>
         </PopoverContent>
       </Popover>
       <Popover>
-        <PopoverTrigger asChild><Button variant="outline" className="design-toolbar-button design-toolbar-icon" title="Group" aria-label="Group routines"><Layers aria-hidden /></Button></PopoverTrigger>
-        <PopoverContent align="end" className="w-44 p-0"><FlyoutHeader>Group</FlyoutHeader><div className="p-2 space-y-0.5">
-          {([["folder", "Folder"], ["project", "Project"], ["assignee", "Agent"], ["none", "None"]] as const).map(([value, label]) => <button type="button" key={value} className={`flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-sm ${groupBy === value ? "bg-accent/50 text-foreground" : "text-muted-foreground hover:bg-accent/50"}`} onClick={() => onGroupChange(value)}><span>{label}</span>{groupBy === value ? <Check className="h-3.5 w-3.5" aria-hidden /> : null}</button>)}
-          {onNewFolder ? <Button variant="ghost" size="sm" onClick={onNewFolder}><Plus className="h-3.5 w-3.5" />New folder</Button> : null}
+        <PopoverTrigger asChild><Button variant="outline" className="design-toolbar-button design-toolbar-icon" title={tr("Group")} aria-label={tr("Group routines")}><Layers aria-hidden /></Button></PopoverTrigger>
+        <PopoverContent align="end" className="w-44 p-0"><FlyoutHeader>{tr("Group")}</FlyoutHeader><div className="p-2 space-y-0.5">
+          {([["folder", tr("Folder")], ["project", tr("Project")], ["assignee", tr("Agent")], ["none", tr("None")]] as const).map(([value, label]) => <button type="button" key={value} className={`flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-sm ${groupBy === value ? "bg-accent/50 text-foreground" : "text-muted-foreground hover:bg-accent/50"}`} onClick={() => onGroupChange(value)}><span>{label}</span>{groupBy === value ? <Check className="h-3.5 w-3.5" aria-hidden /> : null}</button>)}
+          {onNewFolder ? <Button variant="ghost" size="sm" onClick={onNewFolder}><Plus className="h-3.5 w-3.5" />{tr("New folder")}</Button> : null}
         </div></PopoverContent>
       </Popover>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild><Button variant="outline" className="design-toolbar-button design-toolbar-icon" title="Columns" aria-label="Routine columns"><Columns3 aria-hidden /></Button></DropdownMenuTrigger>
-        <DropdownMenuContent align="end"><DropdownMenuLabel>Columns</DropdownMenuLabel>
+        <DropdownMenuTrigger asChild><Button variant="outline" className="design-toolbar-button design-toolbar-icon" title={tr("Columns")} aria-label={tr("Routine columns")}><Columns3 aria-hidden /></Button></DropdownMenuTrigger>
+        <DropdownMenuContent align="end"><DropdownMenuLabel>{tr("Columns")}</DropdownMenuLabel>
           {routineColumns.map(column => <DropdownMenuCheckboxItem key={column.id} checked={columns.includes(column.id)} onSelect={event => event.preventDefault()} onCheckedChange={checked => onColumnsChange?.(checked ? routineColumns.filter(item => item.id === column.id || columns.includes(item.id)).map(item => item.id) : columns.filter(id => id !== column.id))}>{column.label}</DropdownMenuCheckboxItem>)}
-          <DropdownMenuSeparator /><DropdownMenuItem onSelect={() => onColumnsChange?.([...defaultRoutineView.columns])}>Reset columns</DropdownMenuItem>
+          <DropdownMenuSeparator /><DropdownMenuItem onSelect={() => onColumnsChange?.([...defaultRoutineView.columns])}>{tr("Reset columns")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       </> : null}
-      {tasksHref ? <Button variant="outline" className="design-toolbar-button" asChild><Link to={tasksHref}>View all tasks</Link></Button> : null}
+      {tasksHref ? <Button variant="outline" className="design-toolbar-button" asChild><Link to={tasksHref}>{tr("View all tasks")}</Link></Button> : null}
       {uiRefresh && createButton}
     </div>
   </div></FlyoutAppearanceProvider>;

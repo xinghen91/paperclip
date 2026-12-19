@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,13 +32,11 @@ export function TelegramSettingsSection({
 
   return (
     <div className="space-y-3">
-      <h2 className="text-lg font-semibold">Start a conversation in Telegram</h2>
+      <h2 className="text-lg font-semibold">{tr("Start a conversation in Telegram")}</h2>
       <div className="space-y-3 rounded-lg border border-border p-3 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-muted-foreground">
-              Direct message link
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">{tr("Direct message link")}{" "}</p>
             <a
               href={dmUrl}
               target="_blank"
@@ -53,19 +52,17 @@ export function TelegramSettingsSection({
             onClick={() => {
               void copyTextToClipboard(dmUrl).then(
                 () => setLinkCopied(true),
-                () => pushToast({ title: "Couldn't copy link", tone: "error" }),
+                () => pushToast({ title: tr("Couldn't copy link"), tone: "error" }),
               );
             }}
           >
             {linkCopied ? <Check className="size-4" /> : <Copy className="size-4" />}
-            {linkCopied ? "Copied" : "Copy link"}
+            {linkCopied ? tr("Copied") : tr("Copy link")}
           </Button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
           <div className="min-w-0">
-            <p className="text-xs font-medium text-muted-foreground">
-              Group or forum trigger
-            </p>
+            <p className="text-xs font-medium text-muted-foreground">{tr("Group or forum trigger")}{" "}</p>
             <code className="font-mono text-sm">{groupCommand}</code>
           </div>
           <Button
@@ -75,7 +72,7 @@ export function TelegramSettingsSection({
               void copyTextToClipboard(groupCommand).then(
                 () => setCommandCopied(true),
                 () =>
-                  pushToast({ title: "Couldn't copy command", tone: "error" }),
+                  pushToast({ title: tr("Couldn't copy command"), tone: "error" }),
               );
             }}
           >
@@ -84,16 +81,12 @@ export function TelegramSettingsSection({
             ) : (
               <Copy className="size-4" />
             )}
-            {commandCopied ? "Copied" : "Copy command"}
+            {commandCopied ? tr("Copied") : tr("Copy command")}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Telegram&apos;s default privacy mode does not deliver ordinary
-          mentions in groups. Start or continue group work with{" "}
-          <code className="font-mono">/task@{cleanUsername}</code> or reply
-          directly to a bot message.
-          {telegramTransport === "long_polling"
-            ? " Connected via local long-polling."
+        <p className="text-xs text-muted-foreground">{tr("Telegram's default privacy mode does not deliver ordinary mentions in groups. Start or continue group work with")}{" "}
+          <code className="font-mono">{tr("/task@")}{cleanUsername}</code>{" "}{tr("or reply directly to a bot message.")}{" "}{telegramTransport === "long_polling"
+            ? tr(" Connected via local long-polling.")
             : ""}
         </p>
       </div>
@@ -119,19 +112,16 @@ export function TelegramInviteDialog({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button>Invite people</Button>
+        <Button>{tr("Invite people")}</Button>
       </DialogTrigger>
       <DialogContent className={ANALYTICS_MASK_CLASS}>
         <DialogHeader>
-          <DialogTitle>Invite people to talk to {assignedAgentName}</DialogTitle>
-          <DialogDescription>
-            Share these instructions with someone on Telegram.
-          </DialogDescription>
+          <DialogTitle>{tr("Invite people to talk to")}{" "}{assignedAgentName}</DialogTitle>
+          <DialogDescription>{tr("Share these instructions with someone on Telegram.")}{" "}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4 text-sm">
           <ol className="list-decimal space-y-3 pl-5">
-            <li>
-              Open{" "}
+            <li> {tr("Open")}{" "}
               <a
                 href={connectDeepLink}
                 target="_blank"
@@ -139,23 +129,13 @@ export function TelegramInviteDialog({
                 className="break-all font-mono underline underline-offset-4"
               >
                 {connectDeepLink}
-              </a>{" "}
-              and tap <strong>Start</strong> (or send{" "}
-              <code className="font-mono">/connect</code> in a direct message
-              with <code className="font-mono">@{cleanUsername}</code>).
+              </a>{" "}{tr("and tap")}{" "}<strong>{tr("Start")}</strong>{" "}{tr("(or send")}{" "}
+              <code className="font-mono">{tr("/connect")}</code>{" "}{tr("in a direct message with")}{" "}<code className="font-mono">@{cleanUsername}</code>).
             </li>
-            <li>
-              Open the bot&apos;s private link and sign in to Paperclip to
-              confirm your Telegram account.
-            </li>
-            <li>
-              If you&apos;re new to this organization, request access and wait
-              for an admin to approve.
-            </li>
+            <li>{tr("Open the bot's private link and sign in to Paperclip to confirm your Telegram account.")}{" "}</li>
+            <li>{tr("If you're new to this organization, request access and wait for an admin to approve.")}{" "}</li>
           </ol>
-          <p className="text-muted-foreground">
-            The confirmation link is personal and expires after 15 minutes.
-          </p>
+          <p className="text-muted-foreground">{tr("The confirmation link is personal and expires after 15 minutes.")}{" "}</p>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Button
               variant="ghost"
@@ -163,7 +143,7 @@ export function TelegramInviteDialog({
                 void copyTextToClipboard(connectDeepLink).then(
                   () => setLinkCopied(true),
                   () =>
-                    pushToast({ title: "Couldn't copy link", tone: "error" }),
+                    pushToast({ title: tr("Couldn't copy link"), tone: "error" }),
                 );
               }}
             >
@@ -172,7 +152,7 @@ export function TelegramInviteDialog({
               ) : (
                 <Copy className="size-4" />
               )}
-              {linkCopied ? "Copied" : "Copy link"}
+              {linkCopied ? tr("Copied") : tr("Copy link")}
             </Button>
             <Button
               onClick={() => {
@@ -180,7 +160,7 @@ export function TelegramInviteDialog({
                   () => setInviteCopied(true),
                   () =>
                     pushToast({
-                      title: "Couldn't copy invitation",
+                      title: tr("Couldn't copy invitation"),
                       tone: "error",
                     }),
                 );
@@ -191,7 +171,7 @@ export function TelegramInviteDialog({
               ) : (
                 <Copy className="size-4" />
               )}
-              {inviteCopied ? "Invitation copied" : "Copy invitation"}
+              {inviteCopied ? tr("Invitation copied") : tr("Copy invitation")}
             </Button>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { AgentAvatar } from "./AgentAvatar";
 import { Identity } from "./Identity";
 import { renderAccessIdentity, type AccessSelectOption } from "./AccessSelectIdentity";
@@ -81,9 +82,9 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
       queryClient.invalidateQueries({ queryKey: membersKey });
       // Project membership changes task access, descendants and cached discovery.
       queryClient.invalidateQueries({ queryKey: ["issues"] });
-      pushToast({ title: "Project access added", tone: "success" });
+      pushToast({ title: tr("Project access added"), tone: "success" });
     },
-    onError: (error) => pushToast({ title: "Couldn't add project access", body: describeError(error).body, tone: "error" }),
+    onError: (error) => pushToast({ title: tr("Couldn't add project access"), body: describeError(error).body, tone: "error" }),
   });
   const removeMember = useMutation({
     mutationFn: (memberId: string) => projectsApi.removeAccessMember(project.id, memberId, project.companyId),
@@ -91,27 +92,25 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
       queryClient.invalidateQueries({ queryKey: membersKey });
       // Project membership changes task access, descendants and cached discovery.
       queryClient.invalidateQueries({ queryKey: ["issues"] });
-      pushToast({ title: "Project access removed", tone: "success" });
+      pushToast({ title: tr("Project access removed"), tone: "success" });
     },
-    onError: (error) => pushToast({ title: "Couldn't remove project access", body: describeError(error).body, tone: "error" }),
+    onError: (error) => pushToast({ title: tr("Couldn't remove project access"), body: describeError(error).body, tone: "error" }),
   });
 
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <Lock className="h-3.5 w-3.5" aria-hidden="true" /> {canManage ? "Manage access" : "View access"}
+        <Lock className="h-3.5 w-3.5" aria-hidden="true" /> {canManage ? tr("Manage access") : tr("View access")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Private project access</DialogTitle>
-            <DialogDescription>
-              Members can discover this project and read every task in it. A task can still be shared directly.
-            </DialogDescription>
+            <DialogTitle>{tr("Private project access")}</DialogTitle>
+            <DialogDescription>{tr("Members can discover this project and read every task in it. A task can still be shared directly.")}{" "}</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             {directoryView.kind === "error" || agentsView.kind === "error" ? (
-              <p className="text-sm text-destructive">Couldn&apos;t load the company access directory.</p>
+              <p className="text-sm text-destructive">{tr("Couldn't load the company access directory.")}</p>
             ) : null}
             <div className="flex items-end gap-2">
               <SearchableSelect
@@ -120,21 +119,17 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
                 renderValue={(option) => option ? renderAccessIdentity(option) : "Add a person or agent"}
                 renderOption={renderAccessIdentity}
                 onValueChange={(value) => setSelection(value)}
-                placeholder="Add a person or agent"
-                searchPlaceholder="Search people and agents"
-                emptyMessage="No more company members to add"
+                placeholder={tr("Add a person or agent")}
+                searchPlaceholder={tr("Search people and agents")}
+                emptyMessage={tr("No more company members to add")}
                 loading={[directoryView.kind, agentsView.kind].some(kind => ["loading", "reconnecting"].includes(kind))}
                 className="min-w-0 flex-1"
               />
               <Button size="sm" disabled={!canManage || !selection || addMember.isPending} onClick={() => addMember.mutate()}>
-                <UserPlus className="h-3.5 w-3.5" aria-hidden="true" /> Add
-              </Button>
+                <UserPlus className="h-3.5 w-3.5" aria-hidden="true" /> {tr("Add")} </Button>
             </div>
             {sharingWithSharedAgent ? (
-              <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground">
-                This agent can retain private project context in its memory and workspace for later runs.
-                Removing access cannot erase what it has already learned.
-              </p>
+              <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground">{tr("This agent can retain private project context in its memory and workspace for later runs. Removing access cannot erase what it has already learned.")}{" "}</p>
             ) : null}
             <div className="divide-y divide-border/60">
               {(membersQuery.data ?? []).map((member) => {
@@ -151,7 +146,7 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Remove ${member.subjectDisplayName ?? "member"}`}
+                        aria-label={tr("Remove {{v0}}", { v0: member.subjectDisplayName ?? "member" })}
                         disabled={!canManage || removeMember.isPending}
                         onClick={() => removeMember.mutate(member.id)}
                       >
@@ -161,9 +156,9 @@ export function ProjectAccessMembers({ project, canManage }: { project: Project;
                   </div>
                 );
               })}
-              {membersWaiting ? <p className="py-3 text-sm text-muted-foreground">Loading access…</p> : null}
+              {membersWaiting ? <p className="py-3 text-sm text-muted-foreground">{tr("Loading access…")}</p> : null}
               {membersView.kind === "error" ? (
-                <p className="py-3 text-sm text-destructive">Couldn&apos;t load project access members.</p>
+                <p className="py-3 text-sm text-destructive">{tr("Couldn't load project access members.")}</p>
               ) : null}
             </div>
           </div>

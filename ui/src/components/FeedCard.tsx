@@ -25,6 +25,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
+import { tr } from "@/i18n";
 /* ------------------------------------------------------------------ */
 /*  Canonical verb table — one verb per action, used on every card.    */
 /* ------------------------------------------------------------------ */
@@ -468,7 +469,7 @@ export function FeedCard({
         )}
       </span>
       {isPinned && (
-        <span className="shrink-0 text-xs text-muted-foreground">Review →</span>
+        <span className="shrink-0 text-xs text-muted-foreground">{tr("Review →")}</span>
       )}
       <span data-fc="time" className="shrink-0 text-muted-foreground">
         {timeAgo(event.createdAt)}

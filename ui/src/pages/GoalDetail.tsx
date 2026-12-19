@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "@/lib/router";
@@ -43,8 +44,8 @@ export function GoalPropertiesToggleButton({
         panelVisible ? "opacity-0 pointer-events-none w-0 overflow-hidden" : "opacity-100",
       )}
       onClick={onShowProperties}
-      aria-label="Show properties"
-      title="Show properties"
+      aria-label={tr("Show properties")}
+      title={tr("Show properties")}
     >
       <SlidersHorizontal className="h-4 w-4" />
     </Button>
@@ -182,7 +183,7 @@ export function GoalDetail() {
 
   if (isLoading || goalView.kind === "reconnecting") return <PageSkeleton variant="detail" />;
   if (goalView.kind === "error") {
-    return <QueryErrorState size="page" error={error} action="load this goal" onRetry={goalView.retry} retrying={goalView.isFetching} />;
+    return <QueryErrorState size="page" error={error} action={tr("load this goal")} onRetry={goalView.retry} retrying={goalView.isFetching} />;
   }
   if (!goal) return null;
 
@@ -200,8 +201,8 @@ export function GoalDetail() {
               size="icon-xs"
               className="inline-flex md:hidden shrink-0"
               onClick={() => setMobilePropsOpen(true)}
-              aria-label="Properties"
-              title="Properties"
+              aria-label={tr("Properties")}
+              title={tr("Properties")}
             >
               <SlidersHorizontal className="h-4 w-4" />
             </Button>
@@ -224,7 +225,7 @@ export function GoalDetail() {
           onSave={(description) => updateGoal.mutate({ description })}
           as="p"
           className="text-sm text-muted-foreground"
-          placeholder="Add a description..."
+          placeholder={tr("Add a description...")}
           multiline
           imageUploadHandler={async (file) => {
             const asset = await uploadImage.mutateAsync(file);
@@ -235,11 +236,9 @@ export function GoalDetail() {
 
       <Tabs defaultValue="children">
         <TabsList>
-          <TabsTrigger value="children">
-            Sub-Goals ({childGoals.length})
+          <TabsTrigger value="children">{tr("Sub-Goals (")}{childGoals.length})
           </TabsTrigger>
-          <TabsTrigger value="projects">
-            Projects ({linkedProjects.length})
+          <TabsTrigger value="projects">{tr("Projects (")}{linkedProjects.length})
           </TabsTrigger>
         </TabsList>
 
@@ -250,12 +249,10 @@ export function GoalDetail() {
               variant="outline"
               onClick={() => openNewGoal({ parentId: goalId })}
             >
-              <Plus className="h-3.5 w-3.5 mr-1.5" />
-              Sub Goal
-            </Button>
+              <Plus className="h-3.5 w-3.5 mr-1.5" />{tr("Sub Goal")}{" "}</Button>
           </div>
           {childGoals.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No sub-goals.</p>
+            <p className="text-sm text-muted-foreground">{tr("No sub-goals.")}</p>
           ) : (
             <GoalTree goals={childGoals} goalLink={(g) => `/goals/${g.id}`} />
           )}
@@ -263,7 +260,7 @@ export function GoalDetail() {
 
         <TabsContent value="projects" className="mt-4">
           {linkedProjects.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No linked projects.</p>
+            <p className="text-sm text-muted-foreground">{tr("No linked projects.")}</p>
           ) : (
             <div className="border border-border">
               {linkedProjects.map((project) => (
@@ -287,7 +284,7 @@ export function GoalDetail() {
           data-testid="mobile-goal-properties-sheet"
         >
           <SheetHeader>
-            <SheetTitle className="text-sm">Properties</SheetTitle>
+            <SheetTitle className="text-sm">{tr("Properties")}</SheetTitle>
           </SheetHeader>
           <ScrollArea className="flex-1 overflow-y-auto">
             <div className="px-4 pb-4">

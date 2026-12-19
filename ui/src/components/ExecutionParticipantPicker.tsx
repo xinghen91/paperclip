@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useMemo, useState } from "react";
 import type { Agent, Issue } from "@paperclipai/shared";
@@ -96,7 +97,7 @@ export function ExecutionParticipantPicker({
   const Icon = stageType === "review" ? Eye : ShieldCheck;
 
   if (!policyAvailable) {
-    return <span role="status" className="text-xs text-muted-foreground">Execution policy unavailable. Refresh to try again.</span>;
+    return <span role="status" className="text-xs text-muted-foreground">{tr("Execution policy unavailable. Refresh to try again.")}</span>;
   }
 
   return (
@@ -123,7 +124,7 @@ export function ExecutionParticipantPicker({
       <PopoverContent className="p-1 w-56" align="start" collisionPadding={16}>
         <input
           className="w-full px-2 py-1.5 text-xs bg-transparent outline-none border-b border-border mb-1 placeholder:text-muted-foreground/50"
-          placeholder={`Search ${label.toLowerCase()}...`}
+          placeholder={tr("Search {{v0}}...", { v0: label.toLowerCase() })}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           autoFocus
@@ -135,8 +136,7 @@ export function ExecutionParticipantPicker({
               values.length === 0 && "bg-accent",
             )}
             onClick={() => updatePolicy([])}
-          >
-            No {label.toLowerCase()}
+          > {tr("No")} {label.toLowerCase()}
           </button>
           {currentUserId && (
             <button
@@ -146,9 +146,7 @@ export function ExecutionParticipantPicker({
               )}
               onClick={() => toggle(`user:${currentUserId}`)}
             >
-              <User className="h-3 w-3 shrink-0 text-muted-foreground" />
-              Assign to me
-            </button>
+              <User className="h-3 w-3 shrink-0 text-muted-foreground" />{tr("Assign to me")}{" "}</button>
           )}
           {issue.createdByUserId && issue.createdByUserId !== currentUserId && (
             <button
@@ -159,7 +157,7 @@ export function ExecutionParticipantPicker({
               onClick={() => toggle(`user:${issue.createdByUserId}`)}
             >
               <User className="h-3 w-3 shrink-0 text-muted-foreground" />
-              {creatorUserLabel ?? "Requester"}
+              {creatorUserLabel ?? tr("Requester")}
             </button>
           )}
           {otherUserOptions

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -50,25 +51,24 @@ export function RequestPluginDialog({ searchedName }: { searchedName: string }) 
       }
       setOpen(next);
     }}>
-      <DialogTrigger asChild><Button size="sm">Request plugin/tool</Button></DialogTrigger>
+      <DialogTrigger asChild><Button size="sm">{tr("Request plugin/tool")}</Button></DialogTrigger>
       <DialogContent className={ANALYTICS_MASK_CLASS} showCloseButton={!submission.isPending}>
         {submission.isSuccess ? <>
           <DialogHeader>
-            <DialogTitle>Request submitted</DialogTitle>
-            <DialogDescription>
-              Your request was saved as company task {submission.data.identifier}.
+            <DialogTitle>{tr("Request submitted")}</DialogTitle>
+            <DialogDescription>{tr("Your request was saved as company task")}{" "}{submission.data.identifier}.
               {submission.data.pluginAvailabilitySubscription === "subscribed"
-                ? " We’ll email you when this integration is available."
+                ? tr(" We’ll email you when this integration is available.")
                 : submission.data.pluginAvailabilitySubscription === "unavailable"
-                  ? " Email updates weren’t enabled. A verified email is required."
+                  ? tr(" Email updates weren’t enabled. A verified email is required.")
                   : null}
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter><DialogClose asChild><Button>Done</Button></DialogClose></DialogFooter>
+          <DialogFooter><DialogClose asChild><Button>{tr("Done")}</Button></DialogClose></DialogFooter>
         </> : <>
         <DialogHeader>
-          <DialogTitle>Request a plugin or tool</DialogTitle>
-          <DialogDescription>Your request will be saved as a company task.</DialogDescription>
+          <DialogTitle>{tr("Request a plugin or tool")}</DialogTitle>
+          <DialogDescription>{tr("Your request will be saved as a company task.")}</DialogDescription>
         </DialogHeader>
         <form className="grid gap-5" onSubmit={(event) => {
           event.preventDefault();
@@ -94,24 +94,23 @@ export function RequestPluginDialog({ searchedName }: { searchedName: string }) 
           });
         }}>
           <div className="grid gap-2">
-            <Label htmlFor="requested-plugin-name">Plugin or tool name</Label>
+            <Label htmlFor="requested-plugin-name">{tr("Plugin or tool name")}</Label>
             <Input id="requested-plugin-name" name="name" required={notify} maxLength={240} defaultValue={searchedName.trim()} />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="requested-plugin-url">Website (optional)</Label>
-            <Input id="requested-plugin-url" name="url" type="url" placeholder="https://example.com" />
+            <Label htmlFor="requested-plugin-url">{tr("Website (optional)")}</Label>
+            <Input id="requested-plugin-url" name="url" type="url" placeholder={tr("https://example.com")} />
           </div>
           <div className="flex items-center gap-2">
             <Checkbox id="requested-plugin-notify" checked={notify} onCheckedChange={(checked) => setNotify(checked === true)} />
-            <Label htmlFor="requested-plugin-notify">Email me when this integration is available</Label>
+            <Label htmlFor="requested-plugin-notify">{tr("Email me when this integration is available")}</Label>
           </div>
-          {submission.error && <p role="alert" className="text-sm text-destructive">
-            Couldn’t submit your request. {describeError(submission.error).body}
+          {submission.error && <p role="alert" className="text-sm text-destructive">{tr("Couldn’t submit your request.")}{" "}{describeError(submission.error).body}
           </p>}
           <DialogFooter className="flex-row items-center justify-between sm:justify-between">
-            <DialogClose asChild><Button type="button" variant="ghost" disabled={submission.isPending}>Cancel</Button></DialogClose>
+            <DialogClose asChild><Button type="button" variant="ghost" disabled={submission.isPending}>{tr("Cancel")}</Button></DialogClose>
             <Button type="submit" disabled={!selectedCompanyId || submission.isPending}>
-              {submission.isPending ? "Submitting…" : "Submit request"}
+              {submission.isPending ? tr("Submitting…") : tr("Submit request")}
             </Button>
           </DialogFooter>
         </form>

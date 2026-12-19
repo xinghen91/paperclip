@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -143,26 +144,21 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
   const notices = (
     <>
       {update.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn’t save the change. {describeError(update.error).body}
+        <p role="alert" className="text-sm text-destructive">{tr("Couldn’t save the change.")}{" "}{describeError(update.error).body}
         </p>
       ) : null}
       {removed ? (
         <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <span>Removed “{removed.label}” from this responsibility. It still exists, and stays under any other responsibility it is filed under.</span>
-          <Button size="xs" variant="ghost" disabled={relink.isPending} onClick={() => relink.mutate(removed.relink)}>
-            Undo
-          </Button>
+          <span>{tr("Removed “")}{removed.label}{tr("” from this responsibility. It still exists, and stays under any other responsibility it is filed under.")}</span>
+          <Button size="xs" variant="ghost" disabled={relink.isPending} onClick={() => relink.mutate(removed.relink)}> {tr("Undo")} </Button>
         </div>
       ) : null}
       {unlink.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn’t remove it from this responsibility. {describeError(unlink.error).body}
+        <p role="alert" className="text-sm text-destructive">{tr("Couldn’t remove it from this responsibility.")}{" "}{describeError(unlink.error).body}
         </p>
       ) : null}
       {relink.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn’t put it back. {describeError(relink.error).body}
+        <p role="alert" className="text-sm text-destructive">{tr("Couldn’t put it back.")}{" "}{describeError(relink.error).body}
         </p>
       ) : null}
     </>
@@ -189,9 +185,7 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
       <div className="flex flex-col gap-3">
         {visiting ? (
           <div className="mx-auto flex w-full max-w-5xl justify-end">
-            <Button variant="ghost" onClick={leave} data-responsibility-back="">
-              Back
-            </Button>
+            <Button variant="ghost" onClick={leave} data-responsibility-back=""> {tr("Back")} </Button>
           </div>
         ) : null}
         {view === "scorecard" ? (
@@ -223,21 +217,17 @@ function ResponsibilityView({ responsibility, companyId }: { responsibility: Res
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {responsibility.title}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This removes the responsibility, its bar and its number. The projects, tasks and routines filed under it
-              stay. To stop owning it but keep its history, let it go instead.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{tr("Delete")} {responsibility.title}?</AlertDialogTitle>
+            <AlertDialogDescription>{tr("This removes the responsibility, its bar and its number. The projects, tasks and routines filed under it stay. To stop owning it but keep its history, let it go instead.")}{" "}</AlertDialogDescription>
           </AlertDialogHeader>
           {remove.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              Couldn’t delete it. {describeError(remove.error).body}
+            <p role="alert" className="text-sm text-destructive">{tr("Couldn’t delete it.")}{" "}{describeError(remove.error).body}
             </p>
           ) : null}
           <AlertDialogFooter className="items-center sm:justify-between">
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{tr("Keep it")}</AlertDialogCancel>
             <Button variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate()}>
-              {remove.isPending ? "Deleting…" : "Delete responsibility"}
+              {remove.isPending ? tr("Deleting…") : tr("Delete responsibility")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -281,7 +271,7 @@ function LegacyResponsibilityDetail({
       <QueryErrorState
         size="page"
         error={viewer.error}
-        action="load this responsibility"
+        action={tr("load this responsibility")}
         onRetry={() => { void viewer.retry(); }}
       />
     );
@@ -291,14 +281,14 @@ function LegacyResponsibilityDetail({
     <QueryView
       query={detailQuery}
       size="page"
-      action="load this responsibility"
+      action={tr("load this responsibility")}
       loading={<PageSkeleton variant="detail" />}
       notFound={
         <div className="mx-auto flex max-w-xl flex-col items-start gap-3 py-10">
-          <h1 className="text-xl font-semibold text-foreground">This responsibility is not available</h1>
-          <p className="text-sm text-muted-foreground">It may have been deleted, or it belongs to someone else.</p>
+          <h1 className="text-xl font-semibold text-foreground">{tr("This responsibility is not available")}</h1>
+          <p className="text-sm text-muted-foreground">{tr("It may have been deleted, or it belongs to someone else.")}</p>
           <Button asChild variant="outline">
-            <Link to="/responsibilities">Back to the dashboard</Link>
+            <Link to="/responsibilities">{tr("Back to the dashboard")}</Link>
           </Button>
         </div>
       }
@@ -308,9 +298,9 @@ function LegacyResponsibilityDetail({
           <ResponsibilityView responsibility={responsibility} companyId={selectedCompanyId} />
         ) : (
           <div className="mx-auto flex max-w-xl flex-col items-start gap-3 py-10">
-            <h1 className="text-xl font-semibold text-foreground">This responsibility belongs to another organization</h1>
+            <h1 className="text-xl font-semibold text-foreground">{tr("This responsibility belongs to another organization")}</h1>
             <Button asChild variant="outline">
-              <Link to="/responsibilities">Back to the dashboard</Link>
+              <Link to="/responsibilities">{tr("Back to the dashboard")}</Link>
             </Button>
           </div>
         )

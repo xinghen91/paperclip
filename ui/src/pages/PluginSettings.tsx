@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -132,8 +133,8 @@ export function PluginSettings() {
   useEffect(() => {
     setBreadcrumbs([
       { label: selectedCompany?.name ?? "Organization", href: "/dashboard" },
-      { label: "Settings", href: "/company/settings" },
-      { label: "System plugins", href: "/company/settings/instance/plugins" },
+      { label: tr("Settings"), href: "/company/settings" },
+      { label: tr("System plugins"), href: "/company/settings/instance/plugins" },
       { label: plugin?.manifestJson?.displayName ?? plugin?.packageName ?? "Plugin Details" },
     ]);
   }, [selectedCompany?.name, setBreadcrumbs, companyPrefix, plugin]);
@@ -143,7 +144,7 @@ export function PluginSettings() {
   }, [pluginId]);
 
   if (pluginView.kind === "loading" || pluginView.kind === "reconnecting") {
-    return <QueryPlaceholder size="page" label="Loading plugin details" className="p-4" />;
+    return <QueryPlaceholder size="page" label={tr("Loading plugin details")} className="p-4" />;
   }
 
   // A failed load must not bounce the operator back to the plugin list: a
@@ -151,7 +152,7 @@ export function PluginSettings() {
   // shows readable copy with Retry.
   if (pluginView.kind === "error") {
     return (
-      <QueryErrorState size="page" className="p-4" error={pluginView.error} action="load this plugin" onRetry={pluginView.retry} retrying={pluginView.isFetching} />
+      <QueryErrorState size="page" className="p-4" error={pluginView.error} action={tr("load this plugin")} onRetry={pluginView.retry} retrying={pluginView.isFetching} />
     );
   }
 
@@ -166,7 +167,7 @@ export function PluginSettings() {
       : plugin.status === "error"
         ? "destructive"
         : "secondary";
-  const pluginDescription = plugin.manifestJson.description || "No description provided.";
+  const pluginDescription = tr(plugin.manifestJson.description || "No description provided.");
   const pluginCapabilities = plugin.manifestJson.capabilities ?? [];
   const environmentDrivers = plugin.manifestJson.environmentDrivers ?? [];
   const environmentDriverNames = environmentDrivers
@@ -186,7 +187,7 @@ export function PluginSettings() {
           <Puzzle className="h-6 w-6 text-muted-foreground" />
           <h1 className="text-xl font-semibold">{plugin.manifestJson.displayName ?? plugin.packageName}</h1>
           <Badge variant={statusVariant} className="ml-2">
-            {displayStatus}
+            {tr(displayStatus)}
           </Badge>
           <Badge variant="outline" className="ml-1">
             v{plugin.manifestJson.version ?? plugin.version}
@@ -198,8 +199,8 @@ export function PluginSettings() {
         <PageTabBar
           align="start"
           items={[
-            { value: "configuration", label: "Configuration" },
-            { value: "status", label: "Status" },
+            { value: "configuration", label: tr("Configuration") },
+            { value: "status", label: tr("Status") },
           ]}
           value={activeTab}
           onValueChange={(value) => setActiveTab(value as "configuration" | "status")}
@@ -208,28 +209,28 @@ export function PluginSettings() {
         <TabsContent value="configuration" className="space-y-6">
           <div className="space-y-8">
             <section className="space-y-5">
-              <h2 className="text-base font-semibold">About</h2>
+              <h2 className="text-base font-semibold">{tr("About")}</h2>
               <div className="grid gap-8 lg:grid-cols-(--gtc-52)">
                 <div className="space-y-2">
-                  <h3 className="text-sm font-medium text-muted-foreground">Description</h3>
+                  <h3 className="text-sm font-medium text-muted-foreground">{tr("Description")}</h3>
                   <p className="text-sm leading-6 text-foreground/90">{pluginDescription}</p>
                 </div>
                 <div className="space-y-4 text-sm">
                   <div className="space-y-1.5">
-                    <h3 className="font-medium text-muted-foreground">Author</h3>
+                    <h3 className="font-medium text-muted-foreground">{tr("Author")}</h3>
                     <p className="text-foreground">{plugin.manifestJson.author}</p>
                   </div>
                   <div className="space-y-2">
-                    <h3 className="font-medium text-muted-foreground">Categories</h3>
+                    <h3 className="font-medium text-muted-foreground">{tr("Categories")}</h3>
                     <div className="flex flex-wrap gap-2">
                       {plugin.categories.length > 0 ? (
                         plugin.categories.map((category) => (
                           <Badge key={category} variant="outline" className="capitalize">
-                            {category}
+                            {tr(category)}
                           </Badge>
                         ))
                       ) : (
-                        <span className="text-foreground">None</span>
+                        <span className="text-foreground">{tr("None")}</span>
                       )}
                     </div>
                   </div>
@@ -241,7 +242,7 @@ export function PluginSettings() {
 
             <section className="space-y-4">
               <div className="space-y-1">
-                <h2 className="text-base font-semibold">Settings</h2>
+                <h2 className="text-base font-semibold">{tr("Settings")}</h2>
               </div>
               {hasLocalFolders ? (
                 <PluginLocalFoldersSettings
@@ -251,7 +252,7 @@ export function PluginSettings() {
                 />
               ) : null}
               {slotsError ? (
-                <QueryErrorState size="panel" error={slotsError} action="load plugin settings page" onRetry={retrySlots} retrying={slotsLoading} />
+                <QueryErrorState size="panel" error={slotsError} action={tr("load plugin settings page")} onRetry={retrySlots} retrying={slotsLoading} />
               ) : null}
               {hasCustomSettingsPage ? (
                 <div className="space-y-3">
@@ -268,7 +269,7 @@ export function PluginSettings() {
                   ))}
                 </div>
               ) : hasConfigSchema ? configView.kind === "error" ? (
-                <QueryErrorState size="panel" error={configView.error} action="load plugin configuration" onRetry={configView.retry} retrying={configView.isFetching} />
+                <QueryErrorState size="panel" error={configView.error} action={tr("load plugin configuration")} onRetry={configView.retry} retrying={configView.isFetching} />
               ) : (
                 <PluginConfigForm
                   pluginId={pluginId!}
@@ -282,20 +283,19 @@ export function PluginSettings() {
                 />
               ) : environmentDrivers.length > 0 ? (
                 <div className="rounded-md border border-border/60 bg-muted/20 px-4 py-3 text-sm">
-                  <p className="font-medium text-foreground">Configure this plugin from Settings → Environments.</p>
+                  <p className="font-medium text-foreground">{tr("Configure this plugin from Settings → Environments.")}</p>
                   <p className="mt-1 text-muted-foreground">
-                    {driverLabel || "This plugin"} registers environment runtime settings there so the execution target
-                    stays instance-scoped while secret bindings still resolve through the selected organization context.
+                    {driverLabel || tr("This plugin")} {tr("registers environment runtime settings there so the execution target stays instance-scoped while secret bindings still resolve through the selected organization context.")}
                   </p>
                   <div className="mt-3">
                     <Link to="/company/settings/instance/environments">
-                      <Button variant="outline" size="sm">Open Environments</Button>
+                      <Button variant="outline" size="sm">{tr("Open Environments")}</Button>
                     </Link>
                   </div>
                 </div>
               ) : !hasLocalFolders ? (
                 <p className="text-sm text-muted-foreground">
-                  This plugin does not require any settings.
+                  {tr("This plugin does not require any settings.")}
                 </p>
               ) : null}
             </section>
@@ -309,28 +309,28 @@ export function PluginSettings() {
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-1.5">
                     <Cpu className="h-4 w-4" />
-                    Runtime Dashboard
+                    {tr("Runtime Dashboard")}
                   </CardTitle>
                   <CardDescription>
-                    Worker process, scheduled jobs, and webhook deliveries
+                    {tr("Worker process, scheduled jobs, and webhook deliveries")}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   {dashboardView.kind === "error" ? (
-                    <QueryErrorState size="panel" error={dashboardView.error} action="load runtime diagnostics" onRetry={dashboardView.retry} retrying={dashboardView.isFetching} />
+                    <QueryErrorState size="panel" error={dashboardView.error} action={tr("load runtime diagnostics")} onRetry={dashboardView.retry} retrying={dashboardView.isFetching} />
                   ) : dashboardData ? (
                     <>
                       <div>
                         <h3 className="text-sm font-medium mb-3 flex items-center gap-1.5">
                           <Cpu className="h-3.5 w-3.5 text-muted-foreground" />
-                          Worker Process
+                          {tr("Worker Process")}
                         </h3>
                         {dashboardData.worker ? (
                           <div className="grid grid-cols-2 gap-3 text-sm">
                             <div className="flex justify-between">
-                              <span className="text-muted-foreground">Status</span>
+                              <span className="text-muted-foreground">{tr("Status")}</span>
                               <Badge variant={dashboardData.worker.status === "running" ? "default" : "secondary"}>
-                                {dashboardData.worker.status}
+                                {tr(dashboardData.worker.status)}
                               </Badge>
                             </div>
                             <div className="flex justify-between">
@@ -338,11 +338,11 @@ export function PluginSettings() {
                               <span className="font-mono text-xs">{dashboardData.worker.pid ?? "—"}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-muted-foreground">Uptime</span>
+                              <span className="text-muted-foreground">{tr("Uptime")}</span>
                               <span className="text-xs">{formatUptime(dashboardData.worker.uptime)}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-muted-foreground">Pending RPCs</span>
+                              <span className="text-muted-foreground">{tr("Pending RPCs")}</span>
                               <span className="text-xs">{dashboardData.worker.pendingRequests}</span>
                             </div>
                             {dashboardData.worker.totalCrashes > 0 && (
@@ -350,15 +350,15 @@ export function PluginSettings() {
                                 <div className="flex justify-between col-span-2">
                                   <span className="text-muted-foreground flex items-center gap-1">
                                     <AlertTriangle className={uiStyle("h-3 w-3 text-amber-500", "h-3 w-3 text-warning")} />
-                                    Crashes
+                                    {tr("Crashes")}
                                   </span>
                                   <span className="text-xs">
-                                    {dashboardData.worker.consecutiveCrashes} consecutive / {dashboardData.worker.totalCrashes} total
+                                    {dashboardData.worker.consecutiveCrashes} {tr("consecutive /")} {dashboardData.worker.totalCrashes} {tr("total")}
                                   </span>
                                 </div>
                                 {dashboardData.worker.lastCrashAt && (
                                   <div className="flex justify-between col-span-2">
-                                    <span className="text-muted-foreground">Last Crash</span>
+                                    <span className="text-muted-foreground">{tr("Last Crash")}</span>
                                     <span className="text-xs">{formatTimestamp(dashboardData.worker.lastCrashAt)}</span>
                                   </div>
                                 )}
@@ -366,7 +366,7 @@ export function PluginSettings() {
                             )}
                           </div>
                         ) : (
-                          <p className="text-sm text-muted-foreground italic">No worker process registered.</p>
+                          <p className="text-sm text-muted-foreground italic">{tr("No worker process registered.")}</p>
                         )}
                       </div>
 
@@ -375,7 +375,7 @@ export function PluginSettings() {
                       <div>
                         <h3 className="text-sm font-medium mb-3 flex items-center gap-1.5">
                           <CalendarClock className="h-3.5 w-3.5 text-muted-foreground" />
-                          Recent Job Runs
+                          {tr("Recent Job Runs")}
                         </h3>
                         {dashboardData.recentJobRuns.length > 0 ? (
                           <div className="space-y-2">
@@ -390,7 +390,7 @@ export function PluginSettings() {
                                     {run.jobKey ?? run.jobId.slice(0, 8)}
                                   </span>
                                   <Badge variant="outline" className="px-1 py-0 text-(length:--text-nano)">
-                                    {run.trigger}
+                                    {tr(run.trigger)}
                                   </Badge>
                                 </div>
                                 <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
@@ -401,7 +401,7 @@ export function PluginSettings() {
                             ))}
                           </div>
                         ) : (
-                          <p className="text-sm text-muted-foreground italic">No job runs recorded yet.</p>
+                          <p className="text-sm text-muted-foreground italic">{tr("No job runs recorded yet.")}</p>
                         )}
                       </div>
 
@@ -410,7 +410,7 @@ export function PluginSettings() {
                       <div>
                         <h3 className="text-sm font-medium mb-3 flex items-center gap-1.5">
                           <Webhook className="h-3.5 w-3.5 text-muted-foreground" />
-                          Recent Webhook Deliveries
+                          {tr("Recent Webhook Deliveries")}
                         </h3>
                         {dashboardData.recentWebhookDeliveries.length > 0 ? (
                           <div className="space-y-2">
@@ -433,18 +433,18 @@ export function PluginSettings() {
                             ))}
                           </div>
                         ) : (
-                          <p className="text-sm text-muted-foreground italic">No webhook deliveries recorded yet.</p>
+                          <p className="text-sm text-muted-foreground italic">{tr("No webhook deliveries recorded yet.")}</p>
                         )}
                       </div>
 
                       <div className="flex items-center gap-1.5 border-t border-border/50 pt-2 text-xs text-muted-foreground">
                         <Clock className="h-3 w-3" />
-                        Last checked: {new Date(dashboardData.checkedAt).toLocaleTimeString()}
+                        {tr("Last checked:")} {new Date(dashboardData.checkedAt).toLocaleTimeString()}
                       </div>
                     </>
                   ) : (
                     <p className="text-sm text-muted-foreground">
-                      Runtime diagnostics are unavailable right now.
+                      {tr("Runtime diagnostics are unavailable right now.")}
                     </p>
                   )}
                 </CardContent>
@@ -455,9 +455,9 @@ export function PluginSettings() {
                   <CardHeader>
                     <CardTitle className="text-base flex items-center gap-1.5">
                       <ActivitySquare className="h-4 w-4" />
-                      Recent Logs
+                      {tr("Recent Logs")}
                     </CardTitle>
-                    <CardDescription>Last {recentLogs.length} log entries</CardDescription>
+                    <CardDescription>{tr("Last")} {recentLogs.length} {tr("log entries")}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="max-h-64 space-y-1 overflow-y-auto font-mono text-xs">
@@ -490,18 +490,18 @@ export function PluginSettings() {
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-1.5">
                     <ActivitySquare className="h-4 w-4" />
-                    Health Status
+                    {tr("Health Status")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   {plugin.status === "ready" && !isQueryViewSettled(healthView.kind) ? (
-                    <p className="text-sm text-muted-foreground">Checking health...</p>
+                    <p className="text-sm text-muted-foreground">{tr("Checking health...")}</p>
                   ) : healthView.kind === "error" ? (
-                    <QueryErrorState size="panel" error={healthView.error} action="check plugin health" onRetry={healthView.retry} retrying={healthView.isFetching} />
+                    <QueryErrorState size="panel" error={healthView.error} action={tr("check plugin health")} onRetry={healthView.retry} retrying={healthView.isFetching} />
                   ) : healthData ? (
                     <div className="space-y-4 text-sm">
                       <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground">Overall</span>
+                        <span className="text-muted-foreground">{tr("Overall")}</span>
                         <Badge variant={healthData.healthy ? "default" : "destructive"}>
                           {healthData.status}
                         </Badge>
@@ -533,10 +533,10 @@ export function PluginSettings() {
                   ) : (
                     <div className="space-y-3 text-sm text-muted-foreground">
                       <div className="flex items-center justify-between">
-                        <span>Lifecycle</span>
+                        <span>{tr("Lifecycle")}</span>
                         <Badge variant={statusVariant}>{displayStatus}</Badge>
                       </div>
-                      <p>Health checks run once the plugin is ready.</p>
+                      <p>{tr("Health checks run once the plugin is ready.")}</p>
                       {plugin.lastError ? (
                         <div className="break-words rounded border border-destructive/20 bg-destructive/10 p-2 text-xs text-destructive">
                           {plugin.lastError}
@@ -549,25 +549,25 @@ export function PluginSettings() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">Details</CardTitle>
+                  <CardTitle className="text-base">{tr("Details")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm text-muted-foreground">
                   <div className="flex justify-between gap-3">
-                    <span>Plugin ID</span>
+                    <span>{tr("Plugin ID")}</span>
                     <span className="font-mono text-xs text-right">{plugin.id}</span>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <span>Plugin Key</span>
+                    <span>{tr("Plugin Key")}</span>
                     <span className="font-mono text-xs text-right">{plugin.pluginKey}</span>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <span>NPM Package</span>
+                    <span>{tr("NPM Package")}</span>
                     <span className="max-w-(--sz-170px) truncate text-right text-xs" title={plugin.packageName}>
                       {plugin.packageName}
                     </span>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <span>Version</span>
+                    <span>{tr("Version")}</span>
                     <span className="text-right text-foreground">v{plugin.manifestJson.version ?? plugin.version}</span>
                   </div>
                 </CardContent>
@@ -577,7 +577,7 @@ export function PluginSettings() {
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-1.5">
                     <ShieldAlert className="h-4 w-4" />
-                    Permissions
+                    {tr("Permissions")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -590,7 +590,7 @@ export function PluginSettings() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-sm text-muted-foreground italic">No special permissions requested.</p>
+                    <p className="text-sm text-muted-foreground italic">{tr("No special permissions requested.")}</p>
                   )}
                 </CardContent>
               </Card>
@@ -629,7 +629,7 @@ function PluginLocalFoldersSettings({ pluginId, companyId, declarations }: Plugi
   if (!companyId) {
     return (
       <div className="rounded-md border border-border/60 bg-muted/20 px-4 py-3 text-sm text-muted-foreground">
-        Select an organization to configure this plugin's local folders.
+        {tr("Select an organization to configure this plugin's local folders.")}
       </div>
     );
   }
@@ -638,13 +638,13 @@ function PluginLocalFoldersSettings({ pluginId, companyId, declarations }: Plugi
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <FolderOpen className="h-4 w-4 text-muted-foreground" />
-        <h3 className="text-sm font-medium">Local folders</h3>
+        <h3 className="text-sm font-medium">{tr("Local folders")}</h3>
       </div>
       {foldersView.kind === "error" ? (
-        <QueryErrorState size="panel" error={foldersView.error} action="load local folder settings" onRetry={foldersView.retry} retrying={foldersView.isFetching} />
+        <QueryErrorState size="panel" error={foldersView.error} action={tr("load local folder settings")} onRetry={foldersView.retry} retrying={foldersView.isFetching} />
       ) : null}
       {foldersView.kind === "loading" || foldersView.kind === "reconnecting" ? (
-        <QueryPlaceholder size="panel" label="Loading local folders" className="py-3" />
+        <QueryPlaceholder size="panel" label={tr("Loading local folders")} className="py-3" />
       ) : (
         <div className="space-y-3">
           {declarations.map((declaration) => (
@@ -708,11 +708,11 @@ function PluginLocalFolderRow({ pluginId, companyId, declaration, status }: Plug
 
   const handleSave = useCallback(() => {
     if (!trimmedPath) {
-      setMessage({ type: "error", text: "Local folder path is required." });
+      setMessage({ type: "error", text: tr("Local folder path is required.") });
       return;
     }
     if (!isLikelyAbsolutePath(trimmedPath)) {
-      setMessage({ type: "error", text: "Local folder must be a full absolute path." });
+      setMessage({ type: "error", text: tr("Local folder must be a full absolute path.") });
       return;
     }
     setMessage(null);
@@ -724,38 +724,38 @@ function PluginLocalFolderRow({ pluginId, companyId, declaration, status }: Plug
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h4 className="text-sm font-medium">{declaration.displayName}</h4>
+            <h4 className="text-sm font-medium">{tr(declaration.displayName)}</h4>
             <Badge variant="outline" className="font-mono text-(length:--text-nano)">
               {declaration.folderKey}
             </Badge>
             <Badge variant={status?.healthy ? "default" : "secondary"}>
-              {status?.healthy ? "Healthy" : "Needs attention"}
+              {status?.healthy ? tr("Healthy") : tr("Needs attention")}
             </Badge>
           </div>
           {declaration.description ? (
             <p className="max-w-3xl text-sm leading-5 text-muted-foreground">
-              {declaration.description}
+              {tr(declaration.description)}
             </p>
           ) : null}
         </div>
         <Badge variant={access === "readWrite" ? "default" : "outline"}>
-          {access === "readWrite" ? "Read/write" : "Read only"}
+          {access === "readWrite" ? tr("Read/write") : tr("Read only")}
         </Badge>
       </div>
 
       <div className="grid gap-3 text-sm sm:grid-cols-3">
-        <FolderStatusMetric label="Configured" value={status?.configured ? "Yes" : "No"} ok={!!status?.configured} />
-        <FolderStatusMetric label="Readable" value={status?.readable ? "Yes" : "No"} ok={!!status?.readable} />
+        <FolderStatusMetric label={tr("Configured")} value={tr(status?.configured ? "Yes" : "No")} ok={!!status?.configured} />
+        <FolderStatusMetric label={tr("Readable")} value={tr(status?.readable ? "Yes" : "No")} ok={!!status?.readable} />
         <FolderStatusMetric
-          label="Writable"
-          value={access === "read" ? "Not requested" : status?.writable ? "Yes" : "No"}
+          label={tr("Writable")}
+          value={tr(access === "read" ? "Not requested" : status?.writable ? "Yes" : "No")}
           ok={access === "read" || !!status?.writable}
         />
       </div>
 
       {status?.path ? (
         <div className="space-y-1 text-sm">
-          <div className="text-xs font-medium text-muted-foreground">Configured path</div>
+          <div className="text-xs font-medium text-muted-foreground">{tr("Configured path")}</div>
           <div className="break-all rounded-md bg-muted/60 px-2 py-1.5 font-mono text-xs text-foreground">
             {status.path}
           </div>
@@ -764,7 +764,7 @@ function PluginLocalFolderRow({ pluginId, companyId, declaration, status }: Plug
 
       <div className="space-y-1.5">
         <label className="text-xs font-medium text-muted-foreground" htmlFor={`local-folder-${declaration.folderKey}`}>
-          Local folder path
+          {tr("Local folder path")}
         </label>
         <div className="flex items-center gap-2">
           <input
@@ -775,7 +775,7 @@ function PluginLocalFolderRow({ pluginId, companyId, declaration, status }: Plug
               setPathValue(event.target.value);
               setMessage(null);
             }}
-            placeholder="/absolute/path/to/folder"
+            placeholder={"/absolute/path/to/folder"}
           />
           <ChoosePathButton className="h-8" />
           <Button
@@ -788,7 +788,7 @@ function PluginLocalFolderRow({ pluginId, companyId, declaration, status }: Plug
             ) : (
               <Save className="h-3.5 w-3.5" />
             )}
-            Save
+            {tr("Save")}
           </Button>
         </div>
       </div>
@@ -797,7 +797,7 @@ function PluginLocalFolderRow({ pluginId, companyId, declaration, status }: Plug
 
       {status?.problems?.length ? (
         <div className="space-y-2 rounded-md border border-destructive/20 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          <div className="font-medium">Validation problems</div>
+          <div className="font-medium">{tr("Validation problems")}</div>
           <ul className="space-y-1">
             {status.problems.map((problem, index) => (
               <li key={`${problem.code}:${problem.path ?? ""}:${index}`}>
@@ -851,14 +851,14 @@ function FolderRequirements({
   return (
     <div className="grid gap-3 text-sm md:grid-cols-2">
       <RequirementList
-        title="Required directories"
+        title={tr("Required directories")}
         items={requiredDirectories}
         missingItems={missingDirectories}
         missingLabel="Missing directories"
         inspectionUnavailable={rootNotInspected}
       />
       <RequirementList
-        title="Required files"
+        title={tr("Required files")}
         items={requiredFiles}
         missingItems={missingFiles}
         missingLabel="Missing files"
@@ -894,14 +894,14 @@ function RequirementList({
         <span className="text-xs font-medium text-muted-foreground">{title}</span>
         {inspectionUnavailable ? (
           <Badge variant="secondary" className="text-(length:--text-nano)">
-            Not inspected
+            {tr("Not inspected")}
           </Badge>
         ) : missingItems.length > 0 ? (
           <Badge variant="destructive" className="text-(length:--text-nano)">
-            {missingItems.length} missing
+            {missingItems.length} {tr("missing")}
           </Badge>
         ) : (
-          <Badge variant="outline" className="text-(length:--text-nano)">Present</Badge>
+          <Badge variant="outline" className="text-(length:--text-nano)">{tr("Present")}</Badge>
         )}
       </div>
       {items.length > 0 ? (
@@ -925,10 +925,10 @@ function RequirementList({
           })}
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">None declared.</p>
+        <p className="text-xs text-muted-foreground">{tr("None declared.")}</p>
       )}
       {inspectionUnavailable ? (
-        <p className={uiStyle("text-xs text-amber-700 dark:text-amber-300", "text-xs text-warning")}>Configured root was not inspected.</p>
+        <p className={uiStyle("text-xs text-amber-700 dark:text-amber-300", "text-xs text-warning")}>{tr("Configured root was not inspected.")}</p>
       ) : missingItems.length > 0 ? (
         <p className="text-xs text-destructive">{missingLabel}: {missingItems.join(", ")}</p>
       ) : null}
@@ -1009,11 +1009,11 @@ function PluginConfigForm({ pluginId, companyId, schema, initialValues, needsIni
   // Save mutation
   const saveMutation = useMutation({
     mutationFn: ({ pluginId, companyId, configJson }: { pluginId: string; companyId: string | null; configJson: Record<string, unknown> }) => {
-      if (!companyId) throw new Error("Select an organization before saving plugin configuration.");
+      if (!companyId) throw new Error(tr("Select an organization before saving plugin configuration."));
       return pluginsApi.saveConfig(pluginId, companyId, configJson);
     },
     onSuccess: (savedConfig, { pluginId, companyId }) => {
-      setSaveMessage({ type: "success", text: "Configuration saved." });
+      setSaveMessage({ type: "success", text: tr("Configuration saved.") });
       setTestResult(null);
       if (companyId) {
         queryClient.setQueryData(queryKeys.plugins.config(pluginId, companyId), savedConfig);
@@ -1030,14 +1030,14 @@ function PluginConfigForm({ pluginId, companyId, schema, initialValues, needsIni
   // Test configuration mutation
   const testMutation = useMutation({
     mutationFn: (configJson: Record<string, unknown>) => {
-      if (!companyId) throw new Error("Select an organization before testing plugin configuration.");
+      if (!companyId) throw new Error(tr("Select an organization before testing plugin configuration."));
       return pluginsApi.testConfig(pluginId, companyId, configJson);
     },
     onSuccess: (result) => {
       if (result.valid) {
-        setTestResult({ type: "success", text: "Configuration test passed." });
+        setTestResult({ type: "success", text: tr("Configuration test passed.") });
       } else {
-        setTestResult({ type: "error", text: result.message || "Configuration test failed." });
+        setTestResult({ type: "error", text: result.message || tr("Configuration test failed.") });
       }
     },
     onError: (err: Error) => {
@@ -1079,7 +1079,7 @@ function PluginConfigForm({ pluginId, companyId, schema, initialValues, needsIni
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
         <Loader2 className="h-4 w-4 animate-spin" />
-        Loading configuration...
+        {tr("Loading configuration...")}
       </div>
     );
   }
@@ -1129,10 +1129,10 @@ function PluginConfigForm({ pluginId, companyId, schema, initialValues, needsIni
           {saveMutation.isPending ? (
             <>
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Saving...
+              {tr("Saving...")}
             </>
           ) : (
-            "Save Configuration"
+            tr("Save Configuration")
           )}
         </Button>
         {pluginStatus === "ready" && supportsConfigTest && (
@@ -1145,10 +1145,10 @@ function PluginConfigForm({ pluginId, companyId, schema, initialValues, needsIni
             {testMutation.isPending ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Testing...
+                {tr("Testing...")}
               </>
             ) : (
-              "Test Configuration"
+              tr("Test Configuration")
             )}
           </Button>
         )}

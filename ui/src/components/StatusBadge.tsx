@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiRefresh } from "@/lib/ui-refresh";
 import type { CSSProperties } from "react";
 import { resolveTaskStatusPresentation, type TaskStatusPresentationInput } from "../lib/task-status-presentation";
@@ -41,7 +42,7 @@ export function StatusBadge({ status, label, className }: { status: string; labe
         className
       )}
     >
-      {label ?? status.replace(/[_-]/g, " ")}
+      {label ?? tr(status.replace(/[_-]/g, " "))}
     </span>
   );
 }
@@ -62,7 +63,7 @@ export function AgentStatusBadge({ status }: { status: string }) {
       )}
       style={scStyle(cssVar)}
     >
-      {label.replace(/_/g, " ")}
+      {tr(label.replace(/_/g, " "))}
     </span>
   );
 }
@@ -106,7 +107,7 @@ export function IssueStatusBadge(props: TaskStatusPresentationInput) {
       title={ariaLabel === label ? undefined : ariaLabel}
     >
       <StatusGlyph status={glyphStatus} size="sm" />
-      {sentenceCaseStatus(label.toLowerCase())}
+      {tr(sentenceCaseStatus(label.toLowerCase()))}
     </span>
   );
 }

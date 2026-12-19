@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useCompany } from "../context/CompanyContext";
@@ -35,7 +36,7 @@ export function Goals() {
   );
 
   if (!selectedCompanyId) {
-    return <EmptyState placement="upper" icon={Target} message="Select an organization to view goals." />;
+    return <EmptyState placement="upper" icon={Target} message={tr("Select an organization to view goals.")} />;
   }
 
   // Keep a loaded list on screen through a failed refetch; only a real
@@ -48,7 +49,7 @@ export function Goals() {
       <QueryErrorState
         size="page"
         error={goalsView.error}
-        action="load goals"
+        action={tr("load goals")}
         onRetry={goalsView.retry}
         retrying={goalsView.isFetching}
       />
@@ -60,8 +61,8 @@ export function Goals() {
       {goals && goals.length === 0 && (
         <EmptyState placement="upper"
           icon={Target}
-          message="No goals yet."
-          action="Add Goal"
+          message={tr("No goals yet.")}
+          action={tr("Add Goal")}
           onAction={() => openNewGoal()}
         />
       )}
@@ -70,9 +71,7 @@ export function Goals() {
         <>
           <div className="flex items-center justify-start">
             <Button size="sm" variant="outline" onClick={() => openNewGoal()}>
-              <Plus className="h-3.5 w-3.5 mr-1.5" />
-              New Goal
-            </Button>
+              <Plus className="h-3.5 w-3.5 mr-1.5" />{tr("New Goal")}{" "}</Button>
           </div>
           <GoalTree goals={goals} goalLink={(goal) => `/goals/${goal.id}`} />
         </>

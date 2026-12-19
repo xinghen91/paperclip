@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -123,14 +124,12 @@ export function FailedRunActions({
       <DecisionCardFooter leading={leading}>
         {item.subject.href && (
           <Button asChild variant={issueId ? "outline" : "default"} size="sm">
-            <Link to={item.subject.href}>View run</Link>
+            <Link to={item.subject.href}>{tr("View run")}</Link>
           </Button>
         )}
         {issueId && (
           <Button type="button" size="sm" disabled={retry.isPending} onClick={() => retry.mutate()}>
-            {retry.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Retry run
-          </Button>
+            {retry.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}{tr("Retry run")}{" "}</Button>
         )}
       </DecisionCardFooter>
     </>;
@@ -142,17 +141,13 @@ export function FailedRunActions({
     <ActionsFooter leading={leading}>
       {item.subject.href && (
         <Button asChild variant="outline" size="sm">
-          <Link to={item.subject.href}>
-            Open run
-            <ExternalLink className="h-3.5 w-3.5" />
+          <Link to={item.subject.href}>{tr("Open run")}{" "}<ExternalLink className="h-3.5 w-3.5" />
           </Link>
         </Button>
       )}
       {issueId && (
         <Button type="button" size="sm" disabled={retry.isPending} onClick={() => retry.mutate()}>
-          {retry.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
-          Retry
-        </Button>
+          {retry.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />} {tr("Retry")} </Button>
       )}
     </ActionsFooter>
     </>
@@ -230,9 +225,7 @@ export function BudgetAlertActions({
 
   const limitInput = (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-      <label className="text-xs font-medium text-muted-foreground" htmlFor={`attention-budget-${item.id}`}>
-        New limit (USD)
-      </label>
+      <label className="text-xs font-medium text-muted-foreground" htmlFor={`attention-budget-${item.id}`}>{tr("New limit (USD)")}{" "}</label>
       <Input
         id={`attention-budget-${item.id}`}
         value={draft}
@@ -255,27 +248,27 @@ export function BudgetAlertActions({
           <span className="truncate text-(length:--text-compact) font-medium text-foreground">{`${formatCents(observed)} spent of ${formatCents(limit)}`}</span>
           <span className="shrink-0 text-xs text-muted-foreground">{`${percent}% used`}</span>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(percent, 100)}>
+        <div className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={tr("Budget used")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(percent, 100)}>
           <div className={cn("h-full rounded-full", !isWarning || percent >= 100 ? "bg-destructive" : uiStyle("bg-amber-500", "bg-warning"))} style={{ width: `${Math.min(percent, 100)}%` }} />
         </div>
         <NeedsYouPanelNote>
           {[scope ? `${scope[0]!.toUpperCase()}${scope.slice(1)} limit` : "Limit", isWarning ? "Work continues until the limit is reached" : "New runs are paused"].join(" · ")}
         </NeedsYouPanelNote>
         {raising ? limitInput : null}
-        {raising && tooLow ? <p className="text-xs text-destructive">The new limit must be more than the current spend.</p> : null}
+        {raising && tooLow ? <p className="text-xs text-destructive">{tr("The new limit must be more than the current spend.")}</p> : null}
       </NeedsYouPanel>
       {footerContext}
       <DecisionCardFooter leading={leading}>
         <Button type="button" variant="ghost" size="sm" disabled={resolve.isPending} onClick={() => resolve.mutate({ action: "keep_paused" })}>
-          {isWarning ? "Dismiss warning" : "Keep paused"}
+          {isWarning ? tr("Dismiss warning") : tr("Keep paused")}
         </Button>
         {raising ? <>
-          <Button type="button" variant="outline" size="sm" disabled={resolve.isPending} onClick={() => setRaising(false)}>Cancel</Button>
+          <Button type="button" variant="outline" size="sm" disabled={resolve.isPending} onClick={() => setRaising(false)}>{tr("Cancel")}</Button>
           <Button type="button" size="sm" disabled={raiseDisabled} onClick={raise}>
             {resolve.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            {isWarning ? "Raise limit" : "Raise limit & resume"}
+            {isWarning ? tr("Raise limit") : tr("Raise limit & resume")}
           </Button>
-        </> : <Button type="button" size="sm" disabled={resolve.isPending} onClick={() => setRaising(true)}>Increase limit…</Button>}
+        </> : <Button type="button" size="sm" disabled={resolve.isPending} onClick={() => setRaising(true)}>{tr("Increase limit…")}</Button>}
       </DecisionCardFooter>
     </>;
   }
@@ -284,10 +277,10 @@ export function BudgetAlertActions({
     <div className="space-y-3" data-attention-budget-actions>
       <p className="text-sm text-muted-foreground">
         {`Spend is ${formatCents(observed)} of a ${formatCents(limit)} limit.`}
-        {isWarning ? " This warning does not pause work." : " Work in this scope is paused."}
+        {isWarning ? tr(" This warning does not pause work.") : tr(" Work in this scope is paused.")}
       </p>
       {limitInput}
-      {tooLow && <p className="text-xs text-destructive">The new limit must be more than the current spend.</p>}
+      {tooLow && <p className="text-xs text-destructive">{tr("The new limit must be more than the current spend.")}</p>}
       <ActionsFooter leading={leading}>
         <Button
           type="button"
@@ -296,11 +289,11 @@ export function BudgetAlertActions({
           disabled={resolve.isPending}
           onClick={() => resolve.mutate({ action: "keep_paused" })}
         >
-          {isWarning ? "Dismiss warning" : "Keep paused"}
+          {isWarning ? tr("Dismiss warning") : tr("Keep paused")}
         </Button>
         <Button type="button" size="sm" disabled={raiseDisabled} onClick={raise}>
           {resolve.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowUpRight className="h-3.5 w-3.5" />}
-          {isWarning ? "Raise limit" : "Raise limit & resume"}
+          {isWarning ? tr("Raise limit") : tr("Raise limit & resume")}
         </Button>
       </ActionsFooter>
     </div>

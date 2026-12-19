@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ReactNode } from "react";
 import { ArrowUp, AtSign, Check, ChevronDown, ChevronRight, Copy, Plus, ThumbsDown, ThumbsUp } from "lucide-react";
 import { StatusIcon } from "@/components/StatusIcon";
@@ -64,13 +65,13 @@ export function MessageFooter({ timestamp }: { timestamp: string }) {
     <div className="flex w-full items-center justify-between gap-2 px-1">
       <span className="text-(length:--text-micro) text-muted-foreground">{timestamp}</span>
       <div className="flex items-center gap-0.5">
-        <button type="button" className={ACTION} aria-label="Copy message">
+        <button type="button" className={ACTION} aria-label={tr("Copy message")}>
           <Copy className="h-3.5 w-3.5" />
         </button>
-        <button type="button" className={ACTION} aria-label="Good response">
+        <button type="button" className={ACTION} aria-label={tr("Good response")}>
           <ThumbsUp className="h-3.5 w-3.5" />
         </button>
-        <button type="button" className={ACTION} aria-label="Bad response">
+        <button type="button" className={ACTION} aria-label={tr("Bad response")}>
           <ThumbsDown className="h-3.5 w-3.5" />
         </button>
       </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useMemo } from "react";
 import { History } from "lucide-react";
 import { useSearchParams } from "@/lib/router";
@@ -94,7 +95,7 @@ export function CompanyActivity() {
   if (streamlinedUiEnabled) return <AuditHub section="activity" />;
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={History} message="Select an organization to view activity." />;
+    return <EmptyState icon={History} message={tr("Select an organization to view activity.")} />;
   }
 
   return (

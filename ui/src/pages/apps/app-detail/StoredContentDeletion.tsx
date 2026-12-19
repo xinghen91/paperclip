@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -61,14 +62,10 @@ export function StoredContentDeletionRow({ connectionId, appName }: { connection
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 py-4">
       <div>
-        <p className="text-sm font-medium text-foreground">Delete data read through this app</p>
-        <p className="text-xs text-muted-foreground">
-          Permanently removes the results and run transcripts Paperclip saved from this app's tool calls.
-        </p>
+        <p className="text-sm font-medium text-foreground">{tr("Delete data read through this app")}</p>
+        <p className="text-xs text-muted-foreground">{tr("Permanently removes the results and run transcripts Paperclip saved from this app's tool calls.")}{" "}</p>
       </div>
-      <Button variant="destructive" size="sm" onClick={() => setOpen(true)}>
-        Delete data
-      </Button>
+      <Button variant="destructive" size="sm" onClick={() => setOpen(true)}>{tr("Delete data")}{" "}</Button>
       {open ? (
         <StoredContentDeletionDialog connectionId={connectionId} appName={appName} onClose={() => setOpen(false)} />
       ) : null}
@@ -118,7 +115,7 @@ export function StoredContentDeletionDialog({
       queryClient.setQueryData(statusKey, result);
       setTracking(true);
     },
-    onError: (error) => pushToast({ title: "Couldn't delete the data", body: describeError(error).body, tone: "error" }),
+    onError: (error) => pushToast({ title: tr("Couldn't delete the data"), body: describeError(error).body, tone: "error" }),
   });
   const content = query.data ? { ...query.data, deletion: latest } : undefined;
   const pending = deletion.isPending || latest?.status === "pending";
@@ -131,7 +128,7 @@ export function StoredContentDeletionDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>{`Delete data read through ${appName}?`}</AlertDialogTitle>
           <AlertDialogDescription>
-            {content ? storedContentSummary(content, appName) : "Counting saved data…"}
+            {content ? storedContentSummary(content, appName) : tr("Counting saved data…")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {query.error ? (
@@ -139,12 +136,12 @@ export function StoredContentDeletionDialog({
         ) : null}
         {content ? (
           <div className="space-y-2 text-sm text-muted-foreground">
-            <p>Whole transcripts are deleted, including other steps of those runs. Call times, sizes and outcomes stay in the activity history.</p>
-            <p className="font-medium text-foreground">This does not remove anything your agents wrote into tasks, such as comments, documents and files. Delete or edit those yourself.</p>
+            <p>{tr("Whole transcripts are deleted, including other steps of those runs. Call times, sizes and outcomes stay in the activity history.")}</p>
+            <p className="font-medium text-foreground">{tr("This does not remove anything your agents wrote into tasks, such as comments, documents and files. Delete or edit those yourself.")}</p>
             {inProgress > 0 ? (
               <p>{`${plural(inProgress, "run is", "runs are")} still working and will be skipped. Delete again after ${inProgress === 1 ? "it finishes" : "they finish"}.`}</p>
             ) : null}
-            <p className="font-medium text-foreground">This cannot be undone.</p>
+            <p className="font-medium text-foreground">{tr("This cannot be undone.")}</p>
           </div>
         ) : null}
         {status ? (
@@ -154,7 +151,7 @@ export function StoredContentDeletionDialog({
           </p>
         ) : null}
         <AlertDialogFooter>
-          <AlertDialogCancel autoFocus>{pending ? "Close" : "Cancel"}</AlertDialogCancel>
+          <AlertDialogCancel autoFocus>{pending ? tr("Close") : tr("Cancel")}</AlertDialogCancel>
           {content ? (
             <AlertDialogAction
               className={buttonVariants({ variant: "destructive" })}
@@ -164,9 +161,7 @@ export function StoredContentDeletionDialog({
                 deletion.mutate();
               }}
             >
-              {pending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-              Delete data
-            </AlertDialogAction>
+              {pending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}{tr("Delete data")}{" "}</AlertDialogAction>
           ) : null}
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { NotFoundPage } from "./NotFound";
 
+import { tr } from "@/i18n";
 /**
  * Company-context plugin page. Renders a plugin's `page` slot at
  * `/:companyPrefix/plugins/:pluginId` when the plugin declares a page slot
@@ -130,13 +131,13 @@ export function PluginPage() {
     }
     return (
       <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">Select an organization to view this page.</p>
+        <p className="text-sm text-muted-foreground">{tr("Select an organization to view this page.")}</p>
       </div>
     );
   }
 
   if (!contributions) {
-    return <div className="text-sm text-muted-foreground">Loading…</div>;
+    return <div className="text-sm text-muted-foreground">{tr("Loading…")}</div>;
   }
 
   if (!pluginId && pluginRoutePath) {
@@ -145,9 +146,7 @@ export function PluginPage() {
     );
     if (duplicateMatches.length > 1) {
       return (
-        <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          Multiple plugins declare the route <code>{pluginRoutePath}</code>. Use the plugin-id route until the conflict is resolved.
-        </div>
+        <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{tr("Multiple plugins declare the route")}{" "}<code>{pluginRoutePath}</code>{tr(". Use the plugin-id route until the conflict is resolved.")}{" "}</div>
       );
     }
   }
@@ -169,9 +168,7 @@ export function PluginPage() {
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" asChild>
             <Link to={companyPrefix ? `/${companyPrefix}/dashboard` : "/dashboard"}>
-              <ArrowLeft className="h-4 w-4 mr-1" />
-              Back
-            </Link>
+              <ArrowLeft className="h-4 w-4 mr-1" /> {tr("Back")} </Link>
           </Button>
         </div>
       )}

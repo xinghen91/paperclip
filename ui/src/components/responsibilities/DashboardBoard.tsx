@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { memo, useMemo } from "react";
 import type { ResponsibilityHealth, ResponsibilityWithRollup } from "@paperclipai/shared";
 import { Clock } from "lucide-react";
@@ -74,9 +75,9 @@ const BoardCard = memo(function BoardCard({ responsibility }: { responsibility: 
             {value ?? (metric ? "No reading" : "No number")}
           </span>
           {metric?.stale ? (
-            <span className="text-(--status-task-icon-todo)" title="Not updated recently">
+            <span className="text-(--status-task-icon-todo)" title={tr("Not updated recently")}>
               <Clock aria-hidden="true" className="size-3.5" />
-              <span className="sr-only">, not updated recently</span>
+              <span className="sr-only">{tr(", not updated recently")}</span>
             </span>
           ) : null}
         </span>
@@ -100,7 +101,7 @@ const BoardCard = memo(function BoardCard({ responsibility }: { responsibility: 
                 </span>
               </span>
             ))}
-            {why.more > 0 ? <span className="pl-3 text-xs text-muted-foreground">and {why.more} more</span> : null}
+            {why.more > 0 ? <span className="pl-3 text-xs text-muted-foreground">{tr("and")} {why.more} {tr("more")}</span> : null}
           </span>
         ) : null}
       </Link>
@@ -130,7 +131,7 @@ function AreaRow({ row }: { row: BoardAreaRow }) {
       header={
         <BoardAreaHeader
           headingId={headingId}
-          title={row.area?.title ?? "Not in an area"}
+          title={row.area?.title ?? tr("Not in an area")}
           archived={row.area?.status === "archived"}
           ownedLabel={row.ownedLabel}
           shareLabel={row.share?.label ?? null}

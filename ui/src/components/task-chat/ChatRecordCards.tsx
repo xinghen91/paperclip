@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import {
   AlertTriangle,
@@ -234,9 +235,7 @@ export function CreatedRecordsTableCard({
           className="self-start sm:shrink-0"
           asChild
         >
-          <Link to={database.href}>
-            Open table
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          <Link to={database.href}>{tr("Open table")}{" "}<ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </Button>
       </div>
@@ -248,8 +247,7 @@ export function CreatedRecordsTableCard({
       />
 
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-3 py-2 text-xs text-muted-foreground sm:px-4">
-        <span className="font-mono">
-          Showing {visibleRows.length} of {totalCreated}
+        <span className="font-mono"> {tr("Showing")} {visibleRows.length} {tr("of")} {totalCreated}
           {totalCreated > rows.length ? ` · Limited preview (latest ${rows.length})` : ""}
         </span>
         {rows.length > initialVisible ? (
@@ -261,9 +259,7 @@ export function CreatedRecordsTableCard({
             onClick={() => setExpanded((prev) => !prev)}
           >
             {expanded ? (
-              <>
-                Show fewer
-                <ChevronUp className="size-3.5" aria-hidden="true" />
+              <>{tr("Show fewer")}{" "}<ChevronUp className="size-3.5" aria-hidden="true" />
               </>
             ) : (
               <>
@@ -300,7 +296,7 @@ export function UpdatedRecordDiffCard({
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <ChatRecordSemanticChip
-              label={`Updated · v${record.generation ?? 2}`}
+              label={tr("Updated · v{{v0}}", { v0: record.generation ?? 2 })}
               cssVar="--status-task-in_progress"
               icon={<Pencil className="size-3" aria-hidden="true" />}
             />
@@ -319,9 +315,7 @@ export function UpdatedRecordDiffCard({
           className="self-start sm:shrink-0"
           asChild
         >
-          <Link to={record.href}>
-            Inspect record
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          <Link to={record.href}>{tr("Inspect record")}{" "}<ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </Button>
       </div>
@@ -462,7 +456,7 @@ export function BulkMutationSummaryCard({
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                 <Layers className="size-3.5 shrink-0" aria-hidden="true" />
-                <span>{groups.length} databases updated</span>
+                <span>{groups.length}{" "}{tr("databases updated")}</span>
               </div>
               <h3 className="break-words text-sm font-semibold text-foreground">
                 {headline}
@@ -471,19 +465,19 @@ export function BulkMutationSummaryCard({
             <div className="flex flex-wrap items-center gap-1.5">
               {totalCreated > 0 ? (
                 <ChatRecordSemanticChip
-                  label={`+${totalCreated} created`}
+                  label={tr("+{{v0}} created", { v0: totalCreated })}
                   cssVar="--status-task-done"
                 />
               ) : null}
               {totalUpdated > 0 ? (
                 <ChatRecordSemanticChip
-                  label={`${totalUpdated} updated`}
+                  label={tr("{{v0}} updated", { v0: totalUpdated })}
                   cssVar="--status-task-in_progress"
                 />
               ) : null}
               {totalArchived > 0 ? (
                 <ChatRecordSemanticChip
-                  label={`${totalArchived} archived`}
+                  label={tr("{{v0}} archived", { v0: totalArchived })}
                   cssVar="--status-task-cancelled"
                 />
               ) : null}
@@ -494,7 +488,7 @@ export function BulkMutationSummaryCard({
             <TabBar
               items={tabItems}
               size="compact"
-              label="Updated record databases"
+              label={tr("Updated record databases")}
             />
           </div>
         </div>
@@ -508,19 +502,14 @@ export function BulkMutationSummaryCard({
                 showMutationBadge
               />
             ) : (
-              <p className="px-3 py-3 text-xs text-muted-foreground sm:px-4">
-                Limited preview: {group.totalCount}{" "}
-                {group.totalCount === 1 ? "record" : "records"} updated in this
-                database (outside the latest 40-record preview).
-              </p>
+              <p className="px-3 py-3 text-xs text-muted-foreground sm:px-4">{tr("Limited preview:")}{" "}{group.totalCount}{" "}
+                {group.totalCount === 1 ? "record" : "records"}{" "}{tr("updated in this database (outside the latest 40-record preview).")}{" "}</p>
             )}
             <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-3 py-2 text-xs text-muted-foreground sm:px-4">
               <div className="flex flex-wrap items-center gap-2">
                 <ChatRecordDatabaseBreadcrumb database={group.database} />
                 {group.totalCount > group.rows.length ? (
-                  <span className="font-mono">
-                    · Limited preview (
-                    {group.rows.length > 0
+                  <span className="font-mono">{tr("· Limited preview (")}{" "}{group.rows.length > 0
                       ? `latest ${group.rows.length} of ${group.totalCount}`
                       : `0 of ${group.totalCount} loaded`}
                     )
@@ -530,8 +519,7 @@ export function BulkMutationSummaryCard({
               <Link
                 to={group.database.href}
                 className="inline-flex shrink-0 items-center gap-1 font-medium text-foreground hover:underline underline-offset-4"
-              >
-                View all {group.totalCount}
+              >{tr("View all")}{" "}{group.totalCount}
                 <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </Link>
             </footer>
@@ -668,8 +656,7 @@ export function CleanupArchiveCard({
                       <Link
                         to={item.replacedBy.href}
                         className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-                      >
-                        Replaced by {item.replacedBy.title}
+                      >{tr("Replaced by")}{" "}{item.replacedBy.title}
                       </Link>
                     </>
                   ) : null}
@@ -697,9 +684,7 @@ export function CleanupArchiveCard({
       </ul>
       {isLimitedPreview ? (
         <footer className="border-t border-border/70 px-3 py-2 text-xs text-muted-foreground sm:px-4">
-          <span className="font-mono">
-            Limited preview (latest {items.length} of {resolvedTotal} archived)
-          </span>
+          <span className="font-mono">{tr("Limited preview (latest")}{" "}{items.length} {tr("of")} {resolvedTotal}{" "}{tr("archived)")}{" "}</span>
         </footer>
       ) : null}
     </ChatRecordCardShell>
@@ -775,9 +760,7 @@ export function RecordEdgeNoticeCard({
             className="self-start sm:shrink-0"
             asChild
           >
-            <Link to={notice.recordHref}>
-              View latest
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            <Link to={notice.recordHref}>{tr("View latest")}{" "}<ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
           </Button>
         ) : isLoadError && onRetry ? (
@@ -789,7 +772,7 @@ export function RecordEdgeNoticeCard({
             disabled={retrying}
             onClick={onRetry}
           >
-            {retrying ? "Retrying…" : "Retry"}
+            {retrying ? tr("Retrying…") : tr("Retry")}
           </Button>
         ) : null}
       </div>

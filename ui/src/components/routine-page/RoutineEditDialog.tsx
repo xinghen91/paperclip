@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CompanySecret, EnvBinding, RoutineEnvConfig, RoutineTrigger, RoutineVariable } from "@paperclipai/shared";
 import { GitBranch, Plus, Webhook, X } from "lucide-react";
@@ -193,9 +194,9 @@ export function RoutineEditDialog({
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
       <DialogContent className="flex max-h-(--sz-calc-18) flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
         <DialogHeader className="px-6 pb-4 pt-6">
-          <DialogTitle>{mode === "create" ? "New routine" : "Edit routine"}</DialogTitle>
+          <DialogTitle>{mode === "create" ? tr("New routine") : tr("Edit routine")}</DialogTitle>
           <DialogDescription className="sr-only">
-            {mode === "create" ? "Describe the work, then choose who does it and when." : "Change what this routine does, who does it, and when."}
+            {mode === "create" ? tr("Describe the work, then choose who does it and when.") : tr("Change what this routine does, who does it, and when.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -208,18 +209,18 @@ export function RoutineEditDialog({
           }}
         >
           <div className="flex flex-col gap-2">
-            <Label htmlFor={titleId}>Title</Label>
+            <Label htmlFor={titleId}>{tr("Title")}</Label>
             <Input
               id={titleId}
               value={draft.title}
               autoFocus={mode === "create"}
-              placeholder="Send the weekly digest"
+              placeholder={tr("Send the weekly digest")}
               onChange={(event) => patch({ title: event.target.value })}
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Instructions</Label>
+            <Label>{tr("Instructions")}</Label>
             {/* The frame owns the border and the drag handle; the editor scrolls inside it. */}
             <div
               className="h-48 min-h-32 resize-y overflow-y-auto rounded-md border border-border px-3 py-2 focus-within:border-ring"
@@ -233,7 +234,7 @@ export function RoutineEditDialog({
               ariaLabel="Instructions"
               value={draft.description}
               onChange={(description) => patch({ description })}
-              placeholder="What should the agent do each time? Type / for skills and routines, @ to mention, {{name}} to ask for a value."
+              placeholder={tr("What should the agent do each time? Type / for skills and routines, @ to mention, {{name}} to ask for a value.")}
               contentClassName="text-sm leading-6"
               mentions={mentions}
               submitKey="mod-enter"
@@ -251,7 +252,7 @@ export function RoutineEditDialog({
           />
 
           <div className="flex flex-col gap-2">
-            <Label>Repeats</Label>
+            <Label>{tr("Repeats")}</Label>
             {draft.schedule ? (
               <div className="flex flex-col gap-3">
                 <ScheduleEditor
@@ -268,7 +269,7 @@ export function RoutineEditDialog({
                         setDraft((current) => (current.schedule ? { ...current, schedule: { ...current.schedule, timezone } } : current))
                       }
                     >
-                      <SelectTrigger className="w-48" aria-label="Time zone">
+                      <SelectTrigger className="w-48" aria-label={tr("Time zone")}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -288,9 +289,7 @@ export function RoutineEditDialog({
                     setScheduleValid(true);
                     patch({ schedule: null });
                   }}
-                >
-                  Remove schedule
-                </Button>
+                >{tr("Remove schedule")}{" "}</Button>
               </div>
             ) : (
               <Button
@@ -300,19 +299,17 @@ export function RoutineEditDialog({
                 className="w-fit"
                 onClick={() => patch({ schedule: { cronExpression: "0 9 * * 1-5", timezone: localTimezone() } })}
               >
-                <Plus className="h-3.5 w-3.5" />
-                Add schedule
-              </Button>
+                <Plus className="h-3.5 w-3.5" />{tr("Add schedule")}{" "}</Button>
             )}
           </div>
 
           {onOpenWebhook ? (
             <div className="flex flex-col gap-2">
-              <Label>Webhooks</Label>
+              <Label>{tr("Webhooks")}</Label>
               {removedWebhooks.map((trigger) => (
                 <p key={trigger.id} role="status" className="flex max-w-md items-center gap-2 text-sm text-muted-foreground">
-                  <span className="min-w-0 flex-1 truncate">{webhookTitle(trigger)} removed.</span>
-                  <Button type="button" variant="ghost" size="xs" onClick={() => onRestoreWebhook?.(trigger)}>Undo</Button>
+                  <span className="min-w-0 flex-1 truncate">{webhookTitle(trigger)}{" "}{tr("removed.")}</span>
+                  <Button type="button" variant="ghost" size="xs" onClick={() => onRestoreWebhook?.(trigger)}>{tr("Undo")}</Button>
                 </p>
               ))}
               {webhooks.length > 0 ? (
@@ -324,7 +321,7 @@ export function RoutineEditDialog({
                       <li key={trigger.id} className="group/webhook -mx-2 flex items-center rounded-md hover:bg-accent/50 focus-within:bg-accent/50">
                         <button
                           type="button"
-                          aria-label={`Configure ${webhookTitle(trigger)}`}
+                          aria-label={tr("Configure {{v0}}", { v0: webhookTitle(trigger) })}
                           className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           onClick={() => onOpenWebhook(trigger)}
                         >
@@ -339,7 +336,7 @@ export function RoutineEditDialog({
                             type="button"
                             variant="ghost"
                             size="icon-xs"
-                            aria-label={`Remove ${webhookTitle(trigger)}`}
+                            aria-label={tr("Remove {{v0}}", { v0: webhookTitle(trigger) })}
                             className="mr-1 text-muted-foreground opacity-0 hover:text-destructive focus-visible:opacity-100 group-hover/webhook:opacity-100 group-focus-within/webhook:opacity-100"
                             onClick={() => onRemoveWebhook(trigger)}
                           >
@@ -352,22 +349,20 @@ export function RoutineEditDialog({
                 </ul>
               ) : null}
               <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => onOpenWebhook(null)}>
-                <Plus className="h-3.5 w-3.5" />
-                Add webhook
-              </Button>
+                <Plus className="h-3.5 w-3.5" />{tr("Add webhook")}{" "}</Button>
             </div>
           ) : null}
 
           <div className="flex max-w-xs flex-col gap-6">
             <div className="flex min-w-0 flex-col gap-2">
-              <Label>Default agent</Label>
+              <Label>{tr("Default agent")}</Label>
               <InlineEntitySelector
                 value={draft.assigneeAgentId}
                 options={agents.map((agent) => ({ id: agent.id, label: agent.name }))}
-                placeholder="Choose an agent"
+                placeholder={tr("Choose an agent")}
                 noneLabel="No default agent"
-                searchPlaceholder="Search agents…"
-                emptyMessage="No agents found."
+                searchPlaceholder={tr("Search agents…")}
+                emptyMessage={tr("No agents found.")}
                 disablePortal
                 className="h-9 w-full justify-start"
                 onChange={(assigneeAgentId) => patch({ assigneeAgentId })}
@@ -379,7 +374,7 @@ export function RoutineEditDialog({
                       <span className="truncate">{agent.name}</span>
                     </>
                   ) : (
-                    <span className="text-muted-foreground">Choose an agent</span>
+                    <span className="text-muted-foreground">{tr("Choose an agent")}</span>
                   );
                 }}
                 renderOption={(option) => {
@@ -395,14 +390,14 @@ export function RoutineEditDialog({
             </div>
 
             <div className="flex min-w-0 flex-col gap-2">
-              <Label>Project</Label>
+              <Label>{tr("Project")}</Label>
               <InlineEntitySelector
                 value={draft.projectId}
                 options={projects.map((project) => ({ id: project.id, label: project.name }))}
-                placeholder="No project"
+                placeholder={tr("No project")}
                 noneLabel="No project"
-                searchPlaceholder="Search projects…"
-                emptyMessage="No projects found."
+                searchPlaceholder={tr("Search projects…")}
+                emptyMessage={tr("No projects found.")}
                 disablePortal
                 className="h-9 w-full justify-start"
                 onChange={(projectId) => patch({ projectId })}
@@ -414,7 +409,7 @@ export function RoutineEditDialog({
                       <span className="truncate">{project.name}</span>
                     </>
                   ) : (
-                    <span className="text-muted-foreground">No project</span>
+                    <span className="text-muted-foreground">{tr("No project")}</span>
                   );
                 }}
                 renderOption={(option) => {
@@ -433,7 +428,7 @@ export function RoutineEditDialog({
 
             {responsibilities ? (
               <div className="flex min-w-0 flex-col gap-2">
-                <Label>Responsibility</Label>
+                <Label>{tr("Responsibility")}</Label>
                 <InlineEntitySelector
                   value={draft.responsibilityId}
                   options={responsibilities.map((responsibility) => ({
@@ -441,15 +436,15 @@ export function RoutineEditDialog({
                     label: responsibility.title,
                     searchText: responsibility.areaTitle ?? "",
                   }))}
-                  placeholder="No responsibility"
+                  placeholder={tr("No responsibility")}
                   noneLabel="No responsibility"
-                  searchPlaceholder="Search responsibilities…"
-                  emptyMessage="No responsibilities found."
+                  searchPlaceholder={tr("Search responsibilities…")}
+                  emptyMessage={tr("No responsibilities found.")}
                   disablePortal
                   className="h-9 w-full justify-start"
                   onChange={(responsibilityId) => patch({ responsibilityId })}
                   renderTriggerValue={(option) =>
-                    option?.id ? <span className="truncate">{option.label}</span> : <span className="text-muted-foreground">No responsibility</span>
+                    option?.id ? <span className="truncate">{option.label}</span> : <span className="text-muted-foreground">{tr("No responsibility")}</span>
                   }
                   renderOption={(option) => {
                     const areaTitle = responsibilityById.get(option.id)?.areaTitle;
@@ -462,30 +457,29 @@ export function RoutineEditDialog({
                   }}
                 />
                 {throughProject ? (
-                  <p className="text-xs text-muted-foreground">
-                    Already under {throughProject.title} through {projectById.get(draft.projectId)?.name ?? "its project"}.
+                  <p className="text-xs text-muted-foreground">{tr("Already under")}{" "}{throughProject.title} {tr("through")} {projectById.get(draft.projectId)?.name ?? tr("its project")}.
                   </p>
                 ) : null}
               </div>
             ) : null}
 
             <div className="flex min-w-0 flex-col gap-2">
-              <Label>Default responsible user</Label>
+              <Label>{tr("Default responsible user")}</Label>
               <InlineEntitySelector
                 value={draft.responsibleUserId}
                 options={people.map((person) => ({ id: person.id, label: person.name }))}
-                placeholder="Choose a person"
+                placeholder={tr("Choose a person")}
                 noneLabel="No one"
                 // A responsible user can be changed but not cleared; "No one" only shows while there is none.
                 hideNone={Boolean(initial.responsibleUserId)}
-                searchPlaceholder="Find a person…"
-                emptyMessage="No people found."
+                searchPlaceholder={tr("Find a person…")}
+                emptyMessage={tr("No people found.")}
                 disablePortal
                 disabled={!canChangeResponsibleUser}
                 className="h-9 w-full justify-start"
                 onChange={(responsibleUserId) => patch({ responsibleUserId })}
                 renderTriggerValue={(option) =>
-                  (option && personOption(option.id)) || <span className="text-muted-foreground">Choose a person</span>
+                  (option && personOption(option.id)) || <span className="text-muted-foreground">{tr("Choose a person")}</span>
                 }
                 renderOption={(option) => personOption(option.id) ?? <span className="truncate">{option.label}</span>}
               />
@@ -493,7 +487,7 @@ export function RoutineEditDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Secrets</Label>
+            <Label>{tr("Secrets")}</Label>
             {secretsOpen ? (
               <EnvironmentVariablesEditor
                 ref={secretsRef}
@@ -510,9 +504,7 @@ export function RoutineEditDialog({
               />
             ) : (
               <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => setSecretsOpen(true)}>
-                <Plus className="h-3.5 w-3.5" />
-                Add secret
-              </Button>
+                <Plus className="h-3.5 w-3.5" />{tr("Add secret")}{" "}</Button>
             )}
           </div>
         </form>
@@ -520,26 +512,24 @@ export function RoutineEditDialog({
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-4">
           {confirmingDiscard ? (
             <>
-              <p className="text-sm" role="alert">Discard your changes?</p>
+              <p className="text-sm" role="alert">{tr("Discard your changes?")}</p>
               <div className="flex items-center gap-2">
-                <Button variant="ghost" onClick={() => setConfirmingDiscard(false)}>Keep editing</Button>
-                <Button variant="destructive" onClick={() => onOpenChange(false)}>Discard</Button>
+                <Button variant="ghost" onClick={() => setConfirmingDiscard(false)}>{tr("Keep editing")}</Button>
+                <Button variant="destructive" onClick={() => onOpenChange(false)}>{tr("Discard")}</Button>
               </div>
             </>
           ) : saveConflict ? (
             <>
-              <p className="min-w-0 flex-1 text-sm" role="alert">
-                This routine changed while you were editing. Reload to see the latest version.
-              </p>
-              <Button variant="outline" onClick={onReloadLatest}>Reload latest</Button>
+              <p className="min-w-0 flex-1 text-sm" role="alert">{tr("This routine changed while you were editing. Reload to see the latest version.")}{" "}</p>
+              <Button variant="outline" onClick={onReloadLatest}>{tr("Reload latest")}</Button>
             </>
           ) : (
             <>
-              <Button variant="ghost" onClick={requestClose} disabled={saving}>Cancel</Button>
+              <Button variant="ghost" onClick={requestClose} disabled={saving}>{tr("Cancel")}</Button>
               <div className="flex min-w-0 items-center gap-3">
                 {error ? <p className="min-w-0 text-sm text-destructive" role="alert">{error}</p> : null}
                 <Button type="submit" form={`${titleId}-form`} disabled={!canSave}>
-                  {saving ? "Saving…" : mode === "create" ? "Create routine" : "Save changes"}
+                  {saving ? tr("Saving…") : mode === "create" ? tr("Create routine") : tr("Save changes")}
                 </Button>
               </div>
             </>

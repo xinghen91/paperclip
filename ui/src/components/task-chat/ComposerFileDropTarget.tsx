@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Upload } from "lucide-react";
 import { FILE_DROP_TARGET_SELECTOR } from "../../lib/file-drop-target";
 
+import { tr } from "@/i18n";
 interface DropTarget {
   element: HTMLSpanElement;
   reset: () => void;
@@ -100,7 +101,7 @@ export function ComposerFileDropTarget({
         className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-6 backdrop-blur-(--blur-1px)">
         <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-primary bg-primary/5 text-foreground">
           <Upload className="h-10 w-10 text-primary" aria-hidden />
-          <p className="text-xl font-semibold">Drop files to attach</p>
+          <p className="text-xl font-semibold">{tr("Drop files to attach")}</p>
           <p className="text-sm text-muted-foreground">{newTask ? "Add images and files to your new task" : "Add images and files to your message"}</p>
         </div>
       </div>, document.body,

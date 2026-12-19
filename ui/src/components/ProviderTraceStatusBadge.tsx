@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import type { ProviderTraceMetadata } from "@paperclipai/shared";
 import { Bug, CircleOff } from "lucide-react";
@@ -73,8 +74,8 @@ export function ProviderTraceStatusBadge({
         trace
           ? `${trace.frameCount} frames · ${trace.byteCount} bytes · expires ${new Date(trace.expiresAt).toLocaleString()}`
           : requested
-            ? "This run requested sensitive provider-frame capture."
-            : "Raw provider-frame capture was disabled for this run."
+            ? tr("This run requested sensitive provider-frame capture.")
+            : tr("Raw provider-frame capture was disabled for this run.")
       }
     >
       <Icon className="h-3 w-3" />

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Agent } from "@paperclipai/shared";
@@ -27,8 +28,8 @@ export function AgentChatPicker({ open, onOpenChange, trigger, ...props }: Agent
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent aria-describedby={undefined} className="gap-0 overflow-hidden p-0 sm:max-w-md">
         <div className="px-4 pt-4 pb-3">
-          <DialogTitle>Chat with an agent</DialogTitle>
-          {props.existingChatAgentIds && <p className="mt-2 text-sm text-muted-foreground">One conversation per agent. Pick up where you left off.</p>}
+          <DialogTitle>{tr("Chat with an agent")}</DialogTitle>
+          {props.existingChatAgentIds && <p className="mt-2 text-sm text-muted-foreground">{tr("One conversation per agent. Pick up where you left off.")}</p>}
         </div>
         {/* The dialog unmounts its content on close, so each search starts empty. */}
         <AgentChatPickerResults key={String(open)} {...props} onComplete={() => onOpenChange(false)} />
@@ -66,29 +67,29 @@ function AgentChatPickerResults({ agents, onSelect, onComplete, loading, error, 
   return (
     <Command>
       <CommandInput
-        aria-label="Search agents by name or role"
-        placeholder="Search by name or role…"
+        aria-label={tr("Search agents by name or role")}
+        placeholder={tr("Search by name or role…")}
         value={search}
         onValueChange={setSearch}
       />
       {selectionError && <p role="alert" className="px-4 py-3 text-sm text-destructive">{selectionError}</p>}
-      {openingId && <p role="status" className="sr-only">Opening conversation…</p>}
+      {openingId && <p role="status" className="sr-only">{tr("Opening conversation…")}</p>}
       {error ? (
         <div role="alert" className="flex flex-col items-start gap-2 p-4 text-sm">
-          <p>Couldn’t load agents. Try again.</p>
-          {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>Retry</Button>}
+          <p>{tr("Couldn’t load agents. Try again.")}</p>
+          {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>{tr("Retry")}</Button>}
         </div>
       ) : loading ? (
-        <p role="status" className="p-4 text-sm text-muted-foreground">Loading agents…</p>
+        <p role="status" className="p-4 text-sm text-muted-foreground">{tr("Loading agents…")}</p>
       ) : (
         <CommandList>
           <CommandEmpty>
             <div className="flex flex-col items-center gap-2 px-4">
-              <span>{agents.length ? `No agents match “${search}”` : "No agents yet."}</span>
+              <span>{agents.length ? `No agents match “${search}”` : tr("No agents yet.")}</span>
               {agents.length ? <>
-                <span className="text-xs text-muted-foreground">Try another name or role.</span>
-                <Button variant="ghost" size="sm" onClick={() => setSearch("")}>Clear search</Button>
-              </> : <span className="text-xs text-muted-foreground">Create an agent from the Agents page to start chatting.</span>}
+                <span className="text-xs text-muted-foreground">{tr("Try another name or role.")}</span>
+                <Button variant="ghost" size="sm" onClick={() => setSearch("")}>{tr("Clear search")}</Button>
+              </> : <span className="text-xs text-muted-foreground">{tr("Create an agent from the Agents page to start chatting.")}</span>}
             </div>
           </CommandEmpty>
           <CommandGroup>
@@ -108,11 +109,11 @@ function AgentChatPickerResults({ agents, onSelect, onComplete, loading, error, 
                     <span className="truncate font-medium">{agent.name}</span>
                     <span className="truncate text-xs text-muted-foreground">{agent.title ?? agent.role}</span>
                   </span>
-                  {unreadCount > 0 && <Badge variant="ghost" aria-label={`${unreadCount} unread ${unreadCount === 1 ? "message" : "messages"} from ${agent.name}`} className={uiStyle("shrink-0 bg-primary font-mono tabular-nums text-primary-foreground", "shrink-0 count-unread")}>{unreadCount}</Badge>}
+                  {unreadCount > 0 && <Badge variant="ghost" aria-label={tr("{{v0}} unread {{v1}} from {{v2}}", { v0: unreadCount, v1: unreadCount === 1 ? "message" : "messages", v2: agent.name })} className={uiStyle("shrink-0 bg-primary font-mono tabular-nums text-primary-foreground", "shrink-0 count-unread")}>{unreadCount}</Badge>}
                   {existingChatAgentIds && <span className="shrink-0 text-xs text-muted-foreground">{existingIds.has(agent.id) ? "Open chat" : "New chat"}</span>}
-                  {agent.status === "paused" && <span className="text-xs text-(--status-agent-paused)">Paused</span>}
-                  {agent.status === "terminated" && <span className="text-xs text-muted-foreground">Terminated</span>}
-                  {agent.status === "pending_approval" && <span className="text-xs text-muted-foreground">Awaiting approval</span>}
+                  {agent.status === "paused" && <span className="text-xs text-(--status-agent-paused)">{tr("Paused")}</span>}
+                  {agent.status === "terminated" && <span className="text-xs text-muted-foreground">{tr("Terminated")}</span>}
+                  {agent.status === "pending_approval" && <span className="text-xs text-muted-foreground">{tr("Awaiting approval")}</span>}
                 </CommandItem>
               );
             })}

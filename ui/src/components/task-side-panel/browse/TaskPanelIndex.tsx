@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo, useState, type CSSProperties } from "react";
 import type { Issue, Project } from "@paperclipai/shared";
 import { ArrowUpRight, ChevronDown, ChevronUp, Search, X } from "lucide-react";
@@ -47,9 +48,9 @@ function Subtasks({
   const completed = items.filter((item) => item.status === "done").length;
   const summary = summarizeOpenSubtasks(items);
   return (
-    <section className="flex flex-col gap-3" aria-label="Subtasks">
+    <section className="flex flex-col gap-3" aria-label={tr("Subtasks")}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium">Subtasks</h2>
+        <h2 className="text-sm font-medium">{tr("Subtasks")}</h2>
         {parent.identifier ? (
           <span className="font-mono text-xs text-muted-foreground">{parent.identifier}</span>
         ) : null}
@@ -58,7 +59,7 @@ function Subtasks({
         <div
           className="flex gap-0.5"
           role="progressbar"
-          aria-label="Subtask completion"
+          aria-label={tr("Subtask completion")}
           aria-valuemin={0}
           aria-valuemax={items.length}
           aria-valuenow={completed}
@@ -76,17 +77,14 @@ function Subtasks({
         <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
           <span className="min-w-0 truncate">{summary}</span>
           <span className="shrink-0 tabular-nums">
-            {completed} of {items.length} complete
-          </span>
+            {completed} {tr("of")} {items.length} {tr("complete")} </span>
         </div>
       </div>
       {rootBlocker ? (
         <section className="flex flex-col gap-1.5" aria-labelledby="task-root-blocker-heading">
-          <h3 id="task-root-blocker-heading" className="text-xs font-medium text-muted-foreground">
-            Root blocker
-          </h3>
+          <h3 id="task-root-blocker-heading" className="text-xs font-medium text-muted-foreground">{tr("Root blocker")}{" "}</h3>
           <div className="-mx-2">
-            <RelationNavigationList items={[rootBlocker]} emptyMessage="" ariaLabel="Root blocker" issueLinkState={issueLinkState} />
+            <RelationNavigationList items={[rootBlocker]} emptyMessage="" ariaLabel={tr("Root blocker")} issueLinkState={issueLinkState} />
           </div>
         </section>
       ) : null}
@@ -111,7 +109,7 @@ function AllTasksHeader({ open, count, onToggle }: { open: boolean; count: strin
         onClick={onToggle}
         className="flex h-8 w-full items-center gap-1.5 rounded-md px-2 text-left outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span className="font-medium">All tasks</span>
+        <span className="font-medium">{tr("All tasks")}</span>
         {count ? <span className="tabular-nums text-muted-foreground">({count})</span> : null}
         <Chevron className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden />
       </button>
@@ -196,7 +194,7 @@ function AllTasks({
     });
 
   return (
-    <section className="flex flex-col" aria-label="All tasks">
+    <section className="flex flex-col" aria-label={tr("All tasks")}>
       <AllTasksHeader open count={dirty && total ? `${shown.length} of ${total}` : total} onToggle={toggleOpen} />
       <div className="sticky -top-4 z-20 -mx-4 flex flex-col gap-1.5 bg-card px-4 pt-2 pb-1 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-card after:to-transparent">
         <label className="flex h-8 items-center gap-2 rounded-md border border-border bg-background px-2 focus-within:border-ring">
@@ -210,12 +208,12 @@ function AllTasks({
                 clear();
               }
             }}
-            placeholder="Filter by title, ID or assignee"
-            aria-label="Filter tasks"
+            placeholder={tr("Filter by title, ID or assignee")}
+            aria-label={tr("Filter tasks")}
             className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
         </label>
-        <div className="flex h-6 items-center gap-1" role="group" aria-label="Filter by status">
+        <div className="flex h-6 items-center gap-1" role="group" aria-label={tr("Filter by status")}>
           {present.map((status) => (
             <StatusChip
               key={status}
@@ -227,17 +225,15 @@ function AllTasks({
           ))}
           {dirty ? (
             <Button type="button" variant="ghost" size="xs" className="ml-auto text-muted-foreground" onClick={clear}>
-              <X aria-hidden />
-              Clear
-            </Button>
+              <X aria-hidden /> {tr("Clear")} </Button>
           ) : null}
         </div>
       </div>
       {!tasks ? (
         tasksView.kind === "error" ? (
-          <QueryErrorState error={tasksView.error} action="load tasks" onRetry={tasksView.retry} retrying={tasksView.isFetching} className="pt-4" />
+          <QueryErrorState error={tasksView.error} action={tr("load tasks")} onRetry={tasksView.retry} retrying={tasksView.isFetching} className="pt-4" />
         ) : (
-          <p role="status" className="pt-4 text-sm text-muted-foreground">Loading tasks…</p>
+          <p role="status" className="pt-4 text-sm text-muted-foreground">{tr("Loading tasks…")}</p>
         )
       ) : shown.length > 0 ? (
         groups.map((group) => (
@@ -254,19 +250,17 @@ function AllTasks({
         ))
       ) : dirty ? (
         <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-muted-foreground">
-          <p className="text-pretty">No tasks match this filter. Press Esc in the filter box, or clear it here.</p>
-          <Button type="button" variant="outline" size="xs" onClick={clear}>
-            Clear filter
-          </Button>
+          <p className="text-pretty">{tr("No tasks match this filter. Press Esc in the filter box, or clear it here.")}</p>
+          <Button type="button" variant="outline" size="xs" onClick={clear}>{tr("Clear filter")}{" "}</Button>
         </div>
       ) : (
-        <p className="py-10 text-center text-sm text-muted-foreground">No tasks yet.</p>
+        <p className="py-10 text-center text-sm text-muted-foreground">{tr("No tasks yet.")}</p>
       )}
       <Link
         to="/issues"
         className="mt-3 flex w-fit items-center gap-1 rounded-sm text-xs text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
       >
-        {tasks && tasks.length >= TASK_PANEL_ALL_TASKS_LIMIT ? "Open the Tasks page for older tasks" : "Open the Tasks page"}
+        {tasks && tasks.length >= TASK_PANEL_ALL_TASKS_LIMIT ? tr("Open the Tasks page for older tasks") : tr("Open the Tasks page")}
         <ArrowUpRight className="size-3" aria-hidden />
       </Link>
     </section>
@@ -336,7 +330,7 @@ export function TaskPanelIndex({
   }
 
   return (
-    <section className="flex flex-col gap-6" aria-label="Tasks">
+    <section className="flex flex-col gap-6" aria-label={tr("Tasks")}>
       {createdFrom && (
         <TaskGroup name="Created from">
           <IssueCreatedFromNote createdFrom={createdFrom} issueLinkState={issueLinkState} className="text-sm" />
@@ -348,7 +342,7 @@ export function TaskPanelIndex({
             <RelationNavigationList
               items={[...visibleAncestors].reverse()}
               emptyMessage=""
-              ariaLabel="Ancestor tasks, root to parent"
+              ariaLabel={tr("Ancestor tasks, root to parent")}
               issueLinkState={issueLinkState}
             />
           </div>
@@ -362,11 +356,11 @@ export function TaskPanelIndex({
           <TaskBrowseRows items={group.tasks} ariaLabel={`${group.name} tasks`} assigneeName={assigneeName} issueLinkState={issueLinkState} />
         </TaskGroup>
       ))}
-      {isLoading && <p role="status" className="text-sm text-muted-foreground">Loading tasks…</p>}
+      {isLoading && <p role="status" className="text-sm text-muted-foreground">{tr("Loading tasks…")}</p>}
       {hasError && (
         <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
-          <span>Could not load all related tasks.</span>
-          {onRetry && <Button variant="ghost" size="sm" onClick={onRetry}>Retry</Button>}
+          <span>{tr("Could not load all related tasks.")}</span>
+          {onRetry && <Button variant="ghost" size="sm" onClick={onRetry}>{tr("Retry")}</Button>}
         </div>
       )}
       <AllTasks

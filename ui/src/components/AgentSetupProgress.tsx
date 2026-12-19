@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AGENT_SETUP_PROGRESS_LIMITS } from "@paperclipai/shared";
@@ -239,14 +240,14 @@ export function AgentSetupProgressPanel({
     >
       <div className="space-y-1">
         <h3 id={headingId} className="text-sm font-medium text-foreground">
-          {expired ? "This setup prompt expired" : heading}
+          {expired ? tr("This setup prompt expired") : heading}
         </h3>
         <p className={cn("text-sm text-muted-foreground", ANALYTICS_MASK_CLASS)}>
           {expired
-            ? "Its progress link stopped working before your agent finished. Start again for a new prompt, then give it to your agent."
+            ? tr("Its progress link stopped working before your agent finished. Start again for a new prompt, then give it to your agent.")
             : status === "waiting"
-            ? "Paste the prompt into your agent. Its steps appear here as it works."
-            : progress?.summary ?? (status === "done" ? "Every step is done." : "Keep your agent running; its steps update here.")}
+            ? tr("Paste the prompt into your agent. Its steps appear here as it works.")
+            : progress?.summary ?? (status === "done" ? tr("Every step is done.") : tr("Keep your agent running; its steps update here."))}
         </p>
       </div>
 
@@ -262,27 +263,26 @@ export function AgentSetupProgressPanel({
               </div>
               {ITEM_LABEL[item.status] ? (
                 <span className="shrink-0 text-xs text-muted-foreground">{ITEM_LABEL[item.status]}</span>
-              ) : <span className="sr-only">Not started</span>}
+              ) : <span className="sr-only">{tr("Not started")}</span>}
             </li>
           ))}
         </ol>
       ) : null}
 
       {progress && status !== "waiting" ? (
-        <p className="text-xs text-muted-foreground">Last update {timeAgo(progress.updatedAt)}</p>
+        <p className="text-xs text-muted-foreground">{tr("Last update")}{" "}{timeAgo(progress.updatedAt)}</p>
       ) : null}
       {refreshError ? (
-        <p className="flex flex-wrap items-center gap-2 text-xs text-destructive" role="alert">
-          Couldn’t refresh your agent’s progress: {refreshError}
-          {onRetryRefresh ? <Button type="button" variant="outline" size="sm" onClick={onRetryRefresh}>Retry</Button> : null}
+        <p className="flex flex-wrap items-center gap-2 text-xs text-destructive" role="alert">{tr("Couldn’t refresh your agent’s progress:")}{" "}{refreshError}
+          {onRetryRefresh ? <Button type="button" variant="outline" size="sm" onClick={onRetryRefresh}>{tr("Retry")}</Button> : null}
         </p>
       ) : null}
       {(expired || status === "failed") && onRenew ? (
         <div className="space-y-1">
           {status === "failed" && !expired ? (
-            <p className="text-xs text-muted-foreground">Fix what stopped it, then start again for a new prompt.</p>
+            <p className="text-xs text-muted-foreground">{tr("Fix what stopped it, then start again for a new prompt.")}</p>
           ) : null}
-          <Button type="button" variant="outline" size="sm" onClick={onRenew}>Start again</Button>
+          <Button type="button" variant="outline" size="sm" onClick={onRenew}>{tr("Start again")}</Button>
         </div>
       ) : null}
     </section>

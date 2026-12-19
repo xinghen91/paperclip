@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Play } from "lucide-react";
 import type { IssueWorkProduct } from "@paperclipai/shared";
 import {
@@ -82,7 +83,7 @@ function OutputMediaPreview({
       <button
         type="button"
         className={className}
-        aria-label={`Browse ${filename} in gallery`}
+        aria-label={tr("Browse {{v0}} in gallery", { v0: filename })}
         onClick={() => onMediaClick(item)}
       >
         {preview}
@@ -96,7 +97,7 @@ function OutputMediaPreview({
       target="_blank"
       rel="noreferrer"
       className={className}
-      aria-label={`Open ${filename}`}
+      aria-label={tr("Open {{v0}}", { v0: filename })}
     >
       {preview}
     </a>
@@ -122,10 +123,10 @@ export function IssueOutputSection({ workProducts, resolveCreatorName, onMediaCl
   const fileRest = rest.filter((item) => !isMediaOutput(item));
 
   return (
-    <section className="space-y-3" aria-label="Task outputs">
+    <section className="space-y-3" aria-label={tr("Task outputs")}>
       <div className="flex items-center gap-2">
         <Play className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-        <h3 className="text-sm font-medium text-muted-foreground">Output</h3>
+        <h3 className="text-sm font-medium text-muted-foreground">{tr("Output")}</h3>
         <span className="count-badge text-xs text-muted-foreground">{count}</span>
       </div>
 
@@ -137,7 +138,7 @@ export function IssueOutputSection({ workProducts, resolveCreatorName, onMediaCl
 
       {rest.length > 0 ? (
         <div className="space-y-2">
-          <p className="text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">Also produced</p>
+          <p className="text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">{tr("Also produced")}</p>
           {mediaRest.length > 0 ? (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {mediaRest.map((item) => (

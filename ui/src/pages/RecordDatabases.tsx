@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -237,7 +238,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
       <QueryErrorState
         size="page"
         error={databasesQuery.error}
-        action="load record databases"
+        action={tr("load record databases")}
         onRetry={queryView.retry}
         retrying={queryView.isFetching}
       />
@@ -248,7 +249,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
     <div className={cn("space-y-5 pb-16 md:pb-8", ANALYTICS_WORK_CONTENT_CLASS)}>
       <div className="space-y-1">
         <h1 className="text-xl font-semibold text-foreground">
-          {normalizedFolder ? normalizedFolder.split("/").pop() : "Databases"}
+          {normalizedFolder ? normalizedFolder.split("/").pop() : tr("Databases")}
         </h1>
       </div>
 
@@ -280,9 +281,9 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
               placeholder={
                 normalizedFolder
                   ? `Search in ${normalizedFolder}…`
-                  : "Search databases…"
+                  : tr("Search databases…")
               }
-              aria-label="Search databases"
+              aria-label={tr("Search databases")}
               className="pl-8"
             />
           </div>
@@ -291,21 +292,21 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
             <div className="rounded-lg border border-border bg-card py-8">
               <EmptyState
                 icon={Database}
-                title="No databases yet"
-                message="Databases appear here when agents create them."
+                title={tr("No databases yet")}
+                message={tr("Databases appear here when agents create them.")}
               />
             </div>
           ) : filteredDatabases.length === 0 ? (
             <div className="rounded-lg border border-border bg-card py-8">
               <EmptyState
                 icon={Database}
-                title="No matching databases"
+                title={tr("No matching databases")}
                 message={
                   search.trim()
                     ? `No databases match "${search.trim()}".`
                     : `No active databases under "${normalizedFolder}/".`
                 }
-                action={search.trim() ? "Clear search" : "All databases"}
+                action={search.trim() ? tr("Clear search") : tr("All databases")}
                 hideActionIcon
                 onAction={() => {
                   if (search.trim()) {
@@ -321,11 +322,11 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/40 text-xs text-muted-foreground">
-                    <th className="px-3.5 py-2.5 font-medium">Database</th>
-                    <th className="px-3.5 py-2.5 text-right font-medium">Records</th>
-                    <th className="hidden px-3.5 py-2.5 text-right font-medium sm:table-cell">Updated</th>
+                    <th className="px-3.5 py-2.5 font-medium">{tr("Database")}</th>
+                    <th className="px-3.5 py-2.5 text-right font-medium">{tr("Records")}</th>
+                    <th className="hidden px-3.5 py-2.5 text-right font-medium sm:table-cell">{tr("Updated")}</th>
                     <th className="w-10 px-2 py-2.5 text-right font-medium">
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">{tr("Actions")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -351,7 +352,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                             {isPrivate ? (
                               <span
                                 role="img"
-                                aria-label="Private database"
+                                aria-label={tr("Private database")}
                                 className="inline-flex items-center text-muted-foreground"
                               >
                                 <Lock className="size-3.5 shrink-0" aria-hidden="true" />
@@ -377,7 +378,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                                 type="button"
                                 variant="ghost"
                                 size="icon-xs"
-                                aria-label={`Actions for ${db.name}`}
+                                aria-label={tr("Actions for {{v0}}", { v0: db.name })}
                                 className="opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
                               >
                                 <MoreHorizontal className="size-4" />
@@ -401,9 +402,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                                       setConfirmOpenDatabase(db);
                                     }}
                                   >
-                                    <Globe className="size-3.5" />
-                                    Open to company…
-                                  </DropdownMenuItem>
+                                    <Globe className="size-3.5" />{tr("Open to company…")}{" "}</DropdownMenuItem>
                                 ) : (
                                   <DropdownMenuItem
                                     onClick={() => {
@@ -414,9 +413,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                                       });
                                     }}
                                   >
-                                    <Lock className="size-3.5" />
-                                    Make private
-                                  </DropdownMenuItem>
+                                    <Lock className="size-3.5" />{tr("Make private")}{" "}</DropdownMenuItem>
                                 )
                               ) : null}
                               {canManage ? (
@@ -426,9 +423,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                                     setEditingDatabase(db);
                                   }}
                                 >
-                                  <Pencil className="size-3.5" />
-                                  Edit database
-                                </DropdownMenuItem>
+                                  <Pencil className="size-3.5" />{tr("Edit database")}{" "}</DropdownMenuItem>
                               ) : null}
                               {canArchive ? (
                                 <>
@@ -443,9 +438,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                                       });
                                     }}
                                   >
-                                    <Trash2 className="size-3.5" />
-                                    Archive database
-                                  </DropdownMenuItem>
+                                    <Trash2 className="size-3.5" />{tr("Archive database")}{" "}</DropdownMenuItem>
                                 </>
                               ) : null}
                             </DropdownMenuContent>
@@ -606,7 +599,7 @@ export function RecordDetail() {
       <QueryErrorState
         size="page"
         error={recordQuery.error}
-        action="load record"
+        action={tr("load record")}
         onRetry={recordView.retry}
         retrying={recordView.isFetching}
       />
@@ -739,7 +732,7 @@ export function RecordPathRoute() {
       <QueryErrorState
         size="page"
         error={databasesQuery.error}
-        action="resolve record database path"
+        action={tr("resolve record database path")}
         onRetry={queryView.retry}
         retrying={queryView.isFetching}
       />
@@ -758,16 +751,14 @@ export function RecordPathRoute() {
     <div className={cn("space-y-4 py-8", ANALYTICS_WORK_CONTENT_CLASS)}>
       <EmptyState
         icon={Database}
-        title="Database or folder not found"
+        title={tr("Database or folder not found")}
         message={`No active record database or folder exists at "${normalizedSplat}".`}
-        description="Check the slash-path or return to Databases to browse folders and create a new database."
+        description={tr("Check the slash-path or return to Databases to browse folders and create a new database.")}
       />
       <div className="flex justify-center">
         <Button asChild variant="outline">
           <Link to="/records">
-            <ArrowLeft className="size-4" />
-            Back to Databases
-          </Link>
+            <ArrowLeft className="size-4" />{tr("Back to Databases")}{" "}</Link>
         </Button>
       </div>
     </div>

@@ -15,6 +15,7 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/compon
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { queryKeys } from "@/lib/queryKeys";
 
+import { tr } from "@/i18n";
 export type ResponsibilityWorkKind = "project" | "task" | "routine" | "skill";
 
 const TASK_SEARCH_LIMIT = 20;
@@ -161,8 +162,7 @@ export function AddExistingWorkPicker({
       ) : (
         <PopoverTrigger asChild>
           <Button size="sm" variant="ghost">
-            <Plus aria-hidden="true" />
-            Add existing {NOUN[kind]}
+            <Plus aria-hidden="true" />{tr("Add existing")}{" "}{NOUN[kind]}
           </Button>
         </PopoverTrigger>
       )}
@@ -171,8 +171,8 @@ export function AddExistingWorkPicker({
           <CommandInput
             value={query}
             onValueChange={setQuery}
-            placeholder={`Search ${NOUN[kind]}s…`}
-            aria-label={`Search ${NOUN[kind]}s`}
+            placeholder={tr("Search {{v0}}s…", { v0: NOUN[kind] })}
+            aria-label={tr("Search {{v0}}s", { v0: NOUN[kind] })}
           />
           <CommandList>
             {sourceView.kind === "error" ? (
@@ -186,7 +186,7 @@ export function AddExistingWorkPicker({
                 />
               </div>
             ) : !sourceView.data ? (
-              <p className="px-3 py-4 text-sm text-muted-foreground" role="status">Loading…</p>
+              <p className="px-3 py-4 text-sm text-muted-foreground" role="status">{tr("Loading…")}</p>
             ) : (
               <>
                 <CommandEmpty>

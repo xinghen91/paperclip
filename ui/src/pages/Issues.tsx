@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { PERSONAL_ARCHIVE_QUERY_KEY } from "@/lib/inboxArchiveCache";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
@@ -178,9 +179,9 @@ function StreamlinedTasks() {
         toolbarContext={(
           <div className="flex min-w-0 items-center gap-2">
             {viewsMenu}
-            <Button size="sm" variant="outline" aria-label="New Task" onClick={() => openNewIssue()}>
+            <Button size="sm" variant="outline" aria-label={tr("New Task")} onClick={() => openNewIssue()}>
               <Plus className="h-4 w-4 sm:mr-1" />
-              <span className="hidden sm:inline">New Task</span>
+              <span className="hidden sm:inline">{tr("New Task")}</span>
             </Button>
           </div>
         )}
@@ -394,17 +395,17 @@ function OrganizationIssues({
       <EmptyState
         icon={CircleDot}
         message={streamlinedUiEnabled
-          ? "Select an organization to view tasks."
-          : "Select a company to view tasks."}
+          ? tr("Select an organization to view tasks.")
+          : tr("Select a company to view tasks.")}
       />
     );
   }
 
   if (archiveView === "archived" && !userId) return identitySettled
-    ? <EmptyState icon={CircleDot} message="Sign in to view archived tasks." />
-    : <p role="status">Loading archived tasks…</p>;
+    ? <EmptyState icon={CircleDot} message={tr("Sign in to view archived tasks.")} />
+    : <p role="status">{tr("Loading archived tasks…")}</p>;
 
-  if (issuesView.kind === "error") return <QueryErrorState size="page" error={issuesView.error} action="load tasks" onRetry={issuesView.retry} retrying={issuesView.isFetching} />;
+  if (issuesView.kind === "error") return <QueryErrorState size="page" error={issuesView.error} action={tr("load tasks")} onRetry={issuesView.retry} retrying={issuesView.isFetching} />;
 
   return (
     <div>
@@ -414,9 +415,7 @@ function OrganizationIssues({
           aria-live="polite"
           data-testid="issues-filter-updating"
           className="mb-2 text-xs text-muted-foreground"
-        >
-          Updating tasks…
-        </div>
+        >{tr("Updating tasks…")}{" "}</div>
       ) : null}
       <div aria-busy={isFilterUpdating || undefined}>
         <IssuesList

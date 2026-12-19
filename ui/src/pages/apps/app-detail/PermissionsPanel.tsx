@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Ban, Check, FlaskConical, Loader2, RefreshCw, Search, ShieldQuestion } from "lucide-react";
@@ -143,14 +144,14 @@ function AgentAccessSection({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4">
-        <h2 className="text-sm text-muted-foreground">Which agents can use this connection?</h2>
-        {disabled ? <span className="text-xs text-muted-foreground">Saving…</span> : null}
+        <h2 className="text-sm text-muted-foreground">{tr("Which agents can use this connection?")}</h2>
+        {disabled ? <span className="text-xs text-muted-foreground">{tr("Saving…")}</span> : null}
       </div>
 
       {canManage ? (
         <div className="space-y-3">
           <RadioCardGroup
-            ariaLabel="Which agents can use this connection"
+            ariaLabel={tr("Which agents can use this connection")}
             value={access.mode}
             disabled={disabled}
             className="*:rounded-2xl sm:grid-cols-2"
@@ -186,7 +187,7 @@ function AgentAccessSection({
               triggerLabel={access.agentIds.size === 0
                 ? "Choose agents"
                 : `${access.agentIds.size} ${access.agentIds.size === 1 ? "agent" : "agents"} selected`}
-              emptyMessage="You cannot edit any agents yet."
+              emptyMessage={tr("You cannot edit any agents yet.")}
               isAgentDisabled={(agent) => requiredAgentIds.has(agent.id)}
               getDescription={(agent) => requiredAgentIds.has(agent.id) ? "Required by this connection's install setting" : agent.title}
               onChange={(agentIds) => onSave({
@@ -197,9 +198,9 @@ function AgentAccessSection({
           ) : null}
         </div>
       ) : access.mode === "all" ? (
-        <p className={NOTE}>Any agent can use this connection.</p>
+        <p className={NOTE}>{tr("Any agent can use this connection.")}</p>
       ) : selectedAgents.length === 0 ? (
-        <p className={NOTE}>No agents can use this connection.</p>
+        <p className={NOTE}>{tr("No agents can use this connection.")}</p>
       ) : (
         <div className="flex flex-col divide-y divide-border overflow-hidden rounded-2xl bg-muted/50">
           {selectedAgents.map((agent) => (
@@ -267,10 +268,10 @@ export function ActionsSection({
     <TooltipProvider>
     <section className="flex flex-col gap-3">
       <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 px-4">
-        <h2 className="text-sm text-muted-foreground">Actions</h2>
+        <h2 className="text-sm text-muted-foreground">{tr("Actions")}</h2>
         {canConfigure ? (
           <div className="flex items-center gap-2">
-            {disabled ? <span className="text-xs text-muted-foreground">Saving…</span> : null}
+            {disabled ? <span className="text-xs text-muted-foreground">{tr("Saving…")}</span> : null}
             <Button
               variant="ghost"
               size="sm"
@@ -278,9 +279,7 @@ export function ActionsSection({
               onClick={onRefreshActions}
               disabled={refreshPending || disabled}
             >
-              {refreshPending ? <Loader2 className="animate-spin" aria-hidden /> : <RefreshCw aria-hidden />}
-              Refresh actions
-            </Button>
+              {refreshPending ? <Loader2 className="animate-spin" aria-hidden /> : <RefreshCw aria-hidden />}{tr("Refresh actions")}{" "}</Button>
           </div>
         ) : null}
       </div>
@@ -304,31 +303,29 @@ export function ActionsSection({
           <div className="relative min-w-(--sz-12rem) flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              aria-label="Find an action"
-              placeholder="Find an action…"
+              aria-label={tr("Find an action")}
+              placeholder={tr("Find an action…")}
               className="pl-9"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
-          <FilterChip label={`All ${readOnly.length + canChange.length}`} active={kindFilter === "all"} onClick={() => setKindFilter("all")} />
-          <FilterChip label={`Read ${readOnly.length}`} active={kindFilter === "read"} onClick={() => setKindFilter("read")} />
-          <FilterChip label={`Write ${canChange.length}`} active={kindFilter === "write"} onClick={() => setKindFilter("write")} />
+          <FilterChip label={tr("All {{v0}}", { v0: readOnly.length + canChange.length })} active={kindFilter === "all"} onClick={() => setKindFilter("all")} />
+          <FilterChip label={tr("Read {{v0}}", { v0: readOnly.length })} active={kindFilter === "read"} onClick={() => setKindFilter("read")} />
+          <FilterChip label={tr("Write {{v0}}", { v0: canChange.length })} active={kindFilter === "write"} onClick={() => setKindFilter("write")} />
         </div>
-        <p className="px-4 text-xs text-muted-foreground tabular-nums">{visibleCount} {visibleCount === 1 ? "match" : "matches"}, sorted A–Z</p>
+        <p className="px-4 text-xs text-muted-foreground tabular-nums">{visibleCount} {visibleCount === 1 ? tr("match") : tr("matches")}{tr(", sorted A–Z")}</p>
       </div>
 
       {visibleCount === 0 ? (
-        <div className={NOTE}>
-          No actions match “{query}”. Clear the search to see them all.
-        </div>
+        <div className={NOTE}>{tr("No actions match “")}{query}{tr("”. Clear the search to see them all.")}{" "}</div>
       ) : (
         <div className="flex flex-col gap-2">
           <ActionGroup
             key={`read:${needle}:${kindFilter}`}
             kind="read"
-            label="Read"
-            title={`Read (${visibleRead.length})`}
+            label={tr("Read")}
+            title={tr("Read ({{v0}})", { v0: visibleRead.length })}
             actions={visibleRead}
             connectionId={connectionId}
             appName={appName}
@@ -343,8 +340,8 @@ export function ActionsSection({
           <ActionGroup
             key={`write:${needle}:${kindFilter}`}
             kind="write"
-            label="Write"
-            title={`Write (${visibleWrite.length})`}
+            label={tr("Write")}
+            title={tr("Write ({{v0}})", { v0: visibleWrite.length })}
             actions={visibleWrite}
             connectionId={connectionId}
             appName={appName}
@@ -444,7 +441,7 @@ function ActionGroup({
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="sr-only">{`Set every action in ${title}`}</span>
             <select
-              aria-label={`Set every action in ${title}`}
+              aria-label={tr("Set every action in {{v0}}", { v0: title })}
               value={groupValue}
               disabled={disabled}
               onChange={(event) => {
@@ -455,7 +452,7 @@ function ActionGroup({
               }}
               className="h-8 rounded-lg bg-transparent px-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {groupValue === "" ? <option value="">Mixed</option> : null}
+              {groupValue === "" ? <option value="">{tr("Mixed")}</option> : null}
               {PERMISSION_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>{`Set all: ${option.label}`}</option>
               ))}
@@ -481,9 +478,7 @@ function ActionGroup({
       </div>
       {visibleLimit < actions.length ? (
         <div className="border-t border-border px-2 py-2">
-          <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setVisibleLimit(limit => limit + ACTION_PAGE_SIZE)}>
-            Show more {kind} actions
-          </Button>
+          <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setVisibleLimit(limit => limit + ACTION_PAGE_SIZE)}>{tr("Show more")}{" "}{kind} {tr("actions")} </Button>
         </div>
       ) : null}
     </div>
@@ -551,7 +546,7 @@ const ActionRow = memo(function ActionRow({
                 glance to spot and one click to move. */}
             <span
               className="rounded-md bg-foreground/5 px-1.5 py-px text-xs text-muted-foreground"
-              title={`Paperclip classified this action as ${action.riskLevel}`}
+              title={tr("Paperclip classified this action as {{v0}}", { v0: action.riskLevel })}
             >
               {action.riskLevel}
             </span>
@@ -580,7 +575,7 @@ const ActionRow = memo(function ActionRow({
           {canConfigure ? (
               <div
                 role="radiogroup"
-                aria-label={`${title} permission`}
+                aria-label={tr("{{v0}} permission", { v0: title })}
                 className="inline-flex rounded-lg bg-foreground/5 p-0.5"
               >
               {PERMISSION_OPTIONS.map((option) => {
@@ -619,9 +614,7 @@ const ActionRow = memo(function ActionRow({
             </span>
           )}
           <Button type="button" size="sm" variant="ghost" className="text-muted-foreground" onClick={() => setTestOpen(true)}>
-            <FlaskConical aria-hidden />
-            Test
-          </Button>
+            <FlaskConical aria-hidden /> {tr("Test")} </Button>
         </div>
       </div>
       {testOpen ? <ActionTestDialog

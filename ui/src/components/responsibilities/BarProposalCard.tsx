@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, Target } from "lucide-react";
@@ -38,15 +39,14 @@ function ProposedMetricSet({ interaction }: { interaction: ProposeResponsibility
   if (!preview) return null;
   const evidence = (interaction.payload.metrics ?? []).map((metric) => metric.readingsEvidence).filter(Boolean);
   return (
-    <section aria-label="Proposed metrics" className="flex flex-col gap-3 border-t border-border pt-3" data-proposed-metrics="">
+    <section aria-label={tr("Proposed metrics")} className="flex flex-col gap-3 border-t border-border pt-3" data-proposed-metrics="">
       <div className="flex flex-col gap-0.5">
         <h4 className="text-xs font-medium text-muted-foreground">
-          {preview.metrics.length === 1 ? "The metric" : `${preview.metrics.length} metrics`} on the page
-        </h4>
+          {preview.metrics.length === 1 ? tr("The metric") : `${preview.metrics.length} metrics`}{" "}{tr("on the page")}{" "}</h4>
         {preview.keepsSupporting ? (
-          <p className="text-xs text-muted-foreground">Keeps the supporting metrics it has.</p>
+          <p className="text-xs text-muted-foreground">{tr("Keeps the supporting metrics it has.")}</p>
         ) : preview.metrics.length === 1 ? (
-          <p className="text-xs text-muted-foreground">Only the bar’s own metric; any supporting metrics are removed.</p>
+          <p className="text-xs text-muted-foreground">{tr("Only the bar’s own metric; any supporting metrics are removed.")}</p>
         ) : null}
       </div>
       <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2" data-metric-layout="proposal">
@@ -63,7 +63,7 @@ function ProposedMetricSet({ interaction }: { interaction: ProposeResponsibility
         ))}
       </div>
       {evidence.length > 0 ? (
-        <p className="text-xs text-muted-foreground">Starting readings: {evidence.join(" ")}</p>
+        <p className="text-xs text-muted-foreground">{tr("Starting readings:")}{" "}{evidence.join(" ")}</p>
       ) : null}
     </section>
   );
@@ -139,7 +139,7 @@ export function NotRightForm({
   };
   return (
     <form className="flex flex-col gap-2" onSubmit={submit}>
-      <label htmlFor={reasonId} className="text-xs text-muted-foreground">What should change? (optional)</label>
+      <label htmlFor={reasonId} className="text-xs text-muted-foreground">{tr("What should change? (optional)")}</label>
       <Textarea
         id={reasonId}
         rows={2}
@@ -149,13 +149,9 @@ export function NotRightForm({
         onChange={(event) => setReason(event.target.value)}
       />
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onBack}>
-          Back
-        </Button>
+        <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onBack}> {tr("Back")} </Button>
         <Button type="submit" size="sm" variant="outline" disabled={busy}>
-          {sending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null}
-          Send
-        </Button>
+          {sending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : null} {tr("Send")} </Button>
       </div>
     </form>
   );
@@ -207,8 +203,7 @@ export function BarProposalCard({
       <div id={`interaction-${interaction.id}`} data-testid="bar-proposal-accepted"
         className="flex min-w-0 items-start gap-2 text-sm text-muted-foreground">
         <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-        <span className="min-w-0">
-          Bar set{responsibilityLink ? <> for {responsibilityLink}</> : null}: {payload.bar.standard}
+        <span className="min-w-0">{tr("Bar set")}{responsibilityLink ? <> for {responsibilityLink}</> : null}: {payload.bar.standard}
           {keptSupporting > 0
             ? ` With ${keptSupporting === 1 ? "1 supporting metric" : `${keptSupporting} supporting metrics`}.`
             : null}
@@ -219,7 +214,7 @@ export function BarProposalCard({
   if (interaction.status === "rejected" || result?.outcome === "replaced") {
     return (
       <p id={`interaction-${interaction.id}`} data-testid="bar-proposal-closed" className="text-sm text-muted-foreground">
-        {result?.outcome === "replaced" ? "Proposed bar, replaced by a newer one: " : "Not this bar: "}
+        {result?.outcome === "replaced" ? tr("Proposed bar, replaced by a newer one: ") : tr("Not this bar: ")}
         {payload.bar.standard}
       </p>
     );
@@ -229,14 +224,14 @@ export function BarProposalCard({
   const agentName = agentQuery.data?.name ?? "Your agent";
   return (
     <article id={`interaction-${interaction.id}`} data-testid="bar-proposal"
-      aria-label={`Proposed bar for ${payload.responsibilityTitle}`}
+      aria-label={tr("Proposed bar for {{v0}}", { v0: payload.responsibilityTitle })}
       className="rounded-md border border-border bg-card/60 px-3 py-3">
       <div className="flex items-start gap-3">
         <AgentAvatar agent={agentQuery.data ?? undefined} name={agentName} size={24} />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <p className="text-sm font-medium text-foreground">
-              {agentName} proposed a bar{responsibilityLink ? <> for {responsibilityLink}</> : null}
+              {agentName}{" "}{tr("proposed a bar")}{responsibilityLink ? <> for {responsibilityLink}</> : null}
             </p>
             {payload.message ? <p className="text-sm text-foreground">{payload.message}</p> : null}
           </div>
@@ -245,18 +240,18 @@ export function BarProposalCard({
             <p className="text-base text-foreground">{payload.bar.standard}</p>
           </div>
           <dl className="flex flex-col gap-2">
-            <Row label="Kind of measure">{payload.templateLabel}</Row>
-            <Row label="What is measured">{payload.bar.metricName}</Row>
-            <Row label="The bar">{payload.targetLabel}</Row>
+            <Row label={tr("Kind of measure")}>{payload.templateLabel}</Row>
+            <Row label={tr("What is measured")}>{payload.bar.metricName}</Row>
+            <Row label={tr("The bar")}>{payload.targetLabel}</Row>
             {payload.readingLabel ? (
-              <Row label="Where it is now">
+              <Row label={tr("Where it is now")}>
                 <span className="tabular-nums">{payload.readingLabel}</span>
                 {payload.currentEvidence ? <span className="text-muted-foreground"> · {payload.currentEvidence}</span> : null}
               </Row>
             ) : null}
-            <Row label="How status is read">{payload.statusRule}</Row>
+            <Row label={tr("How status is read")}>{payload.statusRule}</Row>
             {payload.preview ? (
-              <Row label="Status with it">
+              <Row label={tr("Status with it")}>
                 <span className="flex flex-wrap items-center gap-2">
                   <ResponsibilityHealthBadge health={payload.preview.health} />
                   <span className="text-muted-foreground">{payload.preview.statusSentence}</span>
@@ -279,16 +274,12 @@ export function BarProposalCard({
             <div className="flex flex-wrap items-center justify-end gap-2">
               {showConversationLink ? (
                 <Button asChild type="button" variant="ghost" size="sm">
-                  <Link to={`/issues/${interaction.issueId}`}>Open the conversation</Link>
+                  <Link to={`/issues/${interaction.issueId}`}>{tr("Open the conversation")}</Link>
                 </Button>
               ) : null}
-              <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setNotRight(true)}>
-                Not right
-              </Button>
+              <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setNotRight(true)}>{tr("Not right")}{" "}</Button>
               <Button type="button" size="sm" disabled={busy} onClick={() => accept.mutate(undefined)}>
-                {accept.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Check aria-hidden className="h-4 w-4" />}
-                Use this bar
-              </Button>
+                {accept.isPending ? <Loader2 aria-hidden className="h-4 w-4 animate-spin" /> : <Check aria-hidden className="h-4 w-4" />}{tr("Use this bar")}{" "}</Button>
             </div>
           )}
         </div>

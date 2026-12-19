@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { QuestionResponseSummary } from "./QuestionAnswerValue";
 import { questionSetForInteraction, questionResponseForInteraction } from "@/lib/question-card";
@@ -189,7 +190,7 @@ export function TaskChatMessageBody({ item, text = item.text, testId, onImageCli
       )}
     >
       {questions && response ? <div data-testid="question-answer-receipt" className="grid gap-2">
-        <p>Answered questions</p>
+        <p>{tr("Answered questions")}</p>
         <QuestionResponseSummary onAccent={ownMessage} questionSet={questions} response={response} />
       </div> : <MarkdownBody className={ownMessage ? "paperclip-markdown-on-accent" : undefined}
         softBreaks linkIssueReferences onImageClick={onImageClick}
@@ -329,8 +330,7 @@ function TaskChatBubbleContent({
         isOwnMessage ? "items-end" : "items-start",
       )}
     >
-      {item.chatMessage && <Link to={`/issues/${item.chatMessage.sourceTaskIdentifier}`} className="px-1 text-xs text-muted-foreground underline underline-offset-4">
-        From {item.chatMessage.sourceTaskIdentifier}
+      {item.chatMessage && <Link to={`/issues/${item.chatMessage.sourceTaskIdentifier}`} className="px-1 text-xs text-muted-foreground underline underline-offset-4"> {tr("From")} {item.chatMessage.sourceTaskIdentifier}
       </Link>}
       {isHuman && !item.isCurrentUser && item.actorProfileAttribution ? (
         <span className="px-1" data-testid="task-chat-human-identity" data-author-user-id={item.authorUserId}>
@@ -364,8 +364,7 @@ function TaskChatBubbleContent({
           className="flex max-w-(--pct-85) flex-col gap-2"
           data-testid="task-chat-bubble-media"
         >
-          <span className="text-xs text-muted-foreground">
-            Images · {imageRefs.length}
+          <span className="text-xs text-muted-foreground">{tr("Images ·")}{" "}{imageRefs.length}
           </span>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {imageRefs
@@ -378,7 +377,7 @@ function TaskChatBubbleContent({
                     key={ref.url}
                     type="button"
                     className="group aspect-video min-w-0 overflow-hidden rounded-md bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    aria-label={`Open ${ref.name || `image ${index + 1}`}`}
+                    aria-label={tr("Open {{v0}}", { v0: ref.name || `image ${index + 1}` })}
                     onClick={() => openImage(ref.url)}
                   >
                     <img
@@ -395,7 +394,7 @@ function TaskChatBubbleContent({
               <button
                 type="button"
                 className={`aspect-video min-w-0 rounded-md bg-muted ${uiStyle("text-sm font-semibold", "text-label font-label")} text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring`}
-                aria-label={`Open ${imageRefs.length - 3} more screenshots`}
+                aria-label={tr("Open {{v0}} more screenshots", { v0: imageRefs.length - 3 })}
                 onClick={() => openImage(imageRefs[3].url)}
               >
                 +{imageRefs.length - 3}
@@ -409,8 +408,7 @@ function TaskChatBubbleContent({
       ) : null}
       {!artifactsV1 && attachmentRefs.length > 0 ? (
         <div className="flex max-w-(--pct-85) flex-col gap-2">
-          <span className="text-xs text-muted-foreground">
-            Files · {attachmentRefs.length}
+          <span className="text-xs text-muted-foreground">{tr("Files ·")}{" "}{attachmentRefs.length}
           </span>
           <AttachmentGroup data-testid="task-chat-bubble-attachments">
             {attachmentRefs.map((ref) => {
@@ -432,7 +430,7 @@ function TaskChatBubbleContent({
                     </AttachmentDescription>
                   </AttachmentContent>
                   <AttachmentTrigger
-                    aria-label={`Open ${ref.name}`}
+                    aria-label={tr("Open {{v0}}", { v0: ref.name })}
                     onClick={video ? () => openImage(ref.url) : undefined}
                     render={video ? <button type="button" /> :
                       <a
@@ -458,9 +456,7 @@ function TaskChatBubbleContent({
           className={`mx-1 w-(--sz-calc-7) rounded-md border ${uiStyle("border-amber-500/25 bg-amber-500/5", "border-warning/30 bg-warning-surface")} px-3 py-2 text-xs`}
           data-testid="task-chat-verification-caveats"
         >
-          <p className={uiStyle("font-medium text-amber-800 dark:text-amber-200", "font-medium text-warning")}>
-            Verification caveat
-          </p>
+          <p className={uiStyle("font-medium text-amber-800 dark:text-amber-200", "font-medium text-warning")}>{tr("Verification caveat")}{" "}</p>
           <ul className="mt-1 space-y-1 text-muted-foreground">
             {item.verificationCaveats.map((caveat, index) => (
               <li key={`${caveat.commandOrCheck}:${index}`}>
@@ -481,7 +477,7 @@ function TaskChatBubbleContent({
       {coordinator && recordedTimestamp && attachedTurn ? <span className="px-1 text-(length:--text-micro) text-muted-foreground"><CoordinatorRelativeTime value={recordedTimestamp!} /></span> : null}
       {item.optimistic ? (
         <span className="flex min-h-7 items-center gap-1 px-1 text-(length:--text-micro) text-muted-foreground">
-          <span>{item.optimistic === "queued" ? queuedLabel : "Sending…"}</span>
+          <span>{item.optimistic === "queued" ? queuedLabel : tr("Sending…")}</span>
           {item.optimistic === "queued" ? queuedAction : null}
         </span>
       ) : attachedTurn ? (

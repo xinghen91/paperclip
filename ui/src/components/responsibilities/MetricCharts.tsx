@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { CSSProperties, ReactNode } from "react";
 import type { ResponsibilityMetricView } from "@paperclipai/shared";
 import {
@@ -52,8 +53,8 @@ function ReadingsTable({ metric }: { metric: ChartMetric & Pick<ResponsibilityMe
       <caption>{metric.title}</caption>
       <thead>
         <tr>
-          <th scope="col">{metric.period === "week" ? "Week of" : "Read on"}</th>
-          <th scope="col">Value</th>
+          <th scope="col">{metric.period === "week" ? tr("Week of") : tr("Read on")}</th>
+          <th scope="col">{tr("Value")}</th>
         </tr>
       </thead>
       <tbody>

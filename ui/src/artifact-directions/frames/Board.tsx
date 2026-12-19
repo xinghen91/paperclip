@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DIRECTION_IDS, KIT_META, type DirectionId } from "../kit";
 import { labSearch, type LabTheme, type LabView } from "../lab-state";
@@ -124,7 +125,7 @@ export function Board({ direction, theme, anim }: { direction: DirectionId | "al
     <div className="flex min-h-225 flex-col gap-6 bg-background p-6 text-foreground">
       <header className="flex flex-col gap-1">
         <p className={LABEL}>Contact sheet · {theme}</p>
-        <h1 className="text-lg font-semibold">{direction === "all" ? "All directions" : KIT_META[direction].name}</h1>
+        <h1 className="text-lg font-semibold">{direction === "all" ? tr("All directions") : KIT_META[direction].name}</h1>
       </header>
       {direction === "all" ? <AllBoard theme={theme} anim={anim} /> : <KitBoard direction={direction} theme={theme} anim={anim} />}
     </div>

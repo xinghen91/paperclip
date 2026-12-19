@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -199,7 +200,7 @@ export function TelegramSetup() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't start setup",
+        title: tr("Couldn't start setup"),
         body: describeError(error).body,
         tone: "error",
       }),
@@ -238,7 +239,7 @@ export function TelegramSetup() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't finish setup",
+        title: tr("Couldn't finish setup"),
         body: describeError(error).body,
         tone: "error",
       }),
@@ -316,9 +317,7 @@ export function TelegramSetup() {
   if (resumeEndpointId && resumeQuery.isLoading) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" />
-        Loading Telegram setup…
-      </div>
+        <Loader2 className="size-4 animate-spin" />{tr("Loading Telegram setup…")}{" "}</div>
     );
   }
 
@@ -327,7 +326,7 @@ export function TelegramSetup() {
       <QueryErrorState
         size="page"
         error={resumeQuery.error}
-        action="load this Telegram connection"
+        action={tr("load this Telegram connection")}
         onRetry={resumeView.retry}
         retrying={resumeView.isFetching}
       />
@@ -358,17 +357,12 @@ export function TelegramSetup() {
       {step === 0 && (
         <div className="space-y-5">
           <div>
-            <h1 className="text-xl font-bold">
-              Choose an agent for Telegram
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              This agent is permanent for this Telegram bot connection. Create
-              another Telegram connection to represent a different agent.
-            </p>
+            <h1 className="text-xl font-bold">{tr("Choose an agent for Telegram")}{" "}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{tr("This agent is permanent for this Telegram bot connection. Create another Telegram connection to represent a different agent.")}{" "}</p>
           </div>
           {endpoint ? (
             <Input
-              aria-label="Assigned agent"
+              aria-label={tr("Assigned agent")}
               value={endpoint.assignedAgentName ?? selectedAgent?.name ?? agentId}
               readOnly
             />
@@ -377,8 +371,8 @@ export function TelegramSetup() {
               agents={activeAgents}
               value={agentId}
               onChange={setAgentId}
-              placeholder="Choose an active agent"
-              emptyMessage="No active agents are available."
+              placeholder={tr("Choose an active agent")}
+              emptyMessage={tr("No active agents are available.")}
             />
           )}
           <SetupWizardFooter
@@ -391,9 +385,7 @@ export function TelegramSetup() {
             >
               {createEndpoint.isPending && (
                 <Loader2 className="size-4 animate-spin" />
-              )}
-              Continue
-            </Button>
+              )} {tr("Continue")} </Button>
           </SetupWizardFooter>
         </div>
       )}
@@ -408,8 +400,8 @@ export function TelegramSetup() {
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {repairing
-                ? "Verify this same BotFather bot and refresh its Paperclip transport and command menu. Leave the token blank to reuse the saved token."
-                : "Create a dedicated bot with BotFather, then paste the HTTP API token below."}
+                ? tr("Verify this same BotFather bot and refresh its Paperclip transport and command menu. Leave the token blank to reuse the saved token.")
+                : tr("Create a dedicated bot with BotFather, then paste the HTTP API token below.")}
             </p>
           </div>
 
@@ -420,17 +412,11 @@ export function TelegramSetup() {
             >
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
               <div className="space-y-1">
-                <p className="font-medium text-destructive">
-                  Unsupported public webhook URL
-                </p>
-                <p className="text-muted-foreground">
-                  Telegram webhooks require{" "}
+                <p className="font-medium text-destructive">{tr("Unsupported public webhook URL")}{" "}</p>
+                <p className="text-muted-foreground">{tr("Telegram webhooks require")}{" "}
                   <code className="font-mono">
                     PAPERCLIP_CHAT_WEBHOOK_PUBLIC_URL
-                  </code>{" "}
-                  to use HTTPS on port 443, 80, 88, or 8443. Update that URL, or
-                  unset it to use local long-polling.
-                </p>
+                  </code>{" "}{tr("to use HTTPS on port 443, 80, 88, or 8443. Update that URL, or unset it to use local long-polling.")}{" "}</p>
               </div>
             </div>
           )}
@@ -439,14 +425,8 @@ export function TelegramSetup() {
             <div
               role="status"
               className="rounded-lg border border-border bg-muted/40 p-3.5 text-sm text-muted-foreground"
-            >
-              No public HTTPS webhook URL is configured on this server.
-              Paperclip will connect over{" "}
-              <strong className="text-foreground">
-                Telegram long-polling
-              </strong>{" "}
-              (no tunnel required for local or self-hosted setups).
-            </div>
+            >{tr("No public HTTPS webhook URL is configured on this server. Paperclip will connect over")}{" "}
+              <strong className="text-foreground">{tr("Telegram long-polling")}{" "}</strong>{" "}{tr("(no tunnel required for local or self-hosted setups).")}{" "}</div>
           )}
 
           {setupError && (
@@ -454,7 +434,7 @@ export function TelegramSetup() {
               role="alert"
               className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
             >
-              <p className="font-medium">Connection failed</p>
+              <p className="font-medium">{tr("Connection failed")}</p>
               <p className="mt-1">{setupError}</p>
             </div>
           )}
@@ -466,20 +446,14 @@ export function TelegramSetup() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-4"
-              >
-                Open @BotFather <ExternalLink className="inline size-3" />
-              </a>{" "}
-              in Telegram and send <code className="font-mono">/newbot</code>.
+              >{tr("Open @BotFather")}{" "}<ExternalLink className="inline size-3" />
+              </a>{" "}{tr("in Telegram and send")}{" "}<code className="font-mono">{tr("/newbot")}</code>.
             </li>
             <li>
-              Enter <strong>{agentName}</strong> as the bot display name and
-              choose an available username ending in{" "}
-              <code className="font-mono">bot</code>.
+              Enter <strong>{agentName}</strong>{" "}{tr("as the bot display name and choose an available username ending in")}{" "}
+              <code className="font-mono">{tr("bot")}</code>.
             </li>
-            <li>
-              Copy the <strong>HTTP API token</strong> BotFather replies with
-              and paste it below.
-            </li>
+            <li>{tr("Copy the")}{" "}<strong>{tr("HTTP API token")}</strong>{" "}{tr("BotFather replies with and paste it below.")}{" "}</li>
           </ol>
 
           <div className="space-y-2">
@@ -487,23 +461,18 @@ export function TelegramSetup() {
               <label
                 htmlFor="telegram-bot-token"
                 className="text-sm font-medium"
-              >
-                Bot token
-              </label>
+              >{tr("Bot token")}{" "}</label>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    aria-label="BotFather API token instructions"
+                    aria-label={tr("BotFather API token instructions")}
                     className="inline-flex text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
                   >
                     <CircleHelp className="size-4" />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent className={cn("max-w-xs text-xs", ANALYTICS_MASK_CLASS)}>
-                  In @BotFather, run /newbot (or /mybots → API Token) and copy
-                  the token in the format 123456789:ABCdef...
-                </TooltipContent>
+                <TooltipContent className={cn("max-w-xs text-xs", ANALYTICS_MASK_CLASS)}>{tr("In @BotFather, run /newbot (or /mybots → API Token) and copy the token in the format 123456789:ABCdef...")}{" "}</TooltipContent>
               </Tooltip>
             </div>
             <Input
@@ -513,8 +482,8 @@ export function TelegramSetup() {
               spellCheck={false}
               placeholder={
                 credentialsSaved
-                  ? "Saved — leave blank to keep"
-                  : "123456789:ABCdef..."
+                  ? tr("Saved — leave blank to keep")
+                  : tr("123456789:ABCdef...")
               }
               value={botToken}
               aria-invalid={Boolean(tokenValidation.error) || undefined}
@@ -561,10 +530,10 @@ export function TelegramSetup() {
                 <Loader2 className="size-4 animate-spin" />
               )}
               {canContinueWithSavedCredentials
-                ? "Continue"
+                ? tr("Continue")
                 : repairing || credentialsSaved
-                  ? "Reconnect bot"
-                  : "Connect bot"}
+                  ? tr("Reconnect bot")
+                  : tr("Connect bot")}
             </Button>
           </SetupWizardFooter>
         </div>
@@ -573,13 +542,9 @@ export function TelegramSetup() {
       {step === 2 && endpoint && (
         <div className="space-y-5">
           <div>
-            <h1 className="text-xl font-bold">Set your bot&apos;s avatar</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Optional. Give{" "}
-              {cleanBotUsername ? `@${cleanBotUsername}` : agentName} the same
-              avatar used in Paperclip so it&apos;s easy to recognize in
-              Telegram.
-            </p>
+            <h1 className="text-xl font-bold">{tr("Set your bot's avatar")}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{tr("Optional. Give")}{" "}
+              {cleanBotUsername ? `@${cleanBotUsername}` : agentName}{" "}{tr("the same avatar used in Paperclip so it's easy to recognize in Telegram.")}{" "}</p>
           </div>
           {avatarUrl ? (
             <TelegramAvatarContent
@@ -588,16 +553,11 @@ export function TelegramSetup() {
               avatarUrl={avatarUrl}
             />
           ) : (
-            <p className="text-sm text-muted-foreground">
-              Avatar preview is unavailable for this agent. You can continue to
-              account linking.
-            </p>
+            <p className="text-sm text-muted-foreground">{tr("Avatar preview is unavailable for this agent. You can continue to account linking.")}{" "}</p>
           )}
           <SetupWizardFooter onSaveExit={() => navigate("/apps")}>
-            <Button variant="outline" onClick={handleCompleteAvatarStep}>
-              Skip for now
-            </Button>
-            <Button onClick={handleCompleteAvatarStep}>Continue</Button>
+            <Button variant="outline" onClick={handleCompleteAvatarStep}>{tr("Skip for now")}{" "}</Button>
+            <Button onClick={handleCompleteAvatarStep}>{tr("Continue")}</Button>
           </SetupWizardFooter>
         </div>
       )}
@@ -619,13 +579,8 @@ export function TelegramSetup() {
       {step === 4 && endpoint && (
         <div className="space-y-5">
           <div>
-            <h1 className="text-xl font-bold">
-              Try {agentName} in Telegram
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Optional. Send a quick message to see your agent reply, or finish
-              setup now.
-            </p>
+            <h1 className="text-xl font-bold"> {tr("Try")} {agentName}{" "}{tr("in Telegram")}{" "}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{tr("Optional. Send a quick message to see your agent reply, or finish setup now.")}{" "}</p>
           </div>
 
           <ol className="list-decimal space-y-3 pl-5 text-sm">
@@ -635,16 +590,12 @@ export function TelegramSetup() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-4"
-              >
-                Open{" "}
-                {cleanBotUsername ? `@${cleanBotUsername}` : "your bot"} in
-                Telegram <ExternalLink className="inline size-3" />
+              > {tr("Open")}{" "}
+                {cleanBotUsername ? `@${cleanBotUsername}` : tr("your bot")}{" "}{tr("in Telegram")}{" "}<ExternalLink className="inline size-3" />
               </a>
               .
             </li>
-            <li>
-              Send a direct message:
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
+            <li>{tr("Send a direct message:")}{" "}<div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
                 <code className="text-sm">{starterMessage}</code>
                 <Button
                   size="sm"
@@ -660,27 +611,18 @@ export function TelegramSetup() {
                   }}
                 >
                   <Copy className="size-4" />
-                  {starterCopied ? "Copied" : "Copy message"}
+                  {starterCopied ? tr("Copied") : tr("Copy message")}
                 </Button>
               </div>
               {starterCopyError && (
-                <p role="alert" className="mt-1 text-sm text-destructive">
-                  Couldn&apos;t copy the message. Select and copy it above.
-                </p>
+                <p role="alert" className="mt-1 text-sm text-destructive">{tr("Couldn't copy the message. Select and copy it above.")}{" "}</p>
               )}
             </li>
-            <li>
-              To talk in a group or forum later, add{" "}
+            <li>{tr("To talk in a group or forum later, add")}{" "}
               <strong>
-                {cleanBotUsername ? `@${cleanBotUsername}` : "the bot"}
-              </strong>{" "}
-              to the chat, enable it in Allowed Chats &amp; Groups, and start
-              work with{" "}
-              <code className="font-mono">
-                /task@{cleanBotUsername ?? "bot_username"} &lt;request&gt;
-              </code>{" "}
-              or reply directly to a bot message.
-            </li>
+                {cleanBotUsername ? `@${cleanBotUsername}` : tr("the bot")}
+              </strong>{" "}{tr("to the chat, enable it in Allowed Chats & Groups, and start work with")}{" "}
+              <code className="font-mono"> {tr("/task@")}{cleanBotUsername ?? tr("bot_username")} {tr("<request>")} </code>{" "}{tr("or reply directly to a bot message.")}{" "}</li>
           </ol>
 
           {setupAlreadyComplete || testStatusQuery.data?.messageReceivedAt ? (
@@ -691,8 +633,8 @@ export function TelegramSetup() {
               <CheckCircle2 className="size-4 shrink-0 text-(--status-task-done)" />
               <span>
                 {setupAlreadyComplete
-                  ? "This Telegram connection is active and ready to use."
-                  : "Message received from your Telegram account. Your connection is working."}
+                  ? tr("This Telegram connection is active and ready to use.")
+                  : tr("Message received from your Telegram account. Your connection is working.")}
               </span>
             </div>
           ) : (
@@ -700,10 +642,7 @@ export function TelegramSetup() {
               role="status"
               className="flex items-center gap-2 text-sm text-muted-foreground"
             >
-              <Loader2 className="size-4 animate-spin" />
-              Listening for your first Telegram message… (you can finish setup
-              at any time)
-            </p>
+              <Loader2 className="size-4 animate-spin" />{tr("Listening for your first Telegram message… (you can finish setup at any time)")}{" "}</p>
           )}
 
           <SetupWizardFooter
@@ -716,9 +655,7 @@ export function TelegramSetup() {
             >
               {finishSetupMutation.isPending && (
                 <Loader2 className="size-4 animate-spin" />
-              )}
-              Finish setup
-            </Button>
+              )}{tr("Finish setup")}{" "}</Button>
           </SetupWizardFooter>
         </div>
       )}

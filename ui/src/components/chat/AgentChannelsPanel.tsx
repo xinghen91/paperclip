@@ -9,6 +9,7 @@ import { useChatConnectorsEnabled, chatProviderVisible } from "@/hooks/useChatCo
 import { cn } from "@/lib/utils";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
+import { tr } from "@/i18n";
 const providerNames: Record<ChatProvider, string> = {
   speko: "Speko",
   slack: "Slackbot",
@@ -41,28 +42,22 @@ export function AgentChannelsPanel({
     <section className="max-w-3xl space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Channels</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Chat and email identities connected to this agent.
-          </p>
+          <h2 className="text-lg font-semibold">{tr("Channels")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{tr("Chat and email identities connected to this agent.")}{" "}</p>
         </div>
         <Button asChild size="sm">
           <Link to={`/apps?chatAgentId=${encodeURIComponent(agentId)}`}>
-            <MessageSquarePlus />
-            Connect a channel
-          </Link>
+            <MessageSquarePlus />{tr("Connect a channel")}{" "}</Link>
         </Button>
       </div>
       {query.isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading channels…</p>
+        <p className="text-sm text-muted-foreground">{tr("Loading channels…")}</p>
       ) : endpoints.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border p-5">
-          <p className="text-sm font-medium">No channels connected</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Connect an agent identity from Connectors.
-          </p>
+          <p className="text-sm font-medium">{tr("No channels connected")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{tr("Connect an agent identity from Connectors.")}{" "}</p>
           <Button asChild className="mt-3" variant="outline" size="sm">
-            <Link to="/apps">Open Connectors</Link>
+            <Link to="/apps">{tr("Open Connectors")}</Link>
           </Button>
         </div>
       ) : (
@@ -84,8 +79,7 @@ export function AgentChannelsPanel({
               </div>
               <Badge variant="outline">{endpoint.status.replace(/[_-]/g, " ")}</Badge>
               <Button asChild size="sm" variant="outline">
-                <Link to={`/apps/chat/${endpoint.id}/settings`}>
-                  Open connection <ExternalLink />
+                <Link to={`/apps/chat/${endpoint.id}/settings`}>{tr("Open connection")}{" "}<ExternalLink />
                 </Link>
               </Button>
             </div>

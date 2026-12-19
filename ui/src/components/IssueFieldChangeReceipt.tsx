@@ -6,6 +6,7 @@ import {
 } from "../lib/issue-change-receipt";
 import { cn } from "../lib/utils";
 
+import { tr } from "@/i18n";
 /**
  * Field-level audit receipt under an `issue.updated` row in the activity stream
  * (the open cross-task write design (audit) — Dotta's hard requirement).
@@ -65,9 +66,7 @@ export function IssueFieldChangeReceipt({
                 {/* Long text is stored as a preview, so the receipt says so
                     rather than implying the whole value is shown. */}
                 {row.truncated ? (
-                  <span className="text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-                    preview
-                  </span>
+                  <span className="text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-muted-foreground"> {tr("preview")} </span>
                 ) : null}
               </dd>
             </div>
@@ -88,8 +87,7 @@ export function IssueFieldChangeReceipt({
               for <span className="text-foreground">{responsibleUserName}</span>
               {" · "}
             </>
-          ) : null}
-          authorized by {reason}
+          ) : null}{tr("authorized by")}{" "}{reason}
         </p>
       ) : null}
     </div>

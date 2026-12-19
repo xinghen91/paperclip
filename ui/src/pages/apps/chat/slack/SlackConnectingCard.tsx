@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
 
+import { tr } from "@/i18n";
 export function slackConnectingLabel({
   busy,
   needsAuthorization,
@@ -72,7 +73,7 @@ export function SlackConnectingCard({
             <span className="slack-connecting-ellipsis-dot slack-connecting-ellipsis-dot-3">.</span>
           </span>
         </h2>
-        <p className="text-xs text-muted-foreground">Please don&apos;t close this window</p>
+        <p className="text-xs text-muted-foreground">{tr("Please don't close this window")}</p>
       </div>
     </Card>
   );

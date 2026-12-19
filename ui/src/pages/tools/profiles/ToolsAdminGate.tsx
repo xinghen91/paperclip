@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ShieldAlert } from "lucide-react";
@@ -25,14 +26,14 @@ export function ToolsAdminGate({ children }: { children: ReactNode }) {
   const view = useQueryView(boardAccess);
 
   if (boardAccess.isLoading || view.kind === "reconnecting") {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">Loading…</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">{tr("Loading…")}</div>;
   }
   if (view.kind === "error" && view.errorKind !== "forbidden") {
     return (
       <div className="mx-auto max-w-xl py-10">
         <QueryErrorState
           error={boardAccess.error}
-          action="check your access"
+          action={tr("check your access")}
           onRetry={view.retry}
           retrying={view.isFetching}
         />
@@ -56,14 +57,10 @@ export function ToolsAdminGate({ children }: { children: ReactNode }) {
         <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-6">
           <div className="flex items-center gap-2 text-foreground">
             <ShieldAlert className="h-5 w-5 text-muted-foreground" />
-            <h1 className="text-lg font-semibold">Access profiles require editing access</h1>
+            <h1 className="text-lg font-semibold">{tr("Access profiles require editing access")}</h1>
           </div>
-          <p className="text-sm text-muted-foreground">
-            Access profiles decide which tools your agents can use. Ask a company editor to set these up, or
-            head back to{" "}
-            <Link to="/apps" className="font-medium text-primary hover:underline">
-              your apps
-            </Link>
+          <p className="text-sm text-muted-foreground">{tr("Access profiles decide which tools your agents can use. Ask a company editor to set these up, or head back to")}{" "}
+            <Link to="/apps" className="font-medium text-primary hover:underline">{tr("your apps")}{" "}</Link>
             .
           </p>
         </div>

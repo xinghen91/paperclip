@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useState } from "react";
 import { AlertTriangle, RotateCcw, TimerReset } from "lucide-react";
@@ -72,11 +73,9 @@ export function DevRestartBanner({ devServer }: { devServer?: DevServerHealthSta
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-(--tracking-caps)">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-            <span>Restart Required</span>
+            <span>{tr("Restart Required")}</span>
             {devServer.autoRestartEnabled ? (
-              <Badge variant="ghost" className={uiStyle("bg-amber-900/10 text-(length:--text-nano) tracking-(--tracking-eyebrow) dark:bg-amber-100/10", "bg-warning-surface text-(length:--text-nano) tracking-(--tracking-eyebrow)")}>
-                Auto-Restart On
-              </Badge>
+              <Badge variant="ghost" className={uiStyle("bg-amber-900/10 text-(length:--text-nano) tracking-(--tracking-eyebrow) dark:bg-amber-100/10", "bg-warning-surface text-(length:--text-nano) tracking-(--tracking-eyebrow)")}>{tr("Auto-Restart On")}{" "}</Badge>
             ) : null}
           </div>
           <p className="mt-1 text-sm">
@@ -85,14 +84,12 @@ export function DevRestartBanner({ devServer }: { devServer?: DevServerHealthSta
           </p>
           <div className={`mt-2 flex flex-wrap items-center gap-2 text-xs ${uiStyle("text-amber-900/80 dark:text-amber-100/75", "text-warning")}`}>
             {sample.length > 0 ? (
-              <span>
-                Changed: {sample.join(", ")}
+              <span>{tr("Changed:")}{" "}{sample.join(", ")}
                 {devServer.changedPathCount > sample.length ? ` +${devServer.changedPathCount - sample.length} more` : ""}
               </span>
             ) : null}
             {devServer.pendingMigrations.length > 0 ? (
-              <span>
-                Pending migrations: {devServer.pendingMigrations.slice(0, 2).join(", ")}
+              <span>{tr("Pending migrations:")}{" "}{devServer.pendingMigrations.slice(0, 2).join(", ")}
                 {devServer.pendingMigrations.length > 2 ? ` +${devServer.pendingMigrations.length - 2} more` : ""}
               </span>
             ) : null}
@@ -103,17 +100,17 @@ export function DevRestartBanner({ devServer }: { devServer?: DevServerHealthSta
           {devServer.waitingForIdle ? (
             <div className={`inline-flex items-center gap-2 rounded-full ${uiStyle("bg-amber-900/10 px-3 py-1.5 dark:bg-amber-100/10", "bg-warning-surface px-3 py-1.5")}`}>
               <TimerReset className="h-3.5 w-3.5" />
-              <span>Waiting for {activeRunLabel} to finish</span>
+              <span>{tr("Waiting for")}{" "}{activeRunLabel}{" "}{tr("to finish")}</span>
             </div>
           ) : devServer.autoRestartEnabled ? (
             <div className={`inline-flex items-center gap-2 rounded-full ${uiStyle("bg-amber-900/10 px-3 py-1.5 dark:bg-amber-100/10", "bg-warning-surface px-3 py-1.5")}`}>
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Auto-restart will trigger when the instance is idle</span>
+              <span>{tr("Auto-restart will trigger when the instance is idle")}</span>
             </div>
           ) : (
             <div className={`inline-flex items-center gap-2 rounded-full ${uiStyle("bg-amber-900/10 px-3 py-1.5 dark:bg-amber-100/10", "bg-warning-surface px-3 py-1.5")}`}>
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Restart <code>pnpm dev:once</code> after the active work is safe to interrupt</span>
+              <span>{tr("Restart")} <code>{tr("pnpm dev:once")}</code>{" "}{tr("after the active work is safe to interrupt")}</span>
             </div>
           )}
           <button
@@ -125,7 +122,7 @@ export function DevRestartBanner({ devServer }: { devServer?: DevServerHealthSta
             disabled={restartPending}
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>{restartPending ? "Restart requested" : "Restart now"}</span>
+            <span>{restartPending ? tr("Restart requested") : tr("Restart now")}</span>
           </button>
         </div>
       </div>

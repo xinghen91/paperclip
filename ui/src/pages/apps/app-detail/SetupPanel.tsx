@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
@@ -40,10 +41,10 @@ export function SetupPanel({
   return (
     <div className="space-y-10">
       {identities}
-      <SetupLinkSection title="Agents" summary={agentsSummary} onClick={onOpenPermissions} />
+      <SetupLinkSection title={tr("Agents")} summary={agentsSummary} onClick={onOpenPermissions} />
       <SetupLinkSection
-        title="Actions"
-        summary={permissionsLoading ? "Loading permissions…" : permissionsSummary ?? "Manage permissions"}
+        title={tr("Actions")}
+        summary={permissionsLoading ? tr("Loading permissions…") : permissionsSummary ?? tr("Manage permissions")}
         onClick={onOpenPermissions}
       />
       {appDefinitionSlug(galleryEntry) === "google-sheets" && (
@@ -124,10 +125,8 @@ function PostHogConfigurationSection({ connection }: { connection: ToolConnectio
   ];
   return (
     <section>
-      <h2 className="text-sm font-bold text-foreground">PostHog access scope</h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">
-        PostHog uses its normal account defaults unless you narrow the optional controls below.
-      </p>
+      <h2 className="text-sm font-bold text-foreground">{tr("PostHog access scope")}</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">{tr("PostHog uses its normal account defaults unless you narrow the optional controls below.")}{" "}</p>
       <dl className="mt-4 divide-y divide-border">
         {rows.map(([label, value]) => (
           <div key={label} className="grid gap-1 py-2 sm:grid-cols-3 sm:gap-4">
@@ -167,15 +166,13 @@ function GoogleSheetsAllowlistSection({
   return (
     <section>
       <div>
-        <h2 className="text-sm font-bold text-foreground">Sheets agents can use</h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Agents can only use the sheets listed here.
-        </p>
+        <h2 className="text-sm font-bold text-foreground">{tr("Sheets agents can use")}</h2>
+        <p className="mt-0.5 text-sm text-muted-foreground">{tr("Agents can only use the sheets listed here.")}{" "}</p>
       </div>
 
       <div className="mt-4 space-y-2">
         {ids.length === 0 ? (
-          <div className="text-sm text-muted-foreground">No sheets are connected yet.</div>
+          <div className="text-sm text-muted-foreground">{tr("No sheets are connected yet.")}</div>
         ) : (
           ids.map((id) => {
             const sheetUrl = googleSheetsUrlForId(id);
@@ -187,12 +184,12 @@ function GoogleSheetsAllowlistSection({
                   rel="noreferrer"
                   className="min-w-0 flex-1 text-sm font-medium text-foreground underline-offset-2 hover:underline"
                 >
-                  <span className="block truncate">Open sheet</span>
+                  <span className="block truncate">{tr("Open sheet")}</span>
                   <span className="block truncate font-mono text-xs font-normal text-muted-foreground">
                     {sheetUrl}
                   </span>
                   <span className="block truncate font-mono text-(length:--text-micro) font-normal text-muted-foreground/80">
-                    ID: {id}
+                    {tr("ID:")} {id}
                   </span>
                 </a>
                 <Button
@@ -202,9 +199,7 @@ function GoogleSheetsAllowlistSection({
                   disabled={disabled || ids.length <= 1}
                   title={ids.length <= 1 ? "Add another sheet before removing this one." : undefined}
                   onClick={() => saveIds(ids.filter((current) => current !== id))}
-                >
-                  Remove
-                </Button>
+                > {tr("Remove")} </Button>
               </div>
             );
           })
@@ -218,7 +213,7 @@ function GoogleSheetsAllowlistSection({
             setDraft(event.target.value);
             setError(null);
           }}
-          placeholder="https://docs.google.com/spreadsheets/d/..."
+          placeholder={tr("https://docs.google.com/spreadsheets/d/...")}
           className="h-10"
         />
         <Button
@@ -238,9 +233,7 @@ function GoogleSheetsAllowlistSection({
             saveIds(Array.from(new Set([...ids, ...parsed.ids])));
             setDraft("");
           }}
-        >
-          Add sheet
-        </Button>
+        >{tr("Add sheet")}{" "}</Button>
       </div>
       {error && <div className="mt-2 text-xs text-destructive">{error}</div>}
     </section>
@@ -264,12 +257,9 @@ export function QuarantinedActionsReview({
     <section className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className={uiStyle("text-sm font-semibold text-amber-800 dark:text-amber-200", "text-sm font-semibold text-warning")}>
-            Review {count} new {count === 1 ? "action" : "actions"}
+          <div className={uiStyle("text-sm font-semibold text-amber-800 dark:text-amber-200", "text-sm font-semibold text-warning")}> {tr("Review")} {count} {tr("new")} {count === 1 ? tr("action") : tr("actions")}
           </div>
-          <p className={uiStyle("mt-1 text-xs text-amber-700 dark:text-amber-300", "mt-1 text-xs text-warning")}>
-            Turn on the actions agents may use. Anything left off stays blocked when you save.
-          </p>
+          <p className={uiStyle("mt-1 text-xs text-amber-700 dark:text-amber-300", "mt-1 text-xs text-warning")}>{tr("Turn on the actions agents may use. Anything left off stays blocked when you save.")}{" "}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -277,17 +267,13 @@ export function QuarantinedActionsReview({
             className={`text-xs font-medium ${uiStyle("text-amber-800 hover:text-amber-950 dark:text-amber-200 dark:hover:text-amber-50", "text-warning hover:text-foreground")}`}
             disabled={disabled}
             onClick={() => setEnabledIds(new Set(entries.map((entry) => entry.id)))}
-          >
-            Turn all on
-          </button>
+          >{tr("Turn all on")}{" "}</button>
           <button
             type="button"
             className={`text-xs font-medium ${uiStyle("text-amber-800 hover:text-amber-950 dark:text-amber-200 dark:hover:text-amber-50", "text-warning hover:text-foreground")}`}
             disabled={disabled}
             onClick={() => setEnabledIds(new Set())}
-          >
-            Turn all off
-          </button>
+          >{tr("Turn all off")}{" "}</button>
         </div>
       </div>
       <div className="divide-y divide-border">
@@ -303,7 +289,7 @@ export function QuarantinedActionsReview({
                 )}
               </div>
               <ToggleSwitch
-                aria-label={`${label} allowed`}
+                aria-label={tr("{{v0}} allowed", { v0: label })}
                 checked={enabled}
                 disabled={disabled}
                 onCheckedChange={(next) => {
@@ -320,16 +306,13 @@ export function QuarantinedActionsReview({
         })}
       </div>
       {visibleLimit < count ? (
-        <Button type="button" variant="outline" size="sm" onClick={() => setVisibleLimit(limit => limit + ACTION_PAGE_SIZE)}>
-          Show more new actions
-        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => setVisibleLimit(limit => limit + ACTION_PAGE_SIZE)}>{tr("Show more new actions")}{" "}</Button>
       ) : null}
       <div className="flex items-center justify-between gap-3">
         <span className={uiStyle("text-xs text-amber-700 dark:text-amber-300", "text-xs text-warning")}>
-          {selectedIds.length} of {count} will be on
-        </span>
+          {selectedIds.length} {tr("of")} {count}{" "}{tr("will be on")}{" "}</span>
         <Button size="sm" disabled={disabled} onClick={() => onSubmit(selectedIds)}>
-          {disabled ? "Saving…" : "Save choices"}
+          {disabled ? tr("Saving…") : tr("Save choices")}
         </Button>
       </div>
     </section>

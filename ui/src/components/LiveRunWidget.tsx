@@ -14,6 +14,7 @@ import { StatusBadge } from "./StatusBadge";
 import { useLiveRunTranscripts } from "./transcript/useLiveRunTranscripts";
 import { readFromIssueChatBootstrap } from "@/lib/issue-chat-bootstrap";
 
+import { tr } from "@/i18n";
 interface LiveRunWidgetProps {
   issueId: string;
   companyId?: string | null;
@@ -115,12 +116,8 @@ export function LiveRunWidget({ issueId, companyId }: LiveRunWidgetProps) {
   return (
     <div className={`overflow-hidden rounded-xl border ${uiStyle("border-blue-500/25", "border-info/30")} bg-background/80 shadow-(--shadow-extract-11)`}>
       <div className={uiStyle("border-b border-border/60 bg-blue-500/[0.04] px-4 py-3", "border-b border-border/60 bg-info-surface px-4 py-3")}>
-        <div className={`text-xs font-semibold uppercase tracking-(--tracking-caps) ${uiStyle("text-blue-700 dark:text-blue-300", "text-info")}`}>
-          Live Runs
-        </div>
-        <div className="mt-1 text-xs text-muted-foreground">
-          Uses the shared chat-style run surface from task activity.
-        </div>
+        <div className={`text-xs font-semibold uppercase tracking-(--tracking-caps) ${uiStyle("text-blue-700 dark:text-blue-300", "text-info")}`}>{tr("Live Runs")}{" "}</div>
+        <div className="mt-1 text-xs text-muted-foreground">{tr("Uses the shared chat-style run surface from task activity.")}{" "}</div>
       </div>
 
       <div className="divide-y divide-border/60">
@@ -160,9 +157,7 @@ export function LiveRunWidget({ issueId, companyId }: LiveRunWidgetProps) {
                   <Link
                     to={`/agents/${run.agentId}/runs/${run.id}`}
                     className={`inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/70 px-2.5 py-1 text-(length:--text-micro) font-medium ${uiStyle("text-blue-700 transition-colors hover:border-blue-500/30 hover:text-blue-600 dark:text-blue-300", "text-info transition-colors hover:border-info/50 hover:text-foreground")}`}
-                  >
-                    Open run
-                    <ExternalLink className="h-3 w-3" />
+                  >{tr("Open run")}{" "}<ExternalLink className="h-3 w-3" />
                   </Link>
                 </div>
               </div>

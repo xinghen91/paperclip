@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { bindAccount } from "@/lib/account-scope";
 import { connectionIntentsApi } from "@/api/connection-intents";
 import { useEffect, useRef, useState } from "react";
@@ -325,8 +326,8 @@ export function RemoteMcpProductionSetup({ providerId, connection, host = "page"
     }} />;
   // Saved access already loaded stays in place through a transient refetch failure.
   if (connection && !installs.data) return <div className="space-y-3 p-8">{installsView.kind === "error"
-    ? <QueryErrorState error={installs.error} action="load saved access" onRetry={installsView.retry} retrying={installsView.isFetching} />
-    : <p>Loading saved access…</p>}</div>;
+    ? <QueryErrorState error={installs.error} action={tr("load saved access")} onRetry={installsView.retry} retrying={installsView.isFetching} />
+    : <p>{tr("Loading saved access…")}</p>}</div>;
   // Header Cancel abandons unsaved input, including invalid URLs. The separate
   // Save & exit action persists a resumable draft through actions.saveExit.
   return <RemoteMcpConnectionSetup companyId={selectedCompanyId!} onCancel={onCancel ?? (() => navigate("/apps"))} upstreamServiceName={upstreamServiceName} host={host} lockedAgentId={requestedAgentId} authorizationUrl={authorizationUrl.current} provider={provider} connectionId={savedConnection.current?.id ?? ""} fixedGrantKind={savedConnection.current ? savedConnection.current.credentialPolicy === "per_user" ? "user" : "organization" : undefined} state={state} actions={actions} agents={agents.data ?? []} />;

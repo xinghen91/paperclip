@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useAuthorizationWindow } from "@/hooks/useAuthorizationWindow";
 import { useQueryView } from "@/components/QueryView";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
@@ -136,7 +137,7 @@ export function ManagedSlackSetup({ endpoint, agent, disabled, saveDetails, onSa
     {authorizationWindow.fallback}
     {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
     {busy || choices.isPending || creating ? <SlackConnectingCard agent={resolvedAgent} label={connectingLabel} />
-      : !choices.data?.managedAvailable ? <p className="text-sm">Managed Slack setup is unavailable. Try again later.</p>
+      : !choices.data?.managedAvailable ? <p className="text-sm">{tr("Managed Slack setup is unavailable. Try again later.")}</p>
       : reconnectWorkspace || workspaces.length === 0 ? null : <Card className="mx-auto flex w-full max-w-md flex-col items-center gap-6 px-8 py-10 text-center">
         <div className="flex items-center justify-center gap-4">
           <div className={cn("flex size-16 items-center justify-center rounded-2xl border border-border bg-muted/40", ANALYTICS_MASK_CLASS)}>
@@ -148,25 +149,25 @@ export function ManagedSlackSetup({ endpoint, agent, disabled, saveDetails, onSa
           </div>
         </div>
         {workspaces.length === 1 && <div className="w-full min-w-0 space-y-2">
-          <h2 className={cn("break-words text-xl font-semibold tracking-tight", ANALYTICS_MASK_CLASS)}>Add {endpoint.assignedAgentName} to {workspaces[0]!.workspaceName}</h2>
-          {!started && <p className="text-sm text-muted-foreground">Not what you want?{" "}<Button variant="link" className="h-auto p-0 align-baseline font-medium" disabled={busy} onClick={() => void run(authorize)}>Pick another workspace</Button></p>}
+          <h2 className={cn("break-words text-xl font-semibold tracking-tight", ANALYTICS_MASK_CLASS)}>{tr("Add")} {endpoint.assignedAgentName} {tr("to")} {workspaces[0]!.workspaceName}</h2>
+          {!started && <p className="text-sm text-muted-foreground">{tr("Not what you want?")}{" "}<Button variant="link" className="h-auto p-0 align-baseline font-medium" disabled={busy} onClick={() => void run(authorize)}>{tr("Pick another workspace")}</Button></p>}
         </div>}
         {workspaces.length > 1 && <div className="w-full min-w-0 space-y-3">
-          <h2 className={cn("break-words text-xl font-semibold tracking-tight", ANALYTICS_MASK_CLASS)}>Add {endpoint.assignedAgentName} to Slack</h2>
+          <h2 className={cn("break-words text-xl font-semibold tracking-tight", ANALYTICS_MASK_CLASS)}>{tr("Add")} {endpoint.assignedAgentName}{" "}{tr("to Slack")}</h2>
           <Select value={grantId ?? ""} onValueChange={setSelectedGrant} disabled={busy || started}>
-            <SelectTrigger className={cn("w-full", ANALYTICS_MASK_CLASS)} aria-label="Slack workspace"><SelectValue placeholder="Choose a Slack workspace" /></SelectTrigger>
+            <SelectTrigger className={cn("w-full", ANALYTICS_MASK_CLASS)} aria-label={tr("Slack workspace")}><SelectValue placeholder={tr("Choose a Slack workspace")} /></SelectTrigger>
             <SelectContent className={ANALYTICS_MASK_CLASS}>{workspaces.map(workspace => <SelectItem key={workspace.grantId} value={workspace.grantId}>{workspace.workspaceName}</SelectItem>)}</SelectContent>
           </Select>
-          {!started && <p className="text-sm text-muted-foreground">Not what you want?{" "}<Button variant="link" className="h-auto p-0 align-baseline font-medium" disabled={busy} onClick={() => void run(authorize)}>Pick another workspace</Button></p>}
+          {!started && <p className="text-sm text-muted-foreground">{tr("Not what you want?")}{" "}<Button variant="link" className="h-auto p-0 align-baseline font-medium" disabled={busy} onClick={() => void run(authorize)}>{tr("Pick another workspace")}</Button></p>}
         </div>}
       </Card>}
     {uncertain && <div className="space-y-3 text-sm">
-      <a className="underline underline-offset-4" href={registration?.managementUrl ?? "https://api.slack.com/apps"} target="_blank" rel="noopener noreferrer">Open Slack app settings</a>
-      <label className="flex items-center gap-2"><Checkbox checked={confirmed} onCheckedChange={value => setConfirmed(value === true)} disabled={busy} />I checked Slack and no app was created. Create a new app.</label>
+      <a className="underline underline-offset-4" href={registration?.managementUrl ?? "https://api.slack.com/apps"} target="_blank" rel="noopener noreferrer">{tr("Open Slack app settings")}</a>
+      <label className="flex items-center gap-2"><Checkbox checked={confirmed} onCheckedChange={value => setConfirmed(value === true)} disabled={busy} />{tr("I checked Slack and no app was created. Create a new app.")}</label>
     </div>}
     <SetupWizardFooter onSaveExit={onSaveExit} disabled={busy}>
-      {(choicesView.kind === "error") || !choices.isPending && !choices.data?.managedAvailable ? <Button disabled={busy || choices.isFetching} onClick={() => void choices.refetch()}>Retry</Button> : <Button disabled={busy || disabled || creating || choices.isPending || !choices.data?.managedAvailable || (workspaces.length > 1 && !grantId && !reconnectWorkspace) || (uncertain && !confirmed)} onClick={() => void run(connect)}>
-        {busy && <Loader2 className="size-4 animate-spin" />}{reconnectWorkspace ? "Reconnect Slack workspace" : registration?.status === "credentials_saved" && registration.errorCode === "slack_configuration_incomplete" ? "Retry connecting" : registration?.appId ? "Continue in Slack" : "Continue"}
+      {(choicesView.kind === "error") || !choices.isPending && !choices.data?.managedAvailable ? <Button disabled={busy || choices.isFetching} onClick={() => void choices.refetch()}>{tr("Retry")}</Button> : <Button disabled={busy || disabled || creating || choices.isPending || !choices.data?.managedAvailable || (workspaces.length > 1 && !grantId && !reconnectWorkspace) || (uncertain && !confirmed)} onClick={() => void run(connect)}>
+        {busy && <Loader2 className="size-4 animate-spin" />}{reconnectWorkspace ? tr("Reconnect Slack workspace") : registration?.status === "credentials_saved" && registration.errorCode === "slack_configuration_incomplete" ? tr("Retry connecting") : registration?.appId ? tr("Continue in Slack") : tr("Continue")}
       </Button>}
     </SetupWizardFooter>
   </div>;

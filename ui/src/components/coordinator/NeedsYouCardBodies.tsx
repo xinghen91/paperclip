@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import type { ReactNode } from "react";
 import { FileText, TriangleAlert } from "lucide-react";
@@ -74,7 +75,7 @@ export function ReviewTaskCardBody({ item, companyId, agentMap, userLabelMap, le
     </NeedsYouPanel>
     {footerContext}
     <DecisionCardFooter leading={leading}>
-      {href ? <OpenButton href={href} onOpen={onOpen}>Open task</OpenButton> : null}
+      {href ? <OpenButton href={href} onOpen={onOpen}>{tr("Open task")}</OpenButton> : null}
     </DecisionCardFooter>
   </>;
 }
@@ -107,7 +108,7 @@ export function BlockedTaskCardBody({ item, companyId, agentMap, userLabelMap, l
   const panel = <NeedsYouPanel>
     {/* Without a separate blocker the task is the footer's, so the row only says its state (IA4). */}
     {blocking ? <NeedsYouPanelRow icon={<FileText />} title={taskLine(blocking)} meta={meta}
-      href={href ?? undefined} onOpen={href && onOpen ? () => onOpen(href) : undefined} /> : <NeedsYouPanelRow icon={<FileText />} title={meta ?? "Blocked"} />}
+      href={href ?? undefined} onOpen={href && onOpen ? () => onOpen(href) : undefined} /> : <NeedsYouPanelRow icon={<FileText />} title={meta ?? tr("Blocked")} />}
     {note ? <NeedsYouPanelNote>{note}</NeedsYouPanelNote> : null}
   </NeedsYouPanel>;
   if (stalledReview) {
@@ -121,7 +122,7 @@ export function BlockedTaskCardBody({ item, companyId, agentMap, userLabelMap, l
     {panel}
     {footerContext}
     <DecisionCardFooter leading={leading}>
-      {href ? <OpenButton href={href} onOpen={onOpen}>{blockingHref ? "Open blocking task" : "Open task"}</OpenButton> : null}
+      {href ? <OpenButton href={href} onOpen={onOpen}>{blockingHref ? tr("Open blocking task") : tr("Open task")}</OpenButton> : null}
     </DecisionCardFooter>
   </>;
 }
@@ -152,11 +153,11 @@ export function RecoveryCardBody({ item, leading, footerContext, onOpen }: Needs
     <NeedsYouPanel>
       <NeedsYouPanelRow icon={<TriangleAlert className={uiStyle("text-amber-600 dark:text-amber-300", "text-warning")} />} title={title} />
       {/* The ask above is the recovery's next action; this says where it is done. */}
-      <NeedsYouPanelNote>Resolve, reassign or cancel it in the recovery control on the task.</NeedsYouPanelNote>
+      <NeedsYouPanelNote>{tr("Resolve, reassign or cancel it in the recovery control on the task.")}</NeedsYouPanelNote>
     </NeedsYouPanel>
     {footerContext}
     <DecisionCardFooter leading={leading}>
-      {href ? <OpenButton href={href} onOpen={onOpen}>Open recovery</OpenButton> : null}
+      {href ? <OpenButton href={href} onOpen={onOpen}>{tr("Open recovery")}</OpenButton> : null}
     </DecisionCardFooter>
   </>;
 }

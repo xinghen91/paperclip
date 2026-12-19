@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ResponsibilityArea, ResponsibilityWithRollup } from "@paperclipai/shared";
@@ -79,25 +80,25 @@ export function QuickAddResponsibilityDialog({
       <DialogContent className="sm:max-w-lg" aria-describedby={undefined}>
         <form className="flex flex-col gap-5" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>New responsibility</DialogTitle>
+            <DialogTitle>{tr("New responsibility")}</DialogTitle>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">What must be true?</span>
+            <span className="font-medium text-foreground">{tr("What must be true?")}</span>
             <Textarea
               autoFocus
               rows={2}
               value={text}
               maxLength={200}
-              placeholder="e.g. Every customer question gets an answer within a day."
+              placeholder={tr("e.g. Every customer question gets an answer within a day.")}
               onChange={(event) => setText(event.target.value)}
               onKeyDown={onKeyDown}
             />
           </label>
           {areas.length > 0 ? (
             <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium text-foreground">Area</span>
+              <span className="font-medium text-foreground">{tr("Area")}</span>
               <NativeSelect value={areaId} onChange={(event) => setAreaChoice(event.target.value)}>
-                <option value={NO_AREA}>No area</option>
+                <option value={NO_AREA}>{tr("No area")}</option>
                 {areas.map((area) => (
                   <option key={area.id} value={area.id}>{area.title}</option>
                 ))}
@@ -105,16 +106,13 @@ export function QuickAddResponsibilityDialog({
             </label>
           ) : null}
           {create.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              Couldn’t add the responsibility. {describeError(create.error).body}
+            <p role="alert" className="text-sm text-destructive">{tr("Couldn’t add the responsibility.")}{" "}{describeError(create.error).body}
             </p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}> {tr("Cancel")} </Button>
             <Button type="submit" disabled={!sentence || create.isPending}>
-              {create.isPending ? "Adding…" : "Add responsibility"}
+              {create.isPending ? tr("Adding…") : tr("Add responsibility")}
             </Button>
           </DialogFooter>
         </form>

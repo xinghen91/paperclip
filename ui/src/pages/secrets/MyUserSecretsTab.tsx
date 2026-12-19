@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CompanySecret } from "@paperclipai/shared";
@@ -41,11 +42,11 @@ export function MyUserSecretsTab({ companyId }: { companyId: string }) {
     mutationFn: (secret: CompanySecret) => secretsApi.removeMyUserSecret(companyId, secret.id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.secrets.myUserSecrets(companyId) });
-      pushToast({ title: "Your value was removed", tone: "info" });
+      pushToast({ title: tr("Your value was removed"), tone: "info" });
     },
     onError: (err) =>
       pushToast({
-        title: "Couldn't remove your value",
+        title: tr("Couldn't remove your value"),
         body: describeError(err).body,
         tone: "error",
       }),
@@ -60,13 +61,15 @@ export function MyUserSecretsTab({ companyId }: { companyId: string }) {
   );
 
   return (
-    <section aria-label="My secrets" className="flex flex-1 flex-col gap-4">
+    <section aria-label={tr("My secrets")} className="flex flex-1 flex-col gap-4">
       <p className="max-w-xl text-sm text-muted-foreground">
-        Values only you provide. Agents use them when they work for you.
+        {tr("Values only you provide. Agents use them when they work for you.")}
         {missingCount > 0 ? (
           <span className="text-foreground">
             {" "}
-            {missingCount} still {missingCount === 1 ? "needs" : "need"} your value.
+            {missingCount === 1
+              ? tr("1 still needs your value.")
+              : tr("{{count}} still need your value.", { count: missingCount })}
           </span>
         ) : null}
       </p>
@@ -74,14 +77,14 @@ export function MyUserSecretsTab({ companyId }: { companyId: string }) {
       {mySecretsView.kind === "error" ? (
         <QueryErrorState
           error={mySecretsQuery.error}
-          action="load your secrets"
+          action={tr("load your secrets")}
           onRetry={mySecretsView.retry}
           retrying={mySecretsView.isFetching}
         />
       ) : entries.length === 0 && !mySecretsQuery.isPending && mySecretsView.kind !== "reconnecting" ? (
         <EmptyState placement="upper"
           icon={KeyRound}
-          message="Nothing is asked of you yet. An admin decides which secrets each member provides."
+          message={tr("Nothing is asked of you yet. An admin decides which secrets each member provides.")}
         />
       ) : (
         <ul className="divide-y divide-border border-y border-border">
@@ -146,11 +149,11 @@ function MyUserSecretRow({
         ) : null}
         {disabledDefinition ? (
           <span className="text-xs text-muted-foreground">
-            Turned off by an admin. Agents won't ask for it.
+            {tr("Turned off by an admin. Agents won't ask for it.")}
           </span>
         ) : state === "inactive" ? (
           <span className="text-xs text-muted-foreground">
-            Your value is turned off. Replace it to use it again.
+            {tr("Your value is turned off. Replace it to use it again.")}
           </span>
         ) : null}
       </div>
@@ -165,7 +168,7 @@ function MyUserSecretRow({
           </span>
           {!disabledDefinition ? (
             <Button variant="ghost" size="sm" onClick={onSet}>
-              Replace
+              {tr("Replace")}
             </Button>
           ) : null}
           <DropdownMenu>
@@ -174,7 +177,7 @@ function MyUserSecretRow({
                 variant="ghost"
                 size="icon-sm"
                 className="text-muted-foreground"
-                aria-label={`More actions for ${definition.name}`}
+                aria-label={tr("More actions for {{v0}}", { v0: definition.name })}
                 disabled={clearing}
               >
                 <MoreHorizontal aria-hidden />
@@ -182,14 +185,14 @@ function MyUserSecretRow({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem variant="destructive" disabled={clearing} onSelect={onClear}>
-                Remove your value
+                {tr("Remove your value")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </span>
       ) : !disabledDefinition ? (
         <Button size="sm" onClick={onSet}>
-          Set value
+          {tr("Set value")}
         </Button>
       ) : null}
     </li>

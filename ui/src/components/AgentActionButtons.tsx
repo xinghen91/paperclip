@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "@/lib/router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -62,7 +63,7 @@ const MODAL_AUTH_HARNESSES = new Set([
 export function RunButton({
   onClick,
   disabled,
-  label = "Run now",
+  label = tr("Run now"),
   size = "sm",
 }: {
   onClick: () => void;
@@ -73,7 +74,7 @@ export function RunButton({
   return (
     <Button variant="outline" size={size} onClick={onClick} disabled={disabled}>
       <Play className="h-3.5 w-3.5 sm:mr-1" />
-      <span className="hidden sm:inline">{label}</span>
+      <span className="hidden sm:inline">{tr(label)}</span>
     </Button>
   );
 }
@@ -95,7 +96,7 @@ export function PauseResumeButton({
     return (
       <Button variant="outline" size={size} onClick={onResume} disabled={disabled}>
         <Play className="h-3.5 w-3.5 sm:mr-1" />
-        <span className="hidden sm:inline">Resume</span>
+        <span className="hidden sm:inline">{tr("Resume")}</span>
       </Button>
     );
   }
@@ -103,7 +104,7 @@ export function PauseResumeButton({
   return (
     <Button variant="outline" size={size} onClick={onPause} disabled={disabled}>
       <Pause className="h-3.5 w-3.5 sm:mr-1" />
-      <span className="hidden sm:inline">Pause</span>
+      <span className="hidden sm:inline">{tr("Pause")}</span>
     </Button>
   );
 }
@@ -124,10 +125,10 @@ export function ClearErrorButton({
       onClick={onClick}
       disabled={disabled}
       className="border-destructive/60 text-destructive hover:bg-destructive/10 hover:text-destructive dark:border-destructive/50"
-      aria-label="Clear error and return agent to idle"
+      aria-label={tr("Clear error and return agent to idle")}
     >
       <CheckCircle2 className="h-3.5 w-3.5 sm:mr-1" />
-      <span className="hidden sm:inline">Clear error</span>
+      <span className="hidden sm:inline">{tr("Clear error")}</span>
     </Button>
   );
 }
@@ -169,11 +170,11 @@ export function AgentActionButtons({
   agent,
   companyId,
   size = "sm",
-  assignLabel = "Assign Task",
+  assignLabel = tr("Assign Task"),
   showAssignIcon = true,
   assignIcon: AssignIcon = Plus,
   showChat = false,
-  runLabel = "Run now",
+  runLabel = tr("Run now"),
   showStatus = true,
   showRun = true,
   actionsDisabled = false,
@@ -270,7 +271,7 @@ export function AgentActionButtons({
       if (onActionError) {
         onActionError(message);
       } else {
-        pushToast({ title: "Action failed", body: message, tone: "error" });
+        pushToast({ title: tr("Action failed"), body: message, tone: "error" });
       }
     },
     [onActionError, pushToast],
@@ -312,7 +313,7 @@ export function AgentActionButtons({
       }
     },
     onError: (err) => {
-      reportError(err instanceof Error ? err.message : "Action failed");
+      reportError(err instanceof Error ? err.message : tr("Action failed"));
     },
   });
 
@@ -338,14 +339,14 @@ export function AgentActionButtons({
       if (resolvedCompanyId) {
         await queryClient.invalidateQueries({ queryKey: queryKeys.agents.list(resolvedCompanyId) });
       }
-      pushToast({ title: "Agent duplicated", body: createdAgent.name, tone: "success" });
+      pushToast({ title: tr("Agent duplicated"), body: createdAgent.name, tone: "success" });
       if (!confirmLateNavigationChanges(duplicateStartedDirtyRef)) return;
       navigate(`/agents/${agentRouteRef(createdAgent)}/dashboard`);
     },
     onError: (err) => {
       const message = err instanceof Error ? err.message : "Failed to duplicate agent";
       onActionError?.(message);
-      pushToast({ title: "Could not duplicate agent", body: message, tone: "error" });
+      pushToast({ title: tr("Could not duplicate agent"), body: message, tone: "error" });
     },
   });
 
@@ -408,10 +409,8 @@ export function AgentActionButtons({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={() => agentAction.mutate("pause")}>
-            Pause anyway
-          </AlertDialogAction>
+          <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
+          <AlertDialogAction onClick={() => agentAction.mutate("pause")}>{tr("Pause anyway")}{" "}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -420,22 +419,18 @@ export function AgentActionButtons({
     <AlertDialog open={terminateConfirmOpen} onOpenChange={setTerminateConfirmOpen}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Terminate {agent.name}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This terminates the agent and removes it from active agent lists. It also revokes the agent&apos;s API keys. Run history and configuration are kept, but the board has no restore action.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{tr("Terminate")} {agent.name}?</AlertDialogTitle>
+          <AlertDialogDescription>{tr("This terminates the agent and removes it from active agent lists. It also revokes the agent's API keys. Run history and configuration are kept, but the board has no restore action.")}{" "}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
           <AlertDialogAction
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             onClick={() => {
               if (onTerminateSuccess && !confirmNavigationStart(agentActionStartedDirtyRef)) return;
               agentAction.mutate("terminate");
             }}
-          >
-            Terminate agent
-          </AlertDialogAction>
+          >{tr("Terminate agent")}{" "}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -453,16 +448,14 @@ export function AgentActionButtons({
         {persistentProviderTrace ? (
           <span
             className="hidden items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-1 text-xs font-medium text-primary lg:inline-flex"
-            title="Exact provider traffic will be captured for future runs and retained for up to 24 hours."
+            title={tr("Exact provider traffic will be captured for future runs and retained for up to 24 hours.")}
           >
-            <Bug className="h-3.5 w-3.5" />
-            Raw tracing on
-          </span>
+            <Bug className="h-3.5 w-3.5" />{tr("Raw tracing on")}{" "}</span>
         ) : null}
         {children}
         <Popover open={moreOpen} onOpenChange={setMoreOpen}>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label={`Open actions for ${agent.name}`}>
+            <Button variant="ghost" size="icon" aria-label={tr("Open actions for {{v0}}", { v0: agent.name })}>
               <MoreHorizontal className="size-4" />
             </Button>
           </PopoverTrigger>
@@ -472,25 +465,25 @@ export function AgentActionButtons({
                 type="button"
                 className={item}
                 disabled={assignAndRunDisabled}
-                title={workActionsDisabled ? workActionsDisabledReason : undefined}
+                title={workActionsDisabled && workActionsDisabledReason ? tr(workActionsDisabledReason) : undefined}
                 onClick={select(() => openNewIssue({ assigneeAgentId: agent.id }))}
               >
                 <Plus className={icon} />
-                {assignLabel}
+                {tr(assignLabel)}
               </button>
             ) : showRun ? (
               <button
                 type="button"
                 className={item}
                 disabled={assignAndRunDisabled}
-                title={workActionsDisabled ? workActionsDisabledReason : undefined}
+                title={workActionsDisabled && workActionsDisabledReason ? tr(workActionsDisabledReason) : undefined}
                 onClick={select(() => {
                   if (navigateToRunOnInvoke && !confirmNavigationStart(agentActionStartedDirtyRef)) return;
                   agentAction.mutate("invoke");
                 })}
               >
                 <Play className={icon} />
-                {runLabel}
+                {tr(runLabel)}
               </button>
             ) : null}
             {needsSetup ? null : isAgentError ? (
@@ -498,17 +491,13 @@ export function AgentActionButtons({
                 type="button"
                 className={cn(item, "text-destructive")}
                 disabled={clearErrorDisabled}
-                aria-label="Clear error and return agent to idle"
+                aria-label={tr("Clear error and return agent to idle")}
                 onClick={select(() => agentAction.mutate("clear_error"))}
               >
-                <CheckCircle2 className={cn(icon, "text-destructive")} />
-                Clear error
-              </button>
+                <CheckCircle2 className={cn(icon, "text-destructive")} />{tr("Clear error")}{" "}</button>
             ) : isPaused ? (
               <button type="button" className={item} disabled={pauseResumeDisabled} onClick={select(() => agentAction.mutate("resume"))}>
-                <Play className={icon} />
-                Resume
-              </button>
+                <Play className={icon} /> {tr("Resume")} </button>
             ) : (
               <button
                 type="button"
@@ -516,37 +505,29 @@ export function AgentActionButtons({
                 disabled={pauseResumeDisabled}
                 onClick={select(() => (pauseConfirm ? setPauseConfirmOpen(true) : agentAction.mutate("pause")))}
               >
-                <Pause className={icon} />
-                Pause
-              </button>
+                <Pause className={icon} /> {tr("Pause")} </button>
             )}
             <div role="separator" className="-mx-1 my-1 h-px bg-border" />
             {menuItems.map(({ label, icon: Icon, onSelect, disabled: itemDisabled }) => (
               <button key={label} type="button" className={item} disabled={itemDisabled} onClick={select(onSelect)}>
                 <Icon className={icon} />
-                {label}
+                {tr(label)}
               </button>
             ))}
             <button type="button" className={item} disabled={duplicateAgent.isPending} onClick={handleDuplicateAgent}>
-              {duplicateAgent.isPending ? <Loader2 className={cn(icon, "animate-spin")} /> : <Copy className={icon} />}
-              Duplicate agent
-            </button>
+              {duplicateAgent.isPending ? <Loader2 className={cn(icon, "animate-spin")} /> : <Copy className={icon} />}{tr("Duplicate agent")}{" "}</button>
             <button
               type="button"
               className={item}
               onClick={select(() => {
                 void copyTextToClipboard(agent.id).catch(() => {
-                  pushToast({ title: "Copy failed", body: "Clipboard access is unavailable.", tone: "error" });
+                  pushToast({ title: tr("Copy failed"), body: tr("Clipboard access is unavailable."), tone: "error" });
                 });
               })}
             >
-              <Copy className={icon} />
-              Copy agent ID
-            </button>
+              <Copy className={icon} />{tr("Copy agent ID")}{" "}</button>
             <button type="button" className={item} onClick={select(() => resetTaskSession.mutate())}>
-              <RotateCcw className={icon} />
-              Reset sessions
-            </button>
+              <RotateCcw className={icon} />{tr("Reset sessions")}{" "}</button>
             {hideTerminate ? null : (
               <>
                 <div role="separator" className="-mx-1 my-1 h-px bg-border" />
@@ -555,32 +536,26 @@ export function AgentActionButtons({
                   className={cn(item, "text-destructive")}
                   onClick={select(() => setTerminateConfirmOpen(true))}
                 >
-                  <Trash2 className={cn(icon, "text-destructive")} />
-                  Terminate
-                </button>
+                  <Trash2 className={cn(icon, "text-destructive")} /> {tr("Terminate")} </button>
               </>
             )}
           </PopoverContent>
         </Popover>
-        {showChat && <Button variant="outline" size={size} aria-label={`Chat with ${agent.name}`} title="Chat with this agent"
+        {showChat && <Button variant="outline" size={size} aria-label={tr("Chat with {{v0}}", { v0: agent.name })} title={tr("Chat with this agent")}
           disabled={disabled} onClick={() => { if (!onBeforeNavigate || onBeforeNavigate()) navigate(`/chats/${canonicalAgentRef}`); }}>
-          <MessagesSquare className="size-4" />
-          Chat
-        </Button>}
+          <MessagesSquare className="size-4" /> {tr("Chat")} </Button>}
         {needsSetup ? (
           <Button size={size} disabled={disabled} onClick={finishSetup}>
-            <Play className="size-4" />
-            Finish setup
-          </Button>
+            <Play className="size-4" />{tr("Finish setup")}{" "}</Button>
         ) : (
           <Button
             size={size}
             onClick={() => openNewIssue({ assigneeAgentId: agent.id })}
             disabled={assignAndRunDisabled}
-            title={workActionsDisabled ? workActionsDisabledReason : undefined}
+            title={workActionsDisabled && workActionsDisabledReason ? tr(workActionsDisabledReason) : undefined}
           >
             {showAssignIcon && <AssignIcon className="size-4" />}
-            {assignLabel}
+            {tr(assignLabel)}
           </Button>
         )}
         {pauseDialog}
@@ -594,31 +569,29 @@ export function AgentActionButtons({
       {persistentProviderTrace ? (
         <span
           className="hidden items-center gap-1 rounded-md border border-primary/30 bg-primary/10 px-2 py-1 text-xs font-medium text-primary lg:inline-flex"
-          title="Exact provider traffic will be captured for future runs and retained for up to 24 hours."
+          title={tr("Exact provider traffic will be captured for future runs and retained for up to 24 hours.")}
         >
-          <Bug className="h-3.5 w-3.5" />
-          Raw tracing on
-        </span>
+          <Bug className="h-3.5 w-3.5" />{tr("Raw tracing on")}{" "}</span>
       ) : null}
       <Button
         variant="outline"
         size={size}
         onClick={() => openNewIssue({ assigneeAgentId: agent.id })}
         disabled={assignAndRunDisabled}
-        title={workActionsDisabled ? workActionsDisabledReason : undefined}
+        title={workActionsDisabled && workActionsDisabledReason ? tr(workActionsDisabledReason) : undefined}
       >
         <Plus className="h-3.5 w-3.5 sm:mr-1" />
-        <span className="hidden sm:inline">{assignLabel}</span>
+        <span className="hidden sm:inline">{tr(assignLabel)}</span>
       </Button>
       {needsSetup ? (
-        <Button variant="outline" size={size} disabled={disabled} onClick={finishSetup}>Finish setup</Button>
+        <Button variant="outline" size={size} disabled={disabled} onClick={finishSetup}>{tr("Finish setup")}</Button>
       ) : showRun && <RunButton
         onClick={() => {
           if (navigateToRunOnInvoke && !confirmNavigationStart(agentActionStartedDirtyRef)) return;
           agentAction.mutate("invoke");
         }}
         disabled={assignAndRunDisabled}
-        label={runLabel}
+        label={tr(runLabel)}
         size={size}
       />}
       {!needsSetup && (agent.status === "error" ? (
@@ -646,10 +619,8 @@ export function AgentActionButtons({
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={() => agentAction.mutate("pause")}>
-                Pause anyway
-              </AlertDialogAction>
+              <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
+              <AlertDialogAction onClick={() => agentAction.mutate("pause")}>{tr("Pause anyway")}{" "}</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
@@ -663,7 +634,7 @@ export function AgentActionButtons({
       {children}
       <Popover open={moreOpen} onOpenChange={setMoreOpen}>
         <PopoverTrigger asChild>
-          <Button variant="ghost" size="icon-xs" aria-label={`Open actions for ${agent.name}`}>
+          <Button variant="ghost" size="icon-xs" aria-label={tr("Open actions for {{v0}}", { v0: agent.name })}>
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </PopoverTrigger>
@@ -677,21 +648,17 @@ export function AgentActionButtons({
               <Loader2 className="h-3 w-3 animate-spin" />
             ) : (
               <Copy className="h-3 w-3" />
-            )}
-            Duplicate Agent
-          </button>
+            )}{tr("Duplicate Agent")}{" "}</button>
           <button
             className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50"
             onClick={() => {
               void copyTextToClipboard(agent.id).catch(() => {
-                pushToast({ title: "Copy failed", body: "Clipboard access is unavailable.", tone: "error" });
+                pushToast({ title: tr("Copy failed"), body: tr("Clipboard access is unavailable."), tone: "error" });
               });
               setMoreOpen(false);
             }}
           >
-            <Copy className="h-3 w-3" />
-            Copy Agent ID
-          </button>
+            <Copy className="h-3 w-3" />{tr("Copy Agent ID")}{" "}</button>
           <button
             className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50"
             onClick={() => {
@@ -699,9 +666,7 @@ export function AgentActionButtons({
               setMoreOpen(false);
             }}
           >
-            <RotateCcw className="h-3 w-3" />
-            Reset Sessions
-          </button>
+            <RotateCcw className="h-3 w-3" />{tr("Reset Sessions")}{" "}</button>
           {!hideTerminate && (
             <button
               className="flex items-center gap-2 w-full px-2 py-1.5 text-xs rounded hover:bg-accent/50 text-destructive"
@@ -710,9 +675,7 @@ export function AgentActionButtons({
                 setTerminateConfirmOpen(true);
               }}
             >
-              <Trash2 className="h-3 w-3" />
-              Terminate
-            </button>
+              <Trash2 className="h-3 w-3" /> {tr("Terminate")} </button>
           )}
         </PopoverContent>
       </Popover>

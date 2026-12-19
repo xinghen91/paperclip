@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { ToolbarSearch } from "@/components/ToolbarSearch";
 import { uiRefresh } from "@/lib/ui-refresh";
 import { describeError } from "@/api/errors";
@@ -27,19 +28,19 @@ const ALL = "all";
 
 function MessageKind({ kind }: { kind: AgentCommentaryKind }) {
   const Icon = kind === "suggestion" ? Lightbulb : MessageSquareWarning;
-  return <Badge variant="outline" className="gap-1.5 font-normal"><Icon className="size-3" />{kind === "suggestion" ? "Suggestion" : "Complaint"}</Badge>;
+  return <Badge variant="outline" className="gap-1.5 font-normal"><Icon className="size-3" />{kind === "suggestion" ? tr("Suggestion") : tr("Complaint")}</Badge>;
 }
 
 function CommentaryRow({ entry, onOpen }: { entry: AgentCommentaryEntry; onOpen: (trigger: HTMLButtonElement) => void }) {
   return (
     <li>
-      <button type="button" onClick={(event) => onOpen(event.currentTarget)} aria-label={`Read ${entry.kind} from ${entry.agent.name}`}
+      <button type="button" onClick={(event) => onOpen(event.currentTarget)} aria-label={tr("Read {{v0}} from {{v1}}", { v0: entry.kind, v1: entry.agent.name })}
         className="group flex w-full flex-col gap-2 rounded-md px-3 py-4 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:grid md:grid-cols-12 md:items-start md:gap-4">
         <div className="flex items-center justify-between gap-3 md:col-span-2"><AgentIdentity agent={entry.agent} size="sm" /><span className="md:hidden"><MessageKind kind={entry.kind} /></span></div>
         <div className="hidden md:col-span-2 md:block"><MessageKind kind={entry.kind} /></div>
         <div className="flex min-w-0 flex-col gap-2 md:col-span-6">
           <p className={cn("line-clamp-2 whitespace-pre-line break-words text-sm leading-relaxed text-foreground", ANALYTICS_MASK_CLASS)}>{entry.preview.trim()}{entry.preview.length >= 280 ? "…" : ""}</p>
-          {entry.task && <span className="truncate text-xs text-muted-foreground"><span className="font-mono">{entry.task.identifier ?? "Task"}</span> · <span className={ANALYTICS_WORK_CONTENT_CLASS}>{entry.task.title}</span></span>}
+          {entry.task && <span className="truncate text-xs text-muted-foreground"><span className="font-mono">{entry.task.identifier ?? tr("Task")}</span> · <span className={ANALYTICS_WORK_CONTENT_CLASS}>{entry.task.title}</span></span>}
         </div>
         <time dateTime={entry.createdAt} title={new Date(entry.createdAt).toLocaleString()} className="font-mono text-xs text-muted-foreground md:col-span-2 md:text-right">{relativeTime(entry.createdAt)}</time>
       </button>
@@ -65,17 +66,17 @@ function CommentaryDetail({ companyId, id, onClose, triggerRef }: { companyId: s
         }
       }}>
         <DialogHeader className="shrink-0 pr-6">
-          <DialogTitle>{entry?.kind === "complaint" ? "Complaint" : entry ? "Suggestion" : "Commentary"}</DialogTitle>
-          <DialogDescription>{entry ? `Submitted ${new Date(entry.createdAt).toLocaleString()}` : "Message details and source context."}</DialogDescription>
+          <DialogTitle>{entry?.kind === "complaint" ? tr("Complaint") : entry ? tr("Suggestion") : tr("Commentary")}</DialogTitle>
+          <DialogDescription>{entry ? `Submitted ${new Date(entry.createdAt).toLocaleString()}` : tr("Message details and source context.")}</DialogDescription>
         </DialogHeader>
-        {detail.isPending ? <p role="status" className="text-sm text-muted-foreground">Loading message…</p> : detail.error ? (
-          <div role="alert" className="flex flex-col items-start gap-3"><p className="text-sm text-destructive">{describeError(detail.error).body}</p><Button variant="outline" size="sm" onClick={() => void detail.refetch()}>Try again</Button></div>
+        {detail.isPending ? <p role="status" className="text-sm text-muted-foreground">{tr("Loading message…")}</p> : detail.error ? (
+          <div role="alert" className="flex flex-col items-start gap-3"><p className="text-sm text-destructive">{describeError(detail.error).body}</p><Button variant="outline" size="sm" onClick={() => void detail.refetch()}>{tr("Try again")}</Button></div>
         ) : entry ? <>
           <div className="flex shrink-0 flex-wrap items-center gap-3"><Link to={`/agents/${entry.agent.id}`}><AgentIdentity agent={entry.agent} size="sm" /></Link><MessageKind kind={entry.kind} /></div>
           <div className="min-h-0 overflow-y-auto overscroll-contain break-words pr-2"><MarkdownBody>{entry.body}</MarkdownBody></div>
           <div className="flex shrink-0 flex-wrap items-center gap-4 border-t border-border pt-4 text-sm">
-            {entry.task && <Link to={`/issues/${entry.task.identifier ?? entry.task.id}`} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"><span className="font-mono">{entry.task.identifier ?? "Source task"}</span><ArrowUpRight className="size-3.5" /></Link>}
-            <Link to={`/agents/${entry.agent.id}/runs/${entry.runId}`} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">View run<ArrowUpRight className="size-3.5" /></Link>
+            {entry.task && <Link to={`/issues/${entry.task.identifier ?? entry.task.id}`} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"><span className="font-mono">{entry.task.identifier ?? tr("Source task")}</span><ArrowUpRight className="size-3.5" /></Link>}
+            <Link to={`/agents/${entry.agent.id}/runs/${entry.runId}`} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">{tr("View run")}<ArrowUpRight className="size-3.5" /></Link>
           </div>
         </> : null}
       </DialogContent>
@@ -137,31 +138,31 @@ export function AgentCommentary({ companyId }: { companyId: string }) {
   const clearFilters = () => updateFilters({ q: "", agentId: "", kind: "" });
 
   return (
-    <section className="flex flex-col gap-5" aria-label="Commentary">
-      <div className="flex flex-col gap-1"><h2 className="text-lg font-semibold">Commentary</h2><p className="text-sm text-muted-foreground">Suggestions and complaints from your agents.</p></div>
-      <div data-canonical-toolbar="audit-commentary" role="toolbar" aria-label="Commentary filters" className="flex flex-wrap items-center gap-2">
+    <section className="flex flex-col gap-5" aria-label={tr("Commentary")}>
+      <div className="flex flex-col gap-1"><h2 className="text-lg font-semibold">{tr("Commentary")}</h2><p className="text-sm text-muted-foreground">{tr("Suggestions and complaints from your agents.")}</p></div>
+      <div data-canonical-toolbar="audit-commentary" role="toolbar" aria-label={tr("Commentary filters")} className="flex flex-wrap items-center gap-2">
         {uiRefresh ? (
-          <ToolbarSearch query={search} onQueryChange={setSearch} label="Search commentary" placeholder="Search messages…" maxLength={200} />
+          <ToolbarSearch query={search} onQueryChange={setSearch} label={tr("Search commentary")} placeholder={tr("Search messages…")} maxLength={200} />
         ) : (
-          <div className="relative min-w-48 flex-1 sm:max-w-sm"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label="Search commentary" placeholder="Search messages…" maxLength={200} value={search} onChange={(event) => setSearch(event.target.value)} className="pl-9" /></div>
+          <div className="relative min-w-48 flex-1 sm:max-w-sm"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input aria-label={tr("Search commentary")} placeholder={tr("Search messages…")} maxLength={200} value={search} onChange={(event) => setSearch(event.target.value)} className="pl-9" /></div>
         )}
-        <Select value={agentId} onValueChange={(value) => updateFilters({ agentId: value })}><SelectTrigger aria-label="Filter by agent" className="min-w-40"><SelectValue placeholder="All agents" /></SelectTrigger><SelectContent><SelectItem value={ALL}>All agents</SelectItem>{agents.data?.map((agent) => <SelectItem key={agent.id} value={agent.id}><AgentIdentity agent={agent} size="xs" /></SelectItem>)}</SelectContent></Select>
-        <Select value={kind ?? ALL} onValueChange={(value) => updateFilters({ kind: value })}><SelectTrigger aria-label="Filter by message type" className="min-w-36"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={ALL}>All types</SelectItem><SelectItem value="suggestion">Suggestions</SelectItem><SelectItem value="complaint">Complaints</SelectItem></SelectContent></Select>
-        {hasFilters && <Button variant="ghost" size="sm" onClick={clearFilters}>Clear filters</Button>}
+        <Select value={agentId} onValueChange={(value) => updateFilters({ agentId: value })}><SelectTrigger aria-label={tr("Filter by agent")} className="min-w-40"><SelectValue placeholder={tr("All agents")} /></SelectTrigger><SelectContent><SelectItem value={ALL}>{tr("All agents")}</SelectItem>{agents.data?.map((agent) => <SelectItem key={agent.id} value={agent.id}><AgentIdentity agent={agent} size="xs" /></SelectItem>)}</SelectContent></Select>
+        <Select value={kind ?? ALL} onValueChange={(value) => updateFilters({ kind: value })}><SelectTrigger aria-label={tr("Filter by message type")} className="min-w-36"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={ALL}>{tr("All types")}</SelectItem><SelectItem value="suggestion">{tr("Suggestions")}</SelectItem><SelectItem value="complaint">{tr("Complaints")}</SelectItem></SelectContent></Select>
+        {hasFilters && <Button variant="ghost" size="sm" onClick={clearFilters}>{tr("Clear filters")}</Button>}
       </div>
-      {agents.error && <p role="alert" className="text-sm text-destructive">Could not load agent filters. <button type="button" className="underline" onClick={() => void agents.refetch()}>Try again</button></p>}
-      {!isQueryViewSettled(messagesView.kind) ? <p role="status" className="py-12 text-center text-sm text-muted-foreground">Loading commentary…</p> : messagesView.kind === "error" ? (
-        <div role="alert" className="flex flex-col items-center gap-3 py-12"><p className="text-sm text-destructive">{describeError(messagesView.error).body}</p><Button variant="outline" size="sm" onClick={messagesView.retry}>Try again</Button></div>
+      {agents.error && <p role="alert" className="text-sm text-destructive">{tr("Could not load agent filters.")}{" "}<button type="button" className="underline" onClick={() => void agents.refetch()}>{tr("Try again")}</button></p>}
+      {!isQueryViewSettled(messagesView.kind) ? <p role="status" className="py-12 text-center text-sm text-muted-foreground">{tr("Loading commentary…")}</p> : messagesView.kind === "error" ? (
+        <div role="alert" className="flex flex-col items-center gap-3 py-12"><p className="text-sm text-destructive">{describeError(messagesView.error).body}</p><Button variant="outline" size="sm" onClick={messagesView.retry}>{tr("Try again")}</Button></div>
       ) : messages.data?.items.length === 0 ? (
-        <EmptyState icon={Lightbulb} message={offset > 0 ? "No messages on this page." : hasFilters ? "No messages match these filters." : "No agent commentary yet."} description={offset > 0 ? "Return to the newest messages." : hasFilters ? "Try another agent, message type, or search." : "Suggestions and complaints will appear here when agents submit them."} action={offset > 0 ? "Back to latest" : hasFilters ? "Clear filters" : undefined} onAction={offset > 0 ? () => updateFilters({ offset: "" }) : hasFilters ? clearFilters : undefined} hideActionIcon />
+        <EmptyState icon={Lightbulb} message={offset > 0 ? tr("No messages on this page.") : hasFilters ? tr("No messages match these filters.") : tr("No agent commentary yet.")} description={offset > 0 ? tr("Return to the newest messages.") : hasFilters ? tr("Try another agent, message type, or search.") : tr("Suggestions and complaints will appear here when agents submit them.")} action={offset > 0 ? tr("Back to latest") : hasFilters ? tr("Clear filters") : undefined} onAction={offset > 0 ? () => updateFilters({ offset: "" }) : hasFilters ? clearFilters : undefined} hideActionIcon />
       ) : messages.data ? <>
         <div>
-          <div aria-hidden="true" className="hidden grid-cols-12 gap-4 border-b border-border px-3 pb-3 text-xs font-medium text-muted-foreground md:grid"><span className="col-span-2">Agent</span><span className="col-span-2">Type</span><span className="col-span-6">Message</span><span className="col-span-2 text-right">Submitted</span></div>
-          <ul aria-label="Commentary messages" className="divide-y divide-border">{messages.data.items.map((entry) => <CommentaryRow key={entry.id} entry={entry} onOpen={(trigger) => { triggerRef.current = trigger; selectEntry(entry.id); }} />)}</ul>
+          <div aria-hidden="true" className="hidden grid-cols-12 gap-4 border-b border-border px-3 pb-3 text-xs font-medium text-muted-foreground md:grid"><span className="col-span-2">{tr("Agent")}</span><span className="col-span-2">{tr("Type")}</span><span className="col-span-6">{tr("Message")}</span><span className="col-span-2 text-right">{tr("Submitted")}</span></div>
+          <ul aria-label={tr("Commentary messages")} className="divide-y divide-border">{messages.data.items.map((entry) => <CommentaryRow key={entry.id} entry={entry} onOpen={(trigger) => { triggerRef.current = trigger; selectEntry(entry.id); }} />)}</ul>
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
-          <p role="status" className="font-mono text-xs text-muted-foreground">{offset + 1}–{offset + messages.data.items.length} of {messages.data.total} messages</p>
-          <div className="flex gap-2"><Button variant="outline" size="sm" aria-label="Previous page" disabled={offset === 0} onClick={() => updateFilters({ offset: String(Math.max(0, offset - PAGE_SIZE)) })}><ChevronLeft className="size-4" />Previous</Button><Button variant="outline" size="sm" aria-label="Next page" disabled={offset + messages.data.items.length >= messages.data.total} onClick={() => updateFilters({ offset: String(offset + PAGE_SIZE) })}>Next<ChevronRight className="size-4" /></Button></div>
+          <p role="status" className="font-mono text-xs text-muted-foreground">{offset + 1}–{offset + messages.data.items.length} {tr("of")} {messages.data.total} {tr("messages")}</p>
+          <div className="flex gap-2"><Button variant="outline" size="sm" aria-label={tr("Previous page")} disabled={offset === 0} onClick={() => updateFilters({ offset: String(Math.max(0, offset - PAGE_SIZE)) })}><ChevronLeft className="size-4" />{tr("Previous")}</Button><Button variant="outline" size="sm" aria-label={tr("Next page")} disabled={offset + messages.data.items.length >= messages.data.total} onClick={() => updateFilters({ offset: String(offset + PAGE_SIZE) })}>{tr("Next")}<ChevronRight className="size-4" /></Button></div>
         </div>
       </> : null}
       <CommentaryDetail key={companyId} companyId={companyId} id={selectedId} onClose={() => selectEntry(null)} triggerRef={triggerRef} />

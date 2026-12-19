@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { useState, useMemo } from "react";
 import {
@@ -47,8 +48,8 @@ export function AgentIconPicker({ value, onChange, children }: AgentIconPickerPr
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent className="w-72 p-3" align="start">
         <Input
-          aria-label={uiRefresh ? "Search icons" : undefined}
-          placeholder="Search icons..."
+          aria-label={uiRefresh ? tr("Search icons") : undefined}
+          placeholder={tr("Search icons...")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="mb-2 h-8 text-sm"
@@ -74,7 +75,7 @@ export function AgentIconPicker({ value, onChange, children }: AgentIconPickerPr
             </button>
           ))}
           {filtered.length === 0 && (
-            <p className={`${uiStyle("col-span-7", "col-span-full")} text-xs text-muted-foreground text-center py-2`}>No icons match</p>
+            <p className={`${uiStyle("col-span-7", "col-span-full")} text-xs text-muted-foreground text-center py-2`}>{tr("No icons match")}</p>
           )}
         </div>
       </PopoverContent>

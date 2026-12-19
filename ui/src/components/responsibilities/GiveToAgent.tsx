@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Agent } from "@paperclipai/shared";
@@ -89,19 +90,19 @@ export function GiveToAgentMenu({
             variant={variant}
             className={variant === "ghost" ? "text-muted-foreground" : undefined}
             disabled={give.isPending}
-            aria-label={`Give ${item.label} to an agent`}
-            title={size === "icon-xs" ? "Give to an agent" : undefined}
+            aria-label={tr("Give {{v0}} to an agent", { v0: item.label })}
+            title={size === "icon-xs" ? tr("Give to an agent") : undefined}
           >
             <Bot aria-hidden="true" />
-            {size === "xs" ? "Give to an agent" : null}
+            {size === "xs" ? tr("Give to an agent") : null}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="max-h-(--sz-50vh) overflow-y-auto">
           <DropdownMenuLabel>
-            {item.kind === "project" ? "Who leads this project" : `Who takes this ${noun}`}
+            {item.kind === "project" ? tr("Who leads this project") : `Who takes this ${noun}`}
           </DropdownMenuLabel>
           {choices.length === 0 ? (
-            <p className="px-2 py-1.5 text-sm text-muted-foreground">No agents yet. Add an agent first.</p>
+            <p className="px-2 py-1.5 text-sm text-muted-foreground">{tr("No agents yet. Add an agent first.")}</p>
           ) : (
             <DropdownMenuRadioGroup
               value={item.currentAgentId ?? ""}

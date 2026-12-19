@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Issue } from "@paperclipai/shared";
 import { useQueryClient } from "@tanstack/react-query";
@@ -59,14 +60,14 @@ export function TaskCancellationProvider({ children }: { children: ReactNode }) 
       <Dialog open={subtasks !== null} onOpenChange={open => { if (!open) finish("dismiss"); }}>
         <DialogContent aria-describedby={undefined} className="max-h-(--sz-calc-18) overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Cancel {subtasks?.length ?? 0} active {(subtasks?.length ?? 0) === 1 ? "subtask" : "subtasks"}?</DialogTitle>
+            <DialogTitle>{tr("Cancel")} {subtasks?.length ?? 0} {tr("active")} {(subtasks?.length ?? 0) === 1 ? tr("subtask") : tr("subtasks")}?</DialogTitle>
           </DialogHeader>
-          <ul aria-label="Active subtasks" className="flex flex-col gap-2 text-sm">
+          <ul aria-label={tr("Active subtasks")} className="flex flex-col gap-2 text-sm">
             {subtaskList}
           </ul>
           <DialogFooter>
-            <Button variant="outline" onClick={() => finish("task_only")}>Cancel task only</Button>
-            <Button variant="destructive" onClick={() => finish("subtasks")}>Cancel task and subtasks</Button>
+            <Button variant="outline" onClick={() => finish("task_only")}>{tr("Cancel task only")}</Button>
+            <Button variant="destructive" onClick={() => finish("subtasks")}>{tr("Cancel task and subtasks")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

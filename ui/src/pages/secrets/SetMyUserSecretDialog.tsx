@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CompanySecret, UserSecretDefinition } from "@paperclipai/shared";
@@ -100,11 +101,11 @@ export function SetMyUserSecretDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {existingSecret ? "Replace your value" : "Set your value"}
+            {existingSecret ? tr("Replace your value") : tr("Set your value")}
             {definition ? ` for ${definition.name}` : ""}
           </DialogTitle>
           <DialogDescription>
-            Only you provide this value. Agents use it when they work for you.
+            {tr("Only you provide this value. Agents use it when they work for you.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -120,34 +121,33 @@ export function SetMyUserSecretDialog({
             {isExternal ? (
               <div className="flex flex-col gap-1">
                 <label className="text-xs font-medium text-foreground" htmlFor={fieldId}>
-                  Where your value is stored
+                  {tr("Where your value is stored")}
                 </label>
                 <Input
                   id={fieldId}
                   value={externalRef}
                   onChange={(event) => setExternalRef(event.target.value)}
-                  placeholder="Reference or ARN"
+                  placeholder={tr("Reference or ARN")}
                   className="font-mono text-sm"
                   autoComplete="off"
                   spellCheck={false}
                   autoFocus
                 />
                 <p className="text-xs text-muted-foreground">
-                  Points to your own secret in your organization's vault. Paperclip saves the
-                  reference, not the value.
+                  {tr("Points to your own secret in your organization's vault. Paperclip saves the reference, not the value.")}
                 </p>
               </div>
             ) : (
               <div className="flex flex-col gap-1">
                 <label className="text-xs font-medium text-foreground" htmlFor={fieldId}>
-                  Your value
+                  {tr("Your value")}
                 </label>
                 <div className="relative">
                   <Textarea
                     id={fieldId}
                     value={value}
                     onChange={(event) => setValue(event.target.value)}
-                    placeholder="Paste your token or key"
+                    placeholder={tr("Paste your token or key")}
                     className={`min-h-(--sz-80px) pr-11 font-mono text-sm${showValue ? "" : " secret-value-masked"}`}
                     autoComplete="off"
                     spellCheck={false}
@@ -158,7 +158,7 @@ export function SetMyUserSecretDialog({
                     variant="ghost"
                     size="icon-xs"
                     className="absolute right-2 top-2"
-                    aria-label={showValue ? "Hide value" : "Show value"}
+                    aria-label={showValue ? tr("Hide value") : tr("Show value")}
                     aria-pressed={showValue}
                     onClick={() => setShowValue((current) => !current)}
                   >
@@ -166,7 +166,7 @@ export function SetMyUserSecretDialog({
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Encrypted when saved. After that it can be replaced, never viewed.
+                  {tr("Encrypted when saved. After that it can be replaced, never viewed.")}
                 </p>
               </div>
             )}
@@ -181,10 +181,10 @@ export function SetMyUserSecretDialog({
 
         <DialogFooter className="flex-row items-center justify-between sm:justify-between">
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={save.isPending}>
-            Cancel
+            {tr("Cancel")}
           </Button>
           <Button onClick={() => save.mutate()} disabled={!canSave || save.isPending}>
-            {save.isPending ? "Saving…" : existingSecret ? "Replace value" : "Save value"}
+            {save.isPending ? tr("Saving…") : existingSecret ? tr("Replace value") : tr("Save value")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { DashboardListRow } from "../components/DashboardListRow";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
@@ -489,8 +490,21 @@ export function Dashboard() {
     for (const i of issues ?? []) map.set(`issue:${i.id}`, i.identifier ?? i.id.slice(0, 8));
     for (const a of agents ?? []) map.set(`agent:${a.id}`, a.name);
     for (const p of projects ?? []) map.set(`project:${p.id}`, p.name);
+    // Entities that are not in the dashboard lists: expose their names through
+    // any name fields carried on the activity event itself so rows read e.g.
+    // "Agent 审批了 …" instead of only the verb.
+    for (const event of recentActivity) {
+      const details = (event.details ?? {}) as Record<string, unknown>;
+      if (map.has(`${event.entityType}:${event.entityId}`)) continue;
+      const candidate =
+        typeof details.name === "string" ? details.name :
+        typeof details.displayName === "string" ? details.displayName :
+        typeof details.title === "string" ? details.title :
+        typeof details.key === "string" ? details.key : undefined;
+      if (candidate) map.set(`${event.entityType}:${event.entityId}`, candidate);
+    }
     return map;
-  }, [issues, agents, projects]);
+  }, [issues, agents, projects, recentActivity]);
 
   const entityTitleMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -508,14 +522,14 @@ export function Dashboard() {
       return (
         <EmptyState
           icon={LayoutDashboard}
-          message="Welcome to Paperclip. Set up your first organization and agent to get started."
-          action="Get Started"
+          message={tr("Welcome to Paperclip. Set up your first organization and agent to get started.")}
+          action={tr("Get Started")}
           onAction={openOnboarding}
         />
       );
     }
     return (
-      <EmptyState icon={LayoutDashboard} message="Create or select an organization to view the dashboard." />
+      <EmptyState icon={LayoutDashboard} message={tr("Create or select an organization to view the dashboard.")} />
     );
   }
 
@@ -529,7 +543,7 @@ export function Dashboard() {
       <QueryErrorState
         size="page"
         error={dashboardView.error}
-        action="load the dashboard"
+        action={tr("load the dashboard")}
         onRetry={dashboardView.retry}
         retrying={dashboardView.isFetching}
       />
@@ -553,7 +567,7 @@ export function Dashboard() {
         <InlineBanner
           tone="warning"
           icon={PauseCircle}
-          title={`${pausedImportedCount} imported agent${pausedImportedCount === 1 ? " is" : "s are"} paused and will not run.`}
+          title={tr("{{v0}} imported agent{{v1}} paused and will not run.", { v0: pausedImportedCount, v1: pausedImportedCount === 1 ? " is" : "s are" })}
           actions={
             <Button
               size="sm"
@@ -561,41 +575,33 @@ export function Dashboard() {
               disabled={resumeImportedAgents.isPending}
               data-testid="dashboard-resume-imported-agents"
             >
-              {resumeImportedAgents.isPending ? "Resuming…" : "Resume all"}
+              {resumeImportedAgents.isPending ? tr("Resuming…") : tr("Resume all")}
             </Button>
           }
-        >
-          Agents from an organization import arrive paused as a safety default. Resume them so assigned tasks can start.
-        </InlineBanner>
+        >{tr("Agents from an organization import arrive paused as a safety default. Resume them so assigned tasks can start.")}{" "}</InlineBanner>
       ) : pausedBanner?.kind === "all-paused" ? (
         <InlineBanner
           tone="warning"
           icon={PauseCircle}
-          title="All agents in this organization are paused — nothing will run."
+          title={tr("All agents in this organization are paused — nothing will run.")}
           actions={
             <Button variant="ghost" size="sm" asChild>
-              <Link to="/agents">Review agents</Link>
+              <Link to="/agents">{tr("Review agents")}</Link>
             </Button>
           }
-        >
-          Resume at least one agent to let assigned tasks start.
-        </InlineBanner>
+        >{tr("Resume at least one agent to let assigned tasks start.")}{" "}</InlineBanner>
       ) : null}
 
       {hasNoAgents && (
         <div className={`flex items-center justify-between gap-3 rounded-md border ${uiStyle("border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-500/25 dark:bg-amber-950/60", "border-warning/30 bg-warning-surface px-4 py-3")}`}>
           <div className="flex items-center gap-2.5">
             <Bot className={uiStyle("h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0", "h-4 w-4 text-warning shrink-0")} />
-            <p className={uiStyle("text-sm text-amber-900 dark:text-amber-100", "text-sm text-warning")}>
-              You have no agents.
-            </p>
+            <p className={uiStyle("text-sm text-amber-900 dark:text-amber-100", "text-sm text-warning")}>{tr("You have no agents.")}{" "}</p>
           </div>
           <button
             onClick={() => openOnboarding({ initialStep: 3, companyId: selectedCompanyId! })}
             className={`text-sm font-medium ${uiStyle("text-amber-700 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-100", "text-warning hover:text-foreground")} underline underline-offset-2 shrink-0`}
-          >
-            Create one here
-          </button>
+          >{tr("Create one here")}{" "}</button>
         </div>
       )}
 
@@ -609,15 +615,19 @@ export function Dashboard() {
                 <PauseCircle className={uiStyle("mt-0.5 h-4 w-4 shrink-0 text-red-700 dark:text-red-300", "mt-0.5 h-4 w-4 shrink-0 text-destructive")} />
                 <div>
                   <p className={uiStyle("text-sm font-medium text-red-950 dark:text-red-50", "text-sm font-medium text-destructive")}>
-                    {data.budgets.activeIncidents} active budget incident{data.budgets.activeIncidents === 1 ? "" : "s"}
+                    {tr("{{count}} 个进行中的预算事件", { count: data.budgets.activeIncidents })}
                   </p>
                   <p className={uiStyle("text-xs text-red-900/70 dark:text-red-100/70", "text-xs text-destructive")}>
-                    {data.budgets.pausedAgents} agents paused · {data.budgets.pausedProjects} projects paused · {data.budgets.pendingApprovals} pending budget approvals
+                    {tr("{{agents}} 个 Agent 已暂停 · {{projects}} 个项目已暂停 · {{approvals}} 个待审批预算", {
+                      agents: data.budgets.pausedAgents,
+                      projects: data.budgets.pausedProjects,
+                      approvals: data.budgets.pendingApprovals,
+                    })}
                   </p>
                 </div>
               </div>
               <Link to="/costs" className={`text-sm underline underline-offset-2 ${uiStyle("text-red-900 dark:text-red-100", "text-destructive")}`}>
-                Open budgets
+                {tr("Open budgets")}
               </Link>
             </div>
           ) : null}
@@ -627,40 +637,35 @@ export function Dashboard() {
               appearance={designSandbox ? "card" : "plain"}
               icon={Bot}
               value={data.agents.active + data.agents.running + data.agents.paused + data.agents.error}
-              label="Agents Enabled"
+              label={tr("Agents Enabled")}
               to="/agents"
               description={
                 <span>
-                  {data.agents.running} running{", "}
-                  {data.agents.paused} paused{", "}
-                  {data.agents.error} errors
-                </span>
+                  {tr("{{running}} 个运行中，{{paused}} 个已暂停，{{errors}} 个异常", { running: data.agents.running, paused: data.agents.paused, errors: data.agents.error })}</span>
               }
             />
             <MetricCard
               appearance={designSandbox ? "card" : "plain"}
               icon={CircleDot}
               value={data.tasks.inProgress}
-              label="Tasks In Progress"
+              label={tr("Tasks In Progress")}
               to="/issues"
               description={
                 <span>
-                  {data.tasks.open} open{", "}
-                  {data.tasks.blocked} blocked
-                </span>
+                  {tr("{{open}} 个待处理，{{blocked}} 个已阻塞", { open: data.tasks.open, blocked: data.tasks.blocked })}</span>
               }
             />
             <MetricCard
               appearance={designSandbox ? "card" : "plain"}
               icon={DollarSign}
               value={formatCents(data.costs.monthSpendCents)}
-              label="Month Spend"
+              label={tr("Month Spend")}
               to="/costs"
               description={
                 <span>
                   {data.costs.monthBudgetCents > 0
-                    ? `${data.costs.monthUtilizationPercent}% of ${formatCents(data.costs.monthBudgetCents)} budget`
-                    : "Unlimited budget"}
+                    ? tr("{{percent}}% of {{budget}} budget", { percent: data.costs.monthUtilizationPercent, budget: formatCents(data.costs.monthBudgetCents) })
+                    : tr("Unlimited budget")}
                 </span>
               }
             />
@@ -668,32 +673,32 @@ export function Dashboard() {
               appearance={designSandbox ? "card" : "plain"}
               icon={ShieldCheck}
               value={data.pendingApprovals + data.budgets.pendingApprovals}
-              label="Pending Approvals"
+              label={tr("Pending Approvals")}
               to="/approvals"
               description={
                 <span>
                   {data.budgets.pendingApprovals > 0
-                    ? `${data.budgets.pendingApprovals} budget overrides awaiting review`
-                    : "Awaiting review"}
+                    ? tr("{{count}} budget overrides awaiting review", { count: data.budgets.pendingApprovals })
+                    : tr("Awaiting review")}
                 </span>
               }
             />
           </div>
 
           <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2", SHOW_TASK_PRIORITY_UI ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
-            <ChartCard title="Run Activity" subtitle="Last 14 days">
+            <ChartCard title={tr("Run Activity")} subtitle={tr("Last 14 days")}>
               <RunActivityChart activity={data.runActivity} />
             </ChartCard>
             {/* PAP-411: "Tasks by Priority" chart hidden behind SHOW_TASK_PRIORITY_UI. */}
             {SHOW_TASK_PRIORITY_UI && (
-              <ChartCard title="Tasks by Priority" subtitle="Last 14 days">
+              <ChartCard title={tr("Tasks by Priority")} subtitle={tr("Last 14 days")}>
                 <PriorityChart issues={issues ?? []} />
               </ChartCard>
             )}
-            <ChartCard title="Tasks by Status" subtitle="Last 14 days">
+            <ChartCard title={tr("Tasks by Status")} subtitle={tr("Last 14 days")}>
               <IssueStatusChart issues={issues ?? []} />
             </ChartCard>
-            <ChartCard title="Success Rate" subtitle="Last 14 days">
+            <ChartCard title={tr("Success Rate")} subtitle={tr("Last 14 days")}>
               <SuccessRateChart activity={data.runActivity} />
             </ChartCard>
           </div>
@@ -711,7 +716,7 @@ export function Dashboard() {
             {recentActivity.length > 0 && (
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-                  Recent Activity
+                  {tr("Recent Activity")}
                 </h3>
                 <Card className="@container block py-0 divide-y divide-border overflow-hidden">
                   {designSandbox && !uiRefresh ? <ActivityList events={recentActivity} agentMap={agentMap} userProfileMap={userProfileMap} entityNameMap={entityNameMap} entityTitleMap={entityTitleMap} rowClassName={event => animatedActivityIds.has(event.id) ? "activity-row-enter" : undefined} /> : recentActivity.map((event) => (
@@ -733,11 +738,11 @@ export function Dashboard() {
             {/* Recent Tasks */}
             <div className="min-w-0">
               <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
-                Recent Tasks
+                {tr("Recent Tasks")}
               </h3>
               {recentIssues.length === 0 ? (
                 <Card className="block p-4">
-                  <p className="text-sm text-muted-foreground">No tasks yet.</p>
+                  <p className="text-sm text-muted-foreground">{tr("No tasks yet.")}</p>
                 </Card>
               ) : (
                 uiRefresh ? (

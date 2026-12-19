@@ -9,6 +9,7 @@ import { describeError } from "@/api/errors";
 import { QueryErrorState } from "@/components/QueryView";
 import { queryKeys } from "@/lib/queryKeys";
 
+import { tr } from "@/i18n";
 /** Skills Paperclip applies on its own while an agent is assigned the connector (server/src/services/connector-runtime.ts). */
 const BUILT_IN_SKILLS: Record<string, { name: string; description: string }> = {
   slackbot: { name: "slack", description: "How to read and post in Slack through the governed Slack tools." },
@@ -94,8 +95,7 @@ export function PluginSkills({
 
   return (
     <section aria-labelledby="plugin-skills-title" className="flex flex-col gap-2">
-      <h2 id="plugin-skills-title" className="flex items-baseline gap-2 px-4 text-sm text-muted-foreground">
-        Skills {count > 0 ? <span className="count-badge tabular-nums">{count}</span> : null}
+      <h2 id="plugin-skills-title" className="flex items-baseline gap-2 px-4 text-sm text-muted-foreground"> {tr("Skills")} {count > 0 ? <span className="count-badge tabular-nums">{count}</span> : null}
       </h2>
       {failed.length > 0 ? (
         <QueryErrorState
@@ -105,19 +105,17 @@ export function PluginSkills({
           retrying={failed.some((query) => query.isFetching)}
         />
       ) : null}
-      {count > 0 ? <ul aria-label={`Skills that come with ${name}`} className="divide-y divide-border rounded-2xl bg-muted/50">
+      {count > 0 ? <ul aria-label={tr("Skills that come with {{v0}}", { v0: name })} className="divide-y divide-border rounded-2xl bg-muted/50">
         {builtIn ? (
           <SkillRow name={builtIn.name} detail={builtIn.description}>
-            <span className="shrink-0 text-xs text-muted-foreground">Added for agents assigned {name}</span>
+            <span className="shrink-0 text-xs text-muted-foreground">{tr("Added for agents assigned")}{" "}{name}</span>
           </SkillRow>
         ) : null}
         {published.map((skill) => (
           <SkillRow key={skill.id} name={skill.name} detail={skill.description}>
             {skill.status === "approved" ? (
               <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-                <Check className="size-3.5" aria-hidden />
-                Approved
-              </span>
+                <Check className="size-3.5" aria-hidden /> {tr("Approved")} </span>
             ) : (
               <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => onNavigate("/skills")}>
                 {skill.status === "pending_review" ? "Review" : "Open in Skills"}
@@ -132,14 +130,10 @@ export function PluginSkills({
             <SkillRow key={skill.id} name={skill.name} detail={skill.description}>
               {!installedKnown ? null : installed ? (
                 <Button type="button" variant="ghost" size="sm" className="shrink-0" onClick={() => onNavigate("/skills")}>
-                  <Check aria-hidden />
-                  Added · choose agents
-                </Button>
+                  <Check aria-hidden />{tr("Added · choose agents")}{" "}</Button>
               ) : (
-                <Button type="button" variant="outline" size="sm" className="shrink-0" disabled={pending} aria-label={`Add ${skill.name}`} onClick={() => install.mutate(skill.id)}>
-                  {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
-                  Add skill
-                </Button>
+                <Button type="button" variant="outline" size="sm" className="shrink-0" disabled={pending} aria-label={tr("Add {{v0}}", { v0: skill.name })} onClick={() => install.mutate(skill.id)}>
+                  {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}{tr("Add skill")}{" "}</Button>
               )}
             </SkillRow>
           );
@@ -150,7 +144,7 @@ export function PluginSkills({
           {describeError(install.error).body}
         </p>
       ) : null}
-      <p className="px-4 text-xs text-muted-foreground">Skills stay editable in Skills, where you choose which agents use them.</p>
+      <p className="px-4 text-xs text-muted-foreground">{tr("Skills stay editable in Skills, where you choose which agents use them.")}</p>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   AlignLeft,
@@ -175,7 +176,7 @@ export function RecordBreadcrumbsNav({
 }) {
   return (
     <div className={cn("flex flex-wrap items-center justify-between gap-2", ANALYTICS_WORK_CONTENT_CLASS)}>
-      <nav aria-label="Database breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm">
+      <nav aria-label={tr("Database breadcrumb")} className="flex flex-wrap items-center gap-1.5 text-sm">
         {crumbs.map((crumb, idx) => {
           const isLast = idx === crumbs.length - 1;
           const isFolderSegment = idx > 0 && crumb.href?.startsWith("/records/") && !isLast;
@@ -382,7 +383,7 @@ export function RecordFolderTreeRail({
                   type="button"
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={`Actions for folder ${node.path}`}
+                  aria-label={tr("Actions for folder {{v0}}", { v0: node.path })}
                   className="shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
                 >
                   <MoreHorizontal className="size-3.5" />
@@ -390,9 +391,7 @@ export function RecordFolderTreeRail({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className={ANALYTICS_WORK_CONTENT_CLASS}>
                 <DropdownMenuItem onClick={() => onRenameFolder(node.path)}>
-                  <Pencil className="size-3.5" />
-                  Rename
-                </DropdownMenuItem>
+                  <Pencil className="size-3.5" /> {tr("Rename")} </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
@@ -409,7 +408,7 @@ export function RecordFolderTreeRail({
 
   return (
     <aside
-      aria-label="Database folders"
+      aria-label={tr("Database folders")}
       className={cn("w-full shrink-0 md:w-(--sz-folder-rail)", ANALYTICS_WORK_CONTENT_CLASS)}
     >
       <ul className="space-y-0.5">
@@ -425,7 +424,7 @@ export function RecordFolderTreeRail({
             )}
           >
             <Database className="size-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">All databases</span>
+            <span className="truncate">{tr("All databases")}</span>
           </Link>
         </li>
         {folders.map(renderFolderNode)}
@@ -546,8 +545,8 @@ export function RecordViewToolbarActions({
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label="Filter records"
-            title="Filter"
+            aria-label={tr("Filter records")}
+            title={tr("Filter")}
             className={cn(
               "text-muted-foreground hover:text-foreground",
               (filterOpen || filters.length > 0) && "text-primary",
@@ -565,9 +564,7 @@ export function RecordViewToolbarActions({
         >
           <form onSubmit={handleAddFilter} className="space-y-2.5">
             <div className="space-y-1">
-              <Label htmlFor="record-filter-field" className="text-xs">
-                Property
-              </Label>
+              <Label htmlFor="record-filter-field" className="text-xs"> {tr("Property")} </Label>
               <NativeSelect
                 id="record-filter-field"
                 value={draftField}
@@ -591,8 +588,8 @@ export function RecordViewToolbarActions({
                 }}
                 className="h-8 text-base md:text-xs"
               >
-                <option value="title">Title</option>
-                <option value="hasLinkedTasks">Has linked tasks</option>
+                <option value="title">{tr("Title")}</option>
+                <option value="hasLinkedTasks">{tr("Has linked tasks")}</option>
                 {columns.map((col) => (
                   <option key={col.id} value={col.key}>
                     {col.name}
@@ -602,9 +599,7 @@ export function RecordViewToolbarActions({
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="record-filter-op" className="text-xs">
-                Condition
-              </Label>
+              <Label htmlFor="record-filter-op" className="text-xs"> {tr("Condition")} </Label>
               <NativeSelect
                 id="record-filter-op"
                 value={draftOperator}
@@ -621,9 +616,7 @@ export function RecordViewToolbarActions({
 
             {!isUnary ? (
               <div className="space-y-1">
-                <Label htmlFor="record-filter-val" className="text-xs">
-                  Value
-                </Label>
+                <Label htmlFor="record-filter-val" className="text-xs"> {tr("Value")} </Label>
                 {draftField === "hasLinkedTasks" || selectedColumn?.kind === "boolean" ? (
                   <NativeSelect
                     id="record-filter-val"
@@ -631,8 +624,8 @@ export function RecordViewToolbarActions({
                     onChange={(e) => setDraftValue(e.target.value)}
                     className="h-8 text-base md:text-xs"
                   >
-                    <option value="true">True</option>
-                    <option value="false">False</option>
+                    <option value="true">{tr("True")}</option>
+                    <option value="false">{tr("False")}</option>
                   </NativeSelect>
                 ) : selectedColumn?.kind === "select" || selectedColumn?.kind === "status" ? (
                   <NativeSelect
@@ -653,7 +646,7 @@ export function RecordViewToolbarActions({
                     type={selectedColumn?.kind === "number" ? "number" : "text"}
                     value={draftValue}
                     onChange={(e) => setDraftValue(e.target.value)}
-                    placeholder="Value…"
+                    placeholder={tr("Value…")}
                     className="h-8 text-base md:text-xs"
                   />
                 )}
@@ -666,12 +659,8 @@ export function RecordViewToolbarActions({
                 variant="ghost"
                 size="xs"
                 onClick={() => setFilterOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" size="xs">
-                Add filter
-              </Button>
+              > {tr("Cancel")} </Button>
+              <Button type="submit" size="xs">{tr("Add filter")}{" "}</Button>
             </div>
           </form>
         </PopoverContent>
@@ -683,8 +672,8 @@ export function RecordViewToolbarActions({
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label="Sort records"
-            title="Sort"
+            aria-label={tr("Sort records")}
+            title={tr("Sort")}
             className={cn(
               "text-muted-foreground hover:text-foreground",
               (sortOpen || hasCustomSort) && "text-primary",
@@ -700,20 +689,20 @@ export function RecordViewToolbarActions({
             ANALYTICS_WORK_CONTENT_CLASS,
           )}
         >
-          <div className="text-xs font-medium text-foreground">Sort by</div>
+          <div className="text-xs font-medium text-foreground">{tr("Sort by")}</div>
           <div className="flex items-center gap-1.5">
             <NativeSelect
-              aria-label="Sort records by"
+              aria-label={tr("Sort records by")}
               value={activeSort.field}
               onChange={(e) =>
                 onSortsChange([{ field: e.target.value, direction: activeSort.direction }])
               }
               className="h-8 flex-1 py-1 text-base md:text-xs"
             >
-              <option value="position">Manual order</option>
-              <option value="title">Title</option>
-              <option value="updatedAt">Updated</option>
-              <option value="createdAt">Created</option>
+              <option value="position">{tr("Manual order")}</option>
+              <option value="title">{tr("Title")}</option>
+              <option value="updatedAt">{tr("Updated")}</option>
+              <option value="createdAt">{tr("Created")}</option>
               {columns
                 .filter(
                   (c) => c.kind !== "relation" && c.kind !== "json" && c.kind !== "files",
@@ -730,7 +719,7 @@ export function RecordViewToolbarActions({
               variant="outline"
               size="icon-xs"
               aria-label={
-                activeSort.direction === "asc" ? "Sort descending" : "Sort ascending"
+                activeSort.direction === "asc" ? tr("Sort descending") : tr("Sort ascending")
               }
               onClick={() =>
                 onSortsChange([
@@ -758,9 +747,7 @@ export function RecordViewToolbarActions({
                   onSortsChange([{ field: "position", direction: "asc" }]);
                   setSortOpen(false);
                 }}
-              >
-                Reset sort
-              </Button>
+              >{tr("Reset sort")}{" "}</Button>
             </div>
           ) : null}
         </PopoverContent>
@@ -785,14 +772,14 @@ export function RecordViewToolbarActions({
                 setSearchExpanded(false);
               }
             }}
-            placeholder="Type to search…"
-            aria-label="Search records"
+            placeholder={tr("Type to search…")}
+            aria-label={tr("Search records")}
             className="h-7 w-36 pr-6 pl-7 text-base sm:w-44 md:text-xs"
           />
           {search ? (
             <button
               type="button"
-              aria-label="Clear search"
+              aria-label={tr("Clear search")}
               onClick={() => {
                 onSearchChange("");
                 searchInputRef.current?.focus();
@@ -808,8 +795,8 @@ export function RecordViewToolbarActions({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label="Toggle search records"
-          title="Search"
+          aria-label={tr("Toggle search records")}
+          title={tr("Search")}
           onClick={() => {
             setSearchExpanded(true);
             requestAnimationFrame(() => searchInputRef.current?.focus());
@@ -923,7 +910,7 @@ export function RecordActiveFiltersRow({
             ) : null}
             <button
               type="button"
-              aria-label={`Remove filter on ${fieldLabel(clause.field)}`}
+              aria-label={tr("Remove filter on {{v0}}", { v0: fieldLabel(clause.field) })}
               onClick={() => onFiltersChange(filters.filter((_, i) => i !== idx))}
               className="inline-flex size-4 items-center justify-center rounded-full hover:bg-accent"
             >
@@ -937,9 +924,7 @@ export function RecordActiveFiltersRow({
         variant="ghost"
         size="xs"
         onClick={() => onFiltersChange([])}
-      >
-        Reset
-      </Button>
+      > {tr("Reset")} </Button>
     </div>
   );
 }

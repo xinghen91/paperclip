@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ReactNode } from "react";
 import type { ProviderFailure } from "@paperclipai/shared";
 import type { BannerTone } from "@/lib/status-colors";
@@ -33,11 +34,11 @@ export function ProviderFailureNotice({
         {!retryingAutomatically ? (
           <p className="text-xs text-muted-foreground">
             {/* Provider codes and HTTP statuses stay in the run's diagnostics, not in front of people. */}
-            {failure.phase === "startup" ? "Failed before work started" : "Failed during work"}
+            {failure.phase === "startup" ? tr("Failed before work started") : tr("Failed during work")}
           </p>
         ) : null}
         {!retryingAutomatically && failure.requestId ? (
-          <p className="font-mono text-xs text-muted-foreground">Request: {failure.requestId}</p>
+          <p className="font-mono text-xs text-muted-foreground">{tr("Request:")}{" "}{failure.requestId}</p>
         ) : null}
         {children}
       </div>

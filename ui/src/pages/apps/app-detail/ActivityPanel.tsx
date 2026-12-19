@@ -14,6 +14,7 @@ import { appTabHref } from "../app-tabs";
 import type { ActivityPanelProps } from "./types";
 import { googleAccessRetrySummary } from "../../../features/connections/googleAccessRemoval";
 
+import { tr } from "@/i18n";
 export function ActivityPanel(props: ActivityPanelProps) {
   return <RecentActivity {...props} />;
 }
@@ -78,7 +79,7 @@ function RecentActivity({
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-foreground">Recent activity</h2>
+        <h2 className="text-lg font-semibold text-foreground">{tr("Recent activity")}</h2>
       </div>
       {loading ? (
         <div className="space-y-2 py-4">
@@ -86,7 +87,7 @@ function RecentActivity({
           <Skeleton className="h-4 w-2/3" />
         </div>
       ) : rows.length === 0 ? (
-        <p className="py-5 text-sm text-muted-foreground">No activity yet.</p>
+        <p className="py-5 text-sm text-muted-foreground">{tr("No activity yet.")}</p>
       ) : (
         <ul className="divide-y divide-border">
           {rows.map((row) => (
@@ -96,8 +97,7 @@ function RecentActivity({
                 <span className="block text-foreground">{row.primary}</span>
                 <span className="block truncate text-xs text-muted-foreground">
                   {row.issue ? (
-                    <>
-                      while working on{" "}
+                    <>{tr("while working on")}{" "}
                       <Link
                         to={`/issues/${row.issue.identifier}`}
                         className="font-medium text-muted-foreground hover:text-foreground hover:underline"

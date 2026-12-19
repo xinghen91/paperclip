@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@/lib/router";
@@ -92,7 +93,7 @@ function useAgentContextualNavigation({
     resolvedId,
     resolvedCompanyId,
   );
-  const resolvedName = agentName ?? resolvedAgent?.name ?? "Agent";
+  const resolvedName = agentName ?? resolvedAgent?.name ?? tr("Agent");
 
   const groups = useMemo<MobileContextualNavGroup[]>(() => {
     const result: MobileContextualNavGroup[] = [];
@@ -113,7 +114,7 @@ function useAgentContextualNavigation({
         items: section.items.map((item) => ({
           key: item.value,
           to: agentDetailHref(agentRef, item.value),
-          label: labels?.[item.value] ?? item.label,
+          label: labels?.[item.value] ? tr(labels[item.value]!) : tr(item.label),
           icon: localIcons[item.value],
         })),
       });
@@ -136,14 +137,14 @@ export function AgentContextualSidebar(props: AgentContextualNavigationProps) {
       className="border-r border-border bg-background"
     >
       <nav
-        aria-label={`${resolvedName} navigation`}
+        aria-label={tr("{{name}} navigation", { name: resolvedName })}
         data-slot="contextual-sidebar-nav"
         className={contextualSidebarStyles.nav}
       >
         {groups.map((section) => (
           <div key={section.key} data-slot="contextual-sidebar-section" className={contextualSidebarStyles.section}>
             <p data-slot="contextual-sidebar-section-label" className={contextualSidebarStyles.sectionLabel}>
-              {section.key}
+              {tr(section.key)}
             </p>
             <div data-slot="contextual-sidebar-group" className={contextualSidebarStyles.group}>
               {section.items.map((item) => (
@@ -168,7 +169,7 @@ export function AgentContextualMobileNav(props: AgentContextualNavigationProps) 
   return (
     <MobileContextualNav
       surface="agent"
-      ariaLabel={`${resolvedName} navigation`}
+      ariaLabel={tr("{{name}} navigation", { name: resolvedName })}
       groups={groups}
     />
   );

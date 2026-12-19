@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import * as React from "react";
 import { useMemo } from "react";
 import * as RouterDom from "react-router-dom";
@@ -248,7 +249,7 @@ export function IssueQuicklookCard({
         <div data-slot="task-preview-actions" className="flex items-center justify-between gap-3 border-t border-border pt-2">
           <Button type="button" size="xs" variant="outline" onClick={sidePanelAction.onSelect}>
             <PanelRight aria-hidden />
-            {sidePanelAction.shown ? "Show in side panel" : "Open in side panel"}
+            {sidePanelAction.shown ? tr("Show in side panel") : tr("Open in side panel")}
           </Button>
           <kbd className="font-sans text-xs text-muted-foreground">{TASK_PANEL_PEEK_SHORTCUT}</kbd>
         </div>
@@ -512,7 +513,7 @@ export const IssueLinkQuicklook = React.forwardRef<
             <div className="h-4 w-full rounded bg-accent/40" />
             <div className="h-4 w-3/4 rounded bg-accent/30" />
             {!isLoading ? (
-              <p className="text-xs text-muted-foreground">Unable to load task preview.</p>
+              <p className="text-xs text-muted-foreground">{tr("Unable to load task preview.")}</p>
             ) : null}
           </div>
         )}

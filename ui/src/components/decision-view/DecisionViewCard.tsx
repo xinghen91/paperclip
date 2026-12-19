@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useState } from "react";
 import type { RequestDecisionViewInteraction } from "@paperclipai/shared";
 import {
@@ -192,9 +193,7 @@ export function DecisionViewCard({
           <p
             data-testid="decision-view-summary-placeholder"
             className="text-xs text-muted-foreground"
-          >
-            Make your selections or edits above to preview your decision.
-          </p>
+          >{tr("Make your selections or edits above to preview your decision.")}{" "}</p>
         )}
       </div>
       <div className="flex shrink-0 items-center justify-end gap-2">
@@ -209,9 +208,7 @@ export function DecisionViewCard({
           >
             {cancelling ? (
               <>
-                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                Cancelling…
-              </>
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />{tr("Cancelling…")}{" "}</>
             ) : (
               cancelLabel
             )}
@@ -226,9 +223,7 @@ export function DecisionViewCard({
         >
           {submitting ? (
             <>
-              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-              Submitting…
-            </>
+              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />{tr("Submitting…")}{" "}</>
           ) : (
             submitLabel
           )}
@@ -279,14 +274,10 @@ export function DecisionViewCard({
               >
                 {resolvedExpanded ? (
                   <>
-                    <ChevronDown className="mr-1 h-3.5 w-3.5" />
-                    Hide review
-                  </>
+                    <ChevronDown className="mr-1 h-3.5 w-3.5" />{tr("Hide review")}{" "}</>
                 ) : (
                   <>
-                    <ChevronRight className="mr-1 h-3.5 w-3.5" />
-                    Inspect review
-                  </>
+                    <ChevronRight className="mr-1 h-3.5 w-3.5" />{tr("Inspect review")}{" "}</>
                 )}
               </Button>
             ) : null}
@@ -299,15 +290,13 @@ export function DecisionViewCard({
           <div className="border-t border-border/60">
             {fullscreen ? (
               <div className="flex items-center justify-between gap-2 py-2 text-xs text-muted-foreground">
-                <span>Inspecting read-only review in full screen</span>
+                <span>{tr("Inspecting read-only review in full screen")}</span>
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={() => setDisplayMode("inline")}
-                >
-                  Exit full screen
-                </Button>
+                >{tr("Exit full screen")}{" "}</Button>
               </div>
             ) : (
               renderFrame("inline")
@@ -336,18 +325,14 @@ export function DecisionViewCard({
                     {settledOutcomeLabel(interaction)}
                   </Badge>
                 </div>
-                <DialogDescription className="sr-only">
-                  Read-only historical interactive decision review
-                </DialogDescription>
+                <DialogDescription className="sr-only">{tr("Read-only historical interactive decision review")}{" "}</DialogDescription>
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={() => setDisplayMode("inline")}
                 >
-                  <Minimize2 className="mr-1.5 h-3.5 w-3.5" />
-                  Exit full screen
-                </Button>
+                  <Minimize2 className="mr-1.5 h-3.5 w-3.5" />{tr("Exit full screen")}{" "}</Button>
               </div>
               <div className="flex min-h-0 flex-1 flex-col p-3">{renderFrame("fullscreen")}</div>
               <div className="border-t border-border bg-muted/25 px-4 py-2.5 text-xs text-muted-foreground">
@@ -387,8 +372,8 @@ export function DecisionViewCard({
             className="-mr-1.5 -mt-0.5 h-7 w-7 shrink-0 text-muted-foreground/75 hover:text-foreground"
             onClick={() => setDisplayMode(fullscreen ? "inline" : "fullscreen")}
             data-testid="decision-view-expand"
-            title="Expand to full screen"
-            aria-label="Expand to full screen"
+            title={tr("Expand to full screen")}
+            aria-label={tr("Expand to full screen")}
           >
             <Maximize2 className="h-3.5 w-3.5" />
           </Button>
@@ -409,15 +394,13 @@ export function DecisionViewCard({
           data-testid="decision-view-fullscreen-placeholder"
           className="flex items-center justify-between gap-2 px-5 py-4 text-xs text-muted-foreground"
         >
-          <span>Showing review in full screen</span>
+          <span>{tr("Showing review in full screen")}</span>
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => setDisplayMode("inline")}
-          >
-            Back to thread
-          </Button>
+          >{tr("Back to thread")}{" "}</Button>
         </div>
       ) : (
         <div>{renderFrame("inline")}</div>
@@ -456,7 +439,7 @@ export function DecisionViewCard({
                   {title}
                 </DialogTitle>
                 <DialogDescription className="truncate text-xs">
-                  {showPromptSubtitle ? prompt : "Review, tweak, and submit your decision below."}
+                  {showPromptSubtitle ? prompt : tr("Review, tweak, and submit your decision below.")}
                 </DialogDescription>
               </div>
               <Button
@@ -467,9 +450,7 @@ export function DecisionViewCard({
                 onClick={() => setDisplayMode("inline")}
                 data-testid="decision-view-exit-fullscreen"
               >
-                <Minimize2 className="mr-1.5 h-3.5 w-3.5" />
-                Exit full screen
-              </Button>
+                <Minimize2 className="mr-1.5 h-3.5 w-3.5" />{tr("Exit full screen")}{" "}</Button>
             </div>
             <div className="flex min-h-0 flex-1 flex-col">{renderFrame("fullscreen")}</div>
             {effectiveError ? (

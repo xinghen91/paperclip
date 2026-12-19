@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, ChevronRight } from "lucide-react";
@@ -370,7 +371,7 @@ export function AgentBasicsDialog({
       ? null
       : loginComputerReadFailed
         ? "Could not check your agent's computer."
-        : activeAgent?.lifecycleError ?? null;
+        : activeAgent?.lifecycleError ? tr(activeAgent.lifecycleError) : null;
 
   const connectHostReady = Boolean(
     !environmentError &&
@@ -732,21 +733,15 @@ export function AgentBasicsDialog({
       >
         <div
           className="flex items-center gap-2 px-6 py-5 text-xs text-muted-foreground"
-          aria-label="New agent progress"
+          aria-label={tr("New agent progress")}
         >
-          <span className={cn(step === "name" && "font-medium text-foreground")}>
-            1. Name
-          </span>
+          <span className={cn(step === "name" && "font-medium text-foreground")}>{tr("1. Name")}{" "}</span>
           <ChevronRight className="size-3" />
-          <span className={cn(step === "adapter" && "font-medium text-foreground")}>
-            2. Adapter
-          </span>
+          <span className={cn(step === "adapter" && "font-medium text-foreground")}>{tr("2. Adapter")}{" "}</span>
           {showConnectInProgress && (
             <>
               <ChevronRight className="size-3" />
-              <span className={cn(step === "connect" && "font-medium text-foreground")}>
-                3. Connect
-              </span>
+              <span className={cn(step === "connect" && "font-medium text-foreground")}>{tr("3. Connect")}{" "}</span>
             </>
           )}
         </div>
@@ -756,12 +751,9 @@ export function AgentBasicsDialog({
             <div className="flex flex-col items-center gap-3 text-center">
               {open && <AgentBasicsCharacter />}
               <div className="space-y-1.5">
-                <DialogTitle className="text-3xl font-semibold tracking-tight">
-                  Connect {CONNECT_SOURCE_NAMES[connectionAdapter] ?? getAdapterDisplay(connectionAdapter).label}
+                <DialogTitle className="text-3xl font-semibold tracking-tight"> {tr("Connect")} {CONNECT_SOURCE_NAMES[connectionAdapter] ?? getAdapterDisplay(connectionAdapter).label}
                 </DialogTitle>
-                <DialogDescription className="text-base">
-                  Paperclip works with your subscription or API keys.
-                </DialogDescription>
+                <DialogDescription className="text-base">{tr("Paperclip works with your subscription or API keys.")}{" "}</DialogDescription>
               </div>
             </div>
 
@@ -796,9 +788,7 @@ export function AgentBasicsDialog({
               externalError={saveError}
               advancedSlot={
                 <details className="mt-2 space-y-3">
-                  <summary className="cursor-pointer text-sm text-muted-foreground">
-                    Advanced
-                  </summary>
+                  <summary className="cursor-pointer text-sm text-muted-foreground">{tr("Advanced")}</summary>
                   <div className="space-y-3 pt-2">
                     <AiConnectionField
                       companyId={companyId}
@@ -817,9 +807,7 @@ export function AgentBasicsDialog({
                         type="button"
                         disabled={hiring}
                         onClick={() => void hireAndComplete({ env: {}, aiConnection: advancedBinding })}
-                      >
-                        Use connection
-                      </Button>
+                      >{tr("Use connection")}</Button>
                     )}
                   </div>
                 </details>
@@ -845,26 +833,24 @@ export function AgentBasicsDialog({
                 {open && <AgentBasicsCharacter />}
                 <div className="space-y-2">
                   <DialogTitle className="text-3xl font-semibold tracking-tight">
-                    {step === "name" ? "Meet your next agent" : "Choose an adapter"}
+                    {step === "name" ? tr("Meet your next agent") : tr("Choose an adapter")}
                   </DialogTitle>
                   <DialogDescription className="text-base">
                     {step === "name"
-                      ? "Start with a name. Make them your own."
+                      ? tr("Start with a name. Make them your own.")
                       : `How should ${name.trim()} work?`}
                   </DialogDescription>
                 </div>
               </div>
               {step === "name" ? (
                 <div className="space-y-2">
-                  <label htmlFor={id} className="text-sm font-medium">
-                    Agent name
-                  </label>
+                  <label htmlFor={id} className="text-sm font-medium">{tr("Agent name")}{" "}</label>
                   <Input
                     id={id}
                     autoFocus
                     disabled={saving}
                     maxLength={100}
-                    placeholder="e.g. Darnold"
+                    placeholder={tr("e.g. Darnold")}
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     className="h-12 text-base"
@@ -875,24 +861,20 @@ export function AgentBasicsDialog({
                       variant="link"
                       className="px-0 text-muted-foreground"
                       onClick={onInvite}
-                    >
-                      Invite an external agent
-                    </Button>
+                    >{tr("Invite an external agent")}{" "}</Button>
                   )}
                 </div>
               ) : (
                 <fieldset className="space-y-4">
-                  <legend className="sr-only">Adapter</legend>
+                  <legend className="sr-only">{tr("Adapter")}</legend>
                   {adaptersView.kind === "loading" || adaptersView.kind === "reconnecting" ? (
-                    <p role="status" className="text-sm text-muted-foreground">
-                      Loading adapters…
-                    </p>
+                    <p role="status" className="text-sm text-muted-foreground">{tr("Loading adapters…")}{" "}</p>
                   ) : null}
                   {adaptersView.kind === "error" ? (
                     <QueryErrorState
                       size="inline"
                       error={adaptersView.error}
-                      action="load the adapter list"
+                      action={tr("load the adapter list")}
                       onRetry={adaptersView.retry}
                       retrying={adaptersView.isFetching}
                     />
@@ -961,7 +943,7 @@ export function AgentBasicsDialog({
                 onClick={() => (step === "name" ? onClose() : setStep("name"))}
               >
                 {step === "name" ? (
-                  "Cancel"
+                  tr("Cancel")
                 ) : (
                   <>
                     <ArrowLeft className="size-4" />
@@ -974,14 +956,14 @@ export function AgentBasicsDialog({
                 disabled={saving || !name.trim() || (step === "adapter" && !validAdapter)}
               >
                 {saving
-                  ? "Saving…"
+                  ? tr("Saving…")
                   : step === "name"
-                    ? "Choose adapter"
+                    ? tr("Choose adapter")
                     : selectedManagedHarness
-                      ? "Create agent"
+                      ? tr("Create agent")
                       : isCoreProviderAdapter(adapterType)
-                        ? "Next"
-                        : "Configure agent"}
+                        ? tr("Next")
+                        : tr("Configure agent")}
                 <ArrowRight className="size-4" />
               </Button>
             </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { ArrowLeft, Layers, Search } from "lucide-react";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
@@ -50,13 +51,13 @@ function Toolbar() {
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="relative w-full sm:max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input readOnly className="h-9 pl-9 pr-9 text-sm" placeholder="Search artifacts..." aria-label="Search artifacts" />
+        <Input readOnly className="h-9 pl-9 pr-9 text-sm" placeholder={tr("Search artifacts...")} aria-label={tr("Search artifacts")} />
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <Button variant="outline" size="icon" className="h-8 w-8 shrink-0 bg-accent" title="Group artifacts" aria-label="Group artifacts (currently Task)">
+        <Button variant="outline" size="icon" className="h-8 w-8 shrink-0 bg-accent" title={tr("Group artifacts")} aria-label={tr("Group artifacts (currently Task)")}>
           <Layers className="h-3.5 w-3.5" />
         </Button>
-        <div role="tablist" aria-label="Filter artifacts by type" className="flex flex-wrap items-center gap-1.5">
+        <div role="tablist" aria-label={tr("Filter artifacts by type")} className="flex flex-wrap items-center gap-1.5">
           {KIND_TABS.map((label, index) => (
             <button
               key={label}

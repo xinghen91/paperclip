@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -61,9 +62,9 @@ export function MissingUserSecretsBanner({
         <div className="min-w-0 flex-1">
           <p className="font-medium">{title}</p>
           <p className={uiStyle("mt-0.5 text-amber-700/90 dark:text-amber-300/90", "mt-0.5 text-warning")}>
-            {missing.length} user secret{missing.length === 1 ? "" : "s"} you are responsible for
-            {missing.length === 1 ? " has" : " have"} no value yet. Runs that require
-            {missing.length === 1 ? " it" : " them"} will fail until you set your value.
+            {missing.length === 1
+              ? tr("1 user secret you are responsible for has no value yet. Runs that require it will fail until you set your value.")
+              : tr("{{count}} user secrets you are responsible for have no value yet. Runs that require them will fail until you set your value.", { count: missing.length })}
           </p>
           <ul className="mt-2 space-y-1.5">
             {missing.map((entry) => (
@@ -76,7 +77,7 @@ export function MissingUserSecretsBanner({
                   <code className="text-(length:--text-micro) text-muted-foreground">{entry.definition.key}</code>
                 </span>
                 <Button size="sm" onClick={() => setDialogFor(entry)}>
-                  Set value
+                  {tr("Set value")}
                 </Button>
               </li>
             ))}
@@ -86,7 +87,7 @@ export function MissingUserSecretsBanner({
               to={secretsPath}
               className="mt-2 inline-block text-(length:--text-micro) font-medium underline underline-offset-2"
             >
-              Manage all my secrets
+              {tr("Manage all my secrets")}
             </Link>
           ) : null}
         </div>

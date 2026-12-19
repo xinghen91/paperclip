@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { lazy, useEffect } from "react";
 import { useDialogActions, useDialogState } from "../context/DialogContext";
 import { useLocation } from "../lib/router";
@@ -19,7 +20,7 @@ export function OnboardingWizardVariant() {
     setOnboardingRouteDismissed(false);
   }, [pathname, setOnboardingRouteDismissed]);
   const requested = onboardingOpen || (isOnboardingPath(pathname) && !onboardingRouteDismissed);
-  return <DeferredOverlay requested={requested} title="Setup" onClose={() => {
+  return <DeferredOverlay requested={requested} title={tr("Setup")} onClose={() => {
     closeOnboarding();
     if (isOnboardingPath(pathname)) setOnboardingRouteDismissed(true);
   }}><OnboardingWizard /></DeferredOverlay>;

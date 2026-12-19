@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, Loader2, RefreshCw, Search, TriangleAlert, X } from "lucide-react";
@@ -174,24 +175,24 @@ function validateDraftRow(
   existing: CompanySecret[],
   otherDrafts: DraftSelection[],
 ): DraftError | null {
-  if (!draft.name.trim()) return { field: "name", message: "Give it a name." };
+  if (!draft.name.trim()) return { field: "name", message: tr("Give it a name.") };
   if (draft.name.length > 160) {
-    return { field: "name", message: "Use 160 characters or fewer for the name." };
+    return { field: "name", message: tr("Use 160 characters or fewer for the name.") };
   }
-  if (!draft.key.trim()) return { field: "key", message: "Give it a key." };
+  if (!draft.key.trim()) return { field: "key", message: tr("Give it a key.") };
   if (!KEY_PATTERN.test(draft.key)) {
     return {
       field: "key",
-      message: "Keys use lowercase letters, numbers, dots, underscores and hyphens.",
+      message: tr("Keys use lowercase letters, numbers, dots, underscores and hyphens."),
     };
   }
   if (draft.key.length > 120) {
-    return { field: "key", message: "Use 120 characters or fewer for the key." };
+    return { field: "key", message: tr("Use 120 characters or fewer for the key.") };
   }
   if (draft.description.length > 500) {
     return {
       field: "description",
-      message: "Use 500 characters or fewer for the description.",
+      message: tr("Use 500 characters or fewer for the description."),
     };
   }
 
@@ -200,20 +201,20 @@ function validateDraftRow(
 
   for (const existingSecret of existing) {
     if (existingSecret.name.trim().toLowerCase() === lowerName) {
-      return { field: "name", message: "A Paperclip secret already uses this name." };
+      return { field: "name", message: tr("A Paperclip secret already uses this name.") };
     }
     if (existingSecret.key.trim().toLowerCase() === lowerKey) {
-      return { field: "key", message: "A Paperclip secret already uses this key." };
+      return { field: "key", message: tr("A Paperclip secret already uses this key.") };
     }
   }
 
   for (const other of otherDrafts) {
     if (other === draft) continue;
     if (other.name.trim().toLowerCase() === lowerName) {
-      return { field: "name", message: "Another secret in this import has the same name." };
+      return { field: "name", message: tr("Another secret in this import has the same name.") };
     }
     if (other.key.trim().toLowerCase() === lowerKey) {
-      return { field: "key", message: "Another secret in this import has the same key." };
+      return { field: "key", message: tr("Another secret in this import has the same key.") };
     }
   }
 
@@ -425,21 +426,21 @@ export function ImportFromVaultDialog({
       onImportComplete?.(result);
       if (result.errorCount === draftList.length && result.errorCount > 0) {
         toast.pushToast({
-          title: "Import failed",
-          body: `No secrets were imported from ${vaultName}.`,
+          title: tr("Import failed"),
+          body: tr("No secrets were imported from {{v0}}.", { v0: vaultName }),
           tone: "error",
         });
       } else {
         toast.pushToast({
           title: result.errorCount > 0 ? "Some secrets were not imported" : "Import complete",
-          body: `${result.importedCount} imported · ${result.skippedCount} already in Paperclip · ${result.errorCount} failed`,
+          body: tr("{{v0}} imported · {{v1}} already in Paperclip · {{v2}} failed", { v0: result.importedCount, v1: result.skippedCount, v2: result.errorCount }),
           tone: result.errorCount > 0 ? "warn" : "success",
         });
       }
     },
     onError: (error) => {
       toast.pushToast({
-        title: "Import failed",
+        title: tr("Import failed"),
         body: readableErrorMessage(error),
         tone: "error",
       });
@@ -499,7 +500,7 @@ export function ImportFromVaultDialog({
       })
       .catch((error) => {
         toast.pushToast({
-          title: "Could not load more secrets",
+          title: tr("Could not load more secrets"),
           body: readableErrorMessage(error),
           tone: "error",
         });
@@ -710,7 +711,7 @@ export function ImportFromVaultDialog({
         >
           {step === "select" && (
             <Button type="button" variant="ghost" onClick={() => handleClose()}>
-              Cancel
+              {tr("Cancel")}
             </Button>
           )}
           {step === "review" &&
@@ -721,7 +722,7 @@ export function ImportFromVaultDialog({
                 onClick={() => handleClose(true)}
                 disabled={importing}
               >
-                Close
+                {tr("Close")}
               </Button>
             ) : (
               <Button
@@ -733,27 +734,27 @@ export function ImportFromVaultDialog({
                 }}
                 disabled={importing}
               >
-                Back
+                {tr("Back")}
               </Button>
             ))}
           {showContinue && (
             <Button type="button" onClick={handleContinue}>
-              {totalSelected > 0 ? `Continue with ${totalSelected}` : "Continue"}
+              {totalSelected > 0 ? `Continue with ${totalSelected}` : tr("Continue")}
             </Button>
           )}
           {step === "review" && draftList.length > 0 && (
             <Button type="button" onClick={handleSubmitImport} disabled={importing}>
               {importing && <Loader2 className="animate-spin" aria-hidden />}
               {importing
-                ? "Importing…"
+                ? tr("Importing…")
                 : retrying
-                  ? "Try again"
+                  ? tr("Try again")
                   : `Import ${draftList.length} ${secretNoun(draftList.length)}`}
             </Button>
           )}
           {step === "result" && (
             <Button type="button" onClick={() => handleClose(true)}>
-              Done
+              {tr("Done")}
             </Button>
           )}
         </footer>
@@ -827,11 +828,11 @@ function SelectStep(props: SelectStepProps) {
     return (
       <p className="text-sm text-muted-foreground" data-testid="select-empty-vaults">
         {hasOtherVaults
-          ? "None of your vaults is ready to import from yet."
-          : "No vault is connected yet."}{" "}
+          ? tr("None of your vaults is ready to import from yet.")
+          : tr("No vault is connected yet.")}{" "}
         {onManageVaults && (
           <button type="button" className={linkClass} onClick={onManageVaults}>
-            {hasOtherVaults ? "Check them in Vaults" : "Connect one in Vaults"}
+            {hasOtherVaults ? tr("Check them in Vaults") : tr("Connect one in Vaults")}
           </button>
         )}
       </p>
@@ -850,8 +851,8 @@ function SelectStep(props: SelectStepProps) {
         )}
         {eligible.length > 1 && (
           <Select value={vaultId ?? undefined} onValueChange={onVaultChange}>
-            <SelectTrigger aria-label="Vault">
-              <SelectValue placeholder="Choose a vault" />
+            <SelectTrigger aria-label={tr("Vault")}>
+              <SelectValue placeholder={tr("Choose a vault")} />
             </SelectTrigger>
             <SelectContent>
               {eligible.map((vault) => (
@@ -871,9 +872,9 @@ function SelectStep(props: SelectStepProps) {
           <Input
             value={searchInput}
             onChange={(event) => onSearchInput(event.target.value)}
-            placeholder="Search by name"
+            placeholder={tr("Search by name")}
             className="pl-9 pr-9"
-            aria-label="Search the vault"
+            aria-label={tr("Search the vault")}
             data-testid="vault-search"
           />
           {showSearchSpinner && (
@@ -890,7 +891,7 @@ function SelectStep(props: SelectStepProps) {
           className="text-muted-foreground"
           onClick={onRefresh}
           disabled={previewLoading || !vaultId}
-          aria-label="Refresh the list"
+          aria-label={tr("Refresh the list")}
         >
           <RefreshCw className={cn(previewLoading && "animate-spin")} aria-hidden />
         </Button>
@@ -898,14 +899,13 @@ function SelectStep(props: SelectStepProps) {
 
       {selectedNotVisible > 0 && (
         <p className="text-xs text-muted-foreground">
-          {selection.size} selected. {selectedNotVisible} {selectedNotVisible === 1 ? "is" : "are"}{" "}
-          hidden by this search.{" "}
+          {tr(selectedNotVisible === 1 ? "{{selected}} selected. {{hidden}} is hidden by this search." : "{{selected}} selected. {{hidden}} are hidden by this search.", { selected: selection.size, hidden: selectedNotVisible })}{" "}
           <button
             type="button"
             className={linkClass}
             onClick={() => onShowOnlySelectedChange(!showOnlySelected)}
           >
-            {showOnlySelected ? "Show all" : "Show selected"}
+            {showOnlySelected ? tr("Show all") : tr("Show selected")}
           </button>
         </p>
       )}
@@ -929,12 +929,12 @@ function SelectStep(props: SelectStepProps) {
             <Checkbox
               checked={headerCheckboxState}
               onCheckedChange={() => toggleAllLoaded()}
-              aria-label={hasNextPage ? "Select all loaded so far" : "Select all"}
+              aria-label={hasNextPage ? tr("Select all loaded so far") : tr("Select all")}
               disabled={selectableInLoaded.length === 0}
               data-testid="vault-select-all"
             />
-            <span className="min-w-0 flex-1 truncate">Secret in {vaultName}</span>
-            <span className="w-24">Last changed</span>
+            <span className="min-w-0 flex-1 truncate">{tr("Secret in {{vault}}", { vault: vaultName })}</span>
+            <span className="w-24">{tr("Last changed")}</span>
           </div>
           <ul className="divide-y divide-border" data-testid="vault-list">
             {visibleCandidates.map((candidate) => {
@@ -976,7 +976,7 @@ function SelectStep(props: SelectStepProps) {
                     )}
                   </span>
                   {!candidate.importable && (
-                    <span className="shrink-0 text-xs">Already in Paperclip</span>
+                    <span className="shrink-0 text-xs">{tr("Already in Paperclip")}</span>
                   )}
                   <span className="w-24 shrink-0 text-sm tabular-nums text-muted-foreground">
                     {formatRelativeShort(lastChanged)}
@@ -988,7 +988,7 @@ function SelectStep(props: SelectStepProps) {
           {pageLoading && <SkeletonRows rows={4} />}
           {hasNextPage && (
             <div className="flex items-center justify-between gap-3 border-t border-border px-2 py-2 text-xs text-muted-foreground">
-              <span>{candidates.length} shown so far</span>
+              <span>{candidates.length} {tr("shown so far")}</span>
               <Button
                 type="button"
                 variant="ghost"
@@ -998,7 +998,7 @@ function SelectStep(props: SelectStepProps) {
                 data-testid="vault-load-more"
               >
                 {pageLoading && <Loader2 className="animate-spin" aria-hidden />}
-                {pageLoading ? "Loading…" : `Load ${PAGE_SIZE} more`}
+                {pageLoading ? tr("Loading…") : `Load ${PAGE_SIZE} more`}
               </Button>
             </div>
           )}
@@ -1025,13 +1025,13 @@ function PreviewError({
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>
           {isPermission
-            ? "AWS denied access. Paperclip's role can't list the secrets in this vault."
+            ? tr("AWS denied access. Paperclip's role can't list the secrets in this vault.")
             : isThrottling
-              ? "AWS is limiting requests right now. Wait a moment, then try again."
-              : "Paperclip couldn't load the secrets in this vault."}{" "}
+              ? tr("AWS is limiting requests right now. Wait a moment, then try again.")
+              : tr("Paperclip couldn't load the secrets in this vault.")}{" "}
           {isPermission && onManageVaults && (
             <button type="button" className="underline underline-offset-4" onClick={onManageVaults}>
-              Fix it in Vaults
+              {tr("Fix it in Vaults")}
             </button>
           )}
         </span>
@@ -1039,15 +1039,16 @@ function PreviewError({
       <p className="text-xs text-muted-foreground">
         {isPermission ? (
           <>
-            The role needs the <code className="font-mono">secretsmanager:ListSecrets</code>{" "}
-            permission.{" "}
+            {tr("The role needs the")}{" "}
+            <code className="font-mono">{tr("secretsmanager:ListSecrets")}</code>{" "}
+            {tr("permission.")}{" "}
             <a
               href="https://docs.aws.amazon.com/service-authorization/latest/reference/list_awssecretsmanager.html"
               target="_blank"
               rel="noreferrer"
               className={linkClass}
             >
-              AWS permission reference
+              {tr("AWS permission reference")}
             </a>
           </>
         ) : (
@@ -1055,7 +1056,7 @@ function PreviewError({
         )}
       </p>
       <Button type="button" variant="outline" size="sm" className="self-start" onClick={onRetry}>
-        Try again
+        {tr("Try again")}
       </Button>
     </div>
   );
@@ -1109,10 +1110,11 @@ function ReviewStep({
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
-            {importedCount} imported.{" "}
-            {skippedCount > 0 && `${skippedCount} already in Paperclip. `}
-            {failedCount > 0 &&
-              `${failedCount} could not be linked and ${failedCount === 1 ? "is" : "are"} listed below.`}
+            {tr(importedCount === 1 ? "{{count}} imported." : "{{count}} imported.", { count: importedCount })}{" "}
+            {skippedCount > 0 ? tr("{{count}} already in Paperclip.", { count: skippedCount }) + " " : null}
+            {failedCount > 0
+              ? tr(failedCount === 1 ? "{{count}} could not be linked and is listed below." : "{{count}} could not be linked and are listed below.", { count: failedCount })
+              : null}
           </span>
         </p>
       )}
@@ -1120,8 +1122,8 @@ function ReviewStep({
       {drafts.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {retrying
-            ? "Nothing left to import."
-            : "Nothing left to import. Go back to choose secrets."}
+            ? tr("Nothing left to import.")
+            : tr("Nothing left to import. Go back to choose secrets.")}
         </p>
       ) : (
         <>
@@ -1139,7 +1141,7 @@ function ReviewStep({
               )}
               aria-hidden
             />
-            Keys and descriptions
+            {tr("Keys and descriptions")}
           </button>
           <ul
             className="flex min-h-0 flex-col divide-y divide-border overflow-y-auto border-y border-border"
@@ -1170,7 +1172,7 @@ function ReviewStep({
                         className="sm:w-64"
                         spellCheck={false}
                         autoComplete="off"
-                        aria-label={`Name for ${remoteName}`}
+                        aria-label={tr("Name for {{v0}}", { v0: remoteName })}
                         aria-invalid={rowProblem?.field === "name"}
                         disabled={importing}
                         data-testid={`review-name-${ref}`}
@@ -1182,7 +1184,7 @@ function ReviewStep({
                       size="icon-sm"
                       className="shrink-0 text-muted-foreground"
                       onClick={() => removeDraft(ref)}
-                      aria-label={`Leave out ${remoteName}`}
+                      aria-label={tr("Leave out {{v0}}", { v0: remoteName })}
                       disabled={importing}
                     >
                       <X aria-hidden />
@@ -1190,9 +1192,7 @@ function ReviewStep({
                   </div>
                   {showDetails && (
                     <div className="grid gap-2 sm:grid-cols-2">
-                      <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                        Key
-                        <Input
+                      <label className="flex flex-col gap-1 text-xs text-muted-foreground"> {tr("Key")} <Input
                           value={draft.key}
                           onChange={(e) => updateDraft(ref, { key: e.target.value })}
                           onBlur={(e) =>
@@ -1207,7 +1207,7 @@ function ReviewStep({
                         />
                       </label>
                       <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                        Description (optional)
+                        {tr("Description (optional)")}
                         <Input
                           value={draft.description}
                           onChange={(e) => updateDraft(ref, { description: e.target.value })}
@@ -1257,7 +1257,7 @@ function ReviewStep({
               )}
               aria-hidden
             />
-            {completedRows.length === 1 ? "The 1 that is done" : `The ${completedRows.length} that are done`}
+            {completedRows.length === 1 ? tr("The 1 that is done") : `The ${completedRows.length} that are done`}
           </button>
           {doneOpen && <ResultList rows={completedRows} />}
         </>

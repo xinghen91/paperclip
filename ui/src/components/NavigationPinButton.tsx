@@ -1,6 +1,7 @@
 import { Pin, PinOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { usePinnedNavigation } from "@/hooks/usePinnedNavigation";
+import { tr } from "@/i18n";
 
 export type PinControls = Pick<ReturnType<typeof usePinnedNavigation>, "keys" | "canPin" | "toggle">;
 
@@ -14,13 +15,13 @@ interface NavigationPinButtonProps {
 export function NavigationPinButton({ pinKey, label, pins, className }: NavigationPinButtonProps) {
   const pinned = pins.keys.has(pinKey);
   const Icon = pinned ? PinOff : Pin;
-  const action = `${pinned ? "Unpin" : "Pin"} ${label}`;
+  const action = tr(pinned ? "Unpin {{v0}}" : "Pin {{v0}}", { v0: tr(label) });
 
   return (
     <button
       type="button"
       aria-label={action}
-      title={`${action} ${pinned ? "from" : "to"} sidebar`}
+      title={tr(pinned ? "Unpin {{v0}} from sidebar" : "Pin {{v0}} to sidebar", { v0: tr(label) })}
       aria-pressed={pinned}
       disabled={!pins.canPin}
       onClick={(event) => {

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { CsvPreview } from "./CsvPreview";
 import { createUnifiedDiffClassifier, isPatchFile } from "@/lib/patch";
@@ -225,15 +226,14 @@ export function FileViewerMetadataRow({
           {state?.line ? (
             <>
               <span aria-hidden="true" className="opacity-50">·</span>
-              <span>
-                Line {state.line}
+              <span> {tr("Line")} {state.line}
                 {state.column ? `, Col ${state.column}` : ""}
               </span>
             </>
           ) : null}
         </>
       ) : state ? (
-        <span className="h-3 w-28 rounded bg-muted animate-pulse" aria-label="Loading file details" />
+        <span className="h-3 w-28 rounded bg-muted animate-pulse" aria-label={tr("Loading file details")} />
       ) : null}
     </div>
   );
@@ -296,7 +296,7 @@ export function FileContentViewer({ content, highlightedLine, onLoaded, previewM
       return (
         <FileViewerStateView
           icon={<AlertTriangle aria-hidden="true" className={uiStyle("h-6 w-6 text-amber-500", "h-6 w-6 text-warning")} />}
-          title="Image preview unavailable"
+          title={tr("Image preview unavailable")}
         />
       );
     }
@@ -319,7 +319,7 @@ export function FileContentViewer({ content, highlightedLine, onLoaded, previewM
       return (
         <FileViewerStateView
           icon={<AlertTriangle aria-hidden="true" className={uiStyle("h-6 w-6 text-amber-500", "h-6 w-6 text-warning")} />}
-          title="Video preview unavailable"
+          title={tr("Video preview unavailable")}
         />
       );
     }
@@ -330,7 +330,7 @@ export function FileContentViewer({ content, highlightedLine, onLoaded, previewM
           controls
           preload="metadata"
           playsInline
-          aria-label={`Video preview: ${resource.title}`}
+          aria-label={tr("Video preview: {{v0}}", { v0: resource.title })}
           className="max-h-full max-w-full rounded border border-white/10 bg-black"
         />
       </div>
@@ -341,7 +341,7 @@ export function FileContentViewer({ content, highlightedLine, onLoaded, previewM
     return (
       <FileViewerStateView
         icon={<AlertTriangle aria-hidden="true" className={uiStyle("h-6 w-6 text-amber-500", "h-6 w-6 text-warning")} />}
-        title="Preview not supported for this file type"
+        title={tr("Preview not supported for this file type")}
         body={resource.contentType ? `Content type: ${resource.contentType}` : undefined}
       />
     );
@@ -353,7 +353,7 @@ export function FileContentViewer({ content, highlightedLine, onLoaded, previewM
     <div
       ref={codeScrollRef}
       role="region"
-      aria-label={`${resource.title} source`}
+      aria-label={tr("{{v0}} source", { v0: resource.title })}
       tabIndex={0}
       className={cn("paperclip-file-viewer-code min-w-0 flex-1 overflow-auto bg-(--code-bg-resolved) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset", ANALYTICS_WORK_CONTENT_CLASS)}
     >
@@ -411,15 +411,15 @@ export function FileContentViewer({ content, highlightedLine, onLoaded, previewM
       {previewMode === undefined && <div className="absolute right-3 top-3 z-20">
         <div
           role="group"
-          aria-label={`${previewLabel} preview mode`}
+          aria-label={tr("{{v0}} preview mode", { v0: previewLabel })}
           className="inline-flex rounded-md border border-border bg-background/95 p-0.5 shadow-sm backdrop-blur"
         >
           <Button
             type="button"
             variant={markdownMode === "rendered" ? "secondary" : "ghost"}
             size="icon-sm"
-            aria-label={`Show rendered ${previewLabel}`}
-            title={`Rendered ${previewLabel}`}
+            aria-label={tr("Show rendered {{v0}}", { v0: previewLabel })}
+            title={tr("Rendered {{v0}}", { v0: previewLabel })}
             aria-pressed={markdownMode === "rendered"}
             onClick={() => setMarkdownMode("rendered")}
             className={cn(
@@ -433,8 +433,8 @@ export function FileContentViewer({ content, highlightedLine, onLoaded, previewM
             type="button"
             variant={markdownMode === "raw" ? "secondary" : "ghost"}
             size="icon-sm"
-            aria-label={`Show raw ${previewLabel}`}
-            title={`Raw ${previewLabel}`}
+            aria-label={tr("Show raw {{v0}}", { v0: previewLabel })}
+            title={tr("Raw {{v0}}", { v0: previewLabel })}
             aria-pressed={markdownMode === "raw"}
             onClick={() => setMarkdownMode("raw")}
             className={cn(
@@ -452,7 +452,7 @@ export function FileContentViewer({ content, highlightedLine, onLoaded, previewM
       ) : isCsv ? <CsvPreview text={content.content.data} title={resource.title} /> : (
         <div
           role="region"
-          aria-label={`${resource.title} rendered Markdown`}
+          aria-label={tr("{{v0}} rendered Markdown", { v0: resource.title })}
           tabIndex={0}
           className="flex-1 overflow-auto bg-background p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
@@ -472,7 +472,7 @@ function LoadingView({ elapsedMs }: { elapsedMs: number }) {
   if (elapsedMs < 400) {
     return (
       <div className="flex-1 space-y-2 p-6" aria-busy="true" aria-live="polite">
-        <span className="sr-only">Loading file preview</span>
+        <span className="sr-only">{tr("Loading file preview")}</span>
         {Array.from({ length: 10 }).map((_, index) => (
           <div key={index} className="h-3 rounded bg-muted animate-pulse" style={{ width: `${90 - index * 6}%` }} />
         ))}
@@ -486,9 +486,7 @@ function LoadingView({ elapsedMs }: { elapsedMs: number }) {
       aria-live="polite"
     >
       <div className="flex items-center gap-2 text-muted-foreground">
-        <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-        Loading file preview...
-      </div>
+        <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />{tr("Loading file preview...")}{" "}</div>
     </div>
   );
 }
@@ -791,15 +789,13 @@ export function FileViewerSheet({
                   size="sm"
                   onClick={() => viewer.backToFiles()}
                   className="h-7 gap-1 px-2 text-xs"
-                  aria-label="Back to files"
+                  aria-label={tr("Back to files")}
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Back to files
-                </Button>
+                  <ArrowLeft className="h-3.5 w-3.5" />{tr("Back to files")}{" "}</Button>
               ) : null}
               {contentQuery.data?.resource.previewKind === "text" && contentQuery.data.content.encoding === "utf8"
                 && isHtmlPreview(contentQuery.data.resource.contentType, contentQuery.data.resource.displayPath || contentQuery.data.resource.title) ? (
-                  <FilePreviewModeToggle mode={htmlMode} onChange={setHtmlMode} label="HTML view" />
+                  <FilePreviewModeToggle mode={htmlMode} onChange={setHtmlMode} label={tr("HTML view")} />
                 ) : null}
               {state ? (
                 downloadUrl ? (
@@ -812,8 +808,8 @@ export function FileViewerSheet({
                     <a
                       href={downloadUrl}
                       download={resolvedResource?.title ?? basename(state.path)}
-                      aria-label="Download file"
-                      title="Download file"
+                      aria-label={tr("Download file")}
+                      title={tr("Download file")}
                     >
                       <Download className="h-4 w-4" />
                     </a>
@@ -826,8 +822,8 @@ export function FileViewerSheet({
                   variant="ghost"
                   size="icon-sm"
                   onClick={handleCopyContent}
-                  aria-label={copiedField === "content" ? "Copied file contents" : "Copy file contents"}
-                  title={copiedField === "content" ? "Copied contents" : "Copy file contents"}
+                  aria-label={copiedField === "content" ? tr("Copied file contents") : tr("Copy file contents")}
+                  title={copiedField === "content" ? tr("Copied contents") : tr("Copy file contents")}
                   className="h-7 w-7"
                 >
                   {copyingField === "content" ? (
@@ -845,8 +841,8 @@ export function FileViewerSheet({
                   variant="ghost"
                   size="icon-sm"
                   onClick={handleCopyLink}
-                  aria-label={copiedField === "link" ? "Copied file view link" : "Copy link to this file view"}
-                  title={copiedField === "link" ? "Copied link" : "Copy link"}
+                  aria-label={copiedField === "link" ? tr("Copied file view link") : tr("Copy link to this file view")}
+                  title={copiedField === "link" ? tr("Copied link") : tr("Copy link")}
                   className="h-7 w-7"
                 >
                   {copyingField === "link" ? (
@@ -864,8 +860,8 @@ export function FileViewerSheet({
                 size="icon-sm"
                 onClick={() => handleOpenChange(false)}
                 className="h-7 w-7"
-                aria-label="Close file viewer"
-                title="Close"
+                aria-label={tr("Close file viewer")}
+                title={tr("Close")}
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -905,7 +901,7 @@ export function FileViewerSheet({
               <div
                 role="separator"
                 aria-orientation="vertical"
-                aria-label="Resize file tree"
+                aria-label={tr("Resize file tree")}
                 aria-valuemin={MIN_FILE_TREE_WIDTH}
                 aria-valuemax={MAX_FILE_TREE_WIDTH}
                 aria-valuenow={fileTreeWidth}
@@ -998,18 +994,15 @@ export function FileViewerBody({
       return (
         <FileViewerStateView
           icon={<FileSearch aria-hidden="true" className="h-6 w-6 text-muted-foreground" />}
-          title="File not found"
+          title={tr("File not found")}
           body="That file was not found in the active workspace."
           actions={
             <>
               {onFallbackToProject ? (
-                <Button type="button" variant="secondary" size="sm" onClick={onFallbackToProject}>
-                  Try project workspace
-                </Button>
+                <Button type="button" variant="secondary" size="sm" onClick={onFallbackToProject}>{tr("Try project workspace")}</Button>
               ) : null}
               <Button type="button" variant="ghost" size="sm" onClick={onRetry}>
-                <RefreshCcw aria-hidden="true" className="mr-1 h-3 w-3" /> Retry
-              </Button>
+                <RefreshCcw aria-hidden="true" className="mr-1 h-3 w-3" />{" "}{tr("Retry")}</Button>
             </>
           }
         />
@@ -1019,7 +1012,7 @@ export function FileViewerBody({
       return (
         <FileViewerStateView
           icon={<FolderOpen aria-hidden="true" className="h-6 w-6 text-muted-foreground" />}
-          title="No workspace available"
+          title={tr("No workspace available")}
           body="This issue does not have a workspace that supports preview yet."
         />
       );
@@ -1032,8 +1025,7 @@ export function FileViewerBody({
         body={denial.body}
         actions={
           <Button type="button" variant="ghost" size="sm" onClick={onRetry}>
-            <RefreshCcw aria-hidden="true" className="mr-1 h-3 w-3" /> Retry
-          </Button>
+            <RefreshCcw aria-hidden="true" className="mr-1 h-3 w-3" />{" "}{tr("Retry")}</Button>
         }
       />
     );
@@ -1046,7 +1038,7 @@ export function FileViewerBody({
     return (
       <FileViewerStateView
         icon={<Cloud aria-hidden="true" className="h-6 w-6 text-muted-foreground" />}
-        title="Remote workspace preview coming soon"
+        title={tr("Remote workspace preview coming soon")}
         body="This workspace is hosted remotely; inline previews are not supported yet."
       />
     );
@@ -1072,8 +1064,7 @@ export function FileViewerBody({
         body={denial.body}
         actions={
           <Button type="button" variant="ghost" size="sm" onClick={onRetry}>
-            <RefreshCcw aria-hidden="true" className="mr-1 h-3 w-3" /> Retry
-          </Button>
+            <RefreshCcw aria-hidden="true" className="mr-1 h-3 w-3" />{" "}{tr("Retry")}</Button>
         }
       />
     );

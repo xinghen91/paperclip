@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Database, Kanban, Lock } from "lucide-react";
@@ -981,7 +982,7 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
       <QueryErrorState
         size="page"
         error={dbQueryView.error}
-        action="load record database"
+        action={tr("load record database")}
         onRetry={dbQueryView.retry}
         retrying={dbQueryView.isFetching}
       />
@@ -1013,7 +1014,7 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
               <Lock
                 role="img"
                 className="size-4 shrink-0 text-muted-foreground"
-                aria-label="Private database"
+                aria-label={tr("Private database")}
               />
             ) : null}
           </h1>
@@ -1069,23 +1070,21 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
               type="button"
               variant="outline"
               size="xs"
-              aria-label={canManageSchema ? "Share database" : "View database access"}
+              aria-label={canManageSchema ? tr("Share database") : tr("View database access")}
               onClick={() => setShareDatabaseOpen(true)}
             >
               <Lock className="size-3" aria-hidden="true" />
-              <span>{canManageSchema ? "Share" : "Access"}</span>
+              <span>{canManageSchema ? tr("Share") : tr("Access")}</span>
             </Button>
           ) : canManageSchema ? (
             <Button
               type="button"
               variant="ghost"
               size="xs"
-              aria-label="Share database"
+              aria-label={tr("Share database")}
               onClick={() => setShareDatabaseOpen(true)}
               className="text-muted-foreground hover:text-foreground"
-            >
-              Share
-            </Button>
+            > {tr("Share")} </Button>
           ) : null}
 
           <RecordViewSettingsPopover
@@ -1158,7 +1157,7 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
         <QueryErrorState
           size="panel"
           error={recordsQueryView.error}
-          action="load records"
+          action={tr("load records")}
           onRetry={recordsQueryView.retry}
           retrying={recordsQueryView.isFetching}
         />
@@ -1185,9 +1184,9 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
           <div className="rounded-lg border border-border bg-card py-8">
             <EmptyState
               icon={Kanban}
-              title="No Status or Select property"
-              message="This database has no Status or Select property to group a board."
-              action="Switch to Table view"
+              title={tr("No Status or Select property")}
+              message={tr("This database has no Status or Select property to group a board.")}
+              action={tr("Switch to Table view")}
               hideActionIcon
               onAction={() => handleChangeLayout("table")}
             />
@@ -1198,9 +1197,9 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
           {debouncedSearch || filters.length > 0 ? (
             <EmptyState
               icon={Database}
-              title="No matching records"
-              message="Adjust your search or clear active filters to see records."
-              action="Clear search & filters"
+              title={tr("No matching records")}
+              message={tr("Adjust your search or clear active filters to see records.")}
+              action={tr("Clear search & filters")}
               hideActionIcon
               onAction={() => {
                 setSearch("");
@@ -1210,8 +1209,8 @@ export function RecordDatabaseDetail({ databasePath }: RecordDatabaseDetailProps
           ) : (
             <EmptyState
               icon={Database}
-              title="No records yet"
-              message="Records appear here as agents add them."
+              title={tr("No records yet")}
+              message={tr("Records appear here as agents add them.")}
             />
           )}
         </div>

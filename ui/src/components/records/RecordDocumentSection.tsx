@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import {
@@ -134,7 +135,7 @@ function InlineAttachmentMetaRow({
       {onPreview ? (
         <button
           type="button"
-          aria-label={`Preview ${attachment.filename}`}
+          aria-label={tr("Preview {{v0}}", { v0: attachment.filename })}
           onClick={onPreview}
           className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
         >
@@ -150,16 +151,16 @@ function InlineAttachmentMetaRow({
           download={attachment.filename}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Download ${attachment.filename}`}
+          aria-label={tr("Download {{v0}}", { v0: attachment.filename })}
           className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           <Download className="size-3.5" />
-          <span>Download</span>
+          <span>{tr("Download")}</span>
         </a>
         {canRemove && onRemove ? (
           <button
             type="button"
-            aria-label={`Remove ${attachment.filename}`}
+            aria-label={tr("Remove {{v0}}", { v0: attachment.filename })}
             onClick={onRemove}
             className="inline-flex size-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
@@ -288,7 +289,7 @@ function RecordDocumentHistoryMenu({
             type="button"
             variant="ghost"
             size="xs"
-            aria-label="Document history"
+            aria-label={tr("Document history")}
             className="font-mono text-xs text-muted-foreground hover:text-foreground"
           >
             <History className="size-3.5" />
@@ -297,9 +298,7 @@ function RecordDocumentHistoryMenu({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className={cn("w-80 p-1.5", ANALYTICS_WORK_CONTENT_CLASS)}>
           <div className="flex items-center justify-between border-b border-border/60 px-2 py-1.5">
-            <span className="text-xs font-medium text-foreground">
-              Document revisions
-            </span>
+            <span className="text-xs font-medium text-foreground">{tr("Document revisions")}{" "}</span>
             {latestRevNumber >= 2 ? (
               <Button
                 type="button"
@@ -308,9 +307,7 @@ function RecordDocumentHistoryMenu({
                 onClick={() => handleOpenDiff(latestRevNumber - 1, latestRevNumber)}
                 className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
               >
-                <FileDiff className="size-3" />
-                Compare
-              </Button>
+                <FileDiff className="size-3" /> {tr("Compare")} </Button>
             ) : null}
           </div>
 
@@ -332,9 +329,7 @@ function RecordDocumentHistoryMenu({
                               v{rev.revisionNumber}
                             </span>
                             {rev.isLatest ? (
-                              <span className="rounded bg-muted px-1 py-0.5 text-xs font-medium text-muted-foreground">
-                                Latest
-                              </span>
+                              <span className="rounded bg-muted px-1 py-0.5 text-xs font-medium text-muted-foreground"> {tr("Latest")} </span>
                             ) : null}
                             <span className="truncate text-muted-foreground">
                               {author}
@@ -356,14 +351,12 @@ function RecordDocumentHistoryMenu({
                               type="button"
                               variant="ghost"
                               size="xs"
-                              aria-label={`Diff revision v${rev.revisionNumber}`}
+                              aria-label={tr("Diff revision v{{v0}}", { v0: rev.revisionNumber })}
                               onClick={() =>
                                 handleOpenDiff(rev.revisionNumber - 1, rev.revisionNumber)
                               }
                               className="h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground"
-                            >
-                              Diff
-                            </Button>
+                            > {tr("Diff")} </Button>
                           ) : null}
                           {!rev.isLatest && !readOnly && onRestoreRevision ? (
                             <Button
@@ -371,7 +364,7 @@ function RecordDocumentHistoryMenu({
                               variant="ghost"
                               size="xs"
                               disabled={pending || Boolean(restoringRevisionId)}
-                              aria-label={`Restore revision v${rev.revisionNumber}`}
+                              aria-label={tr("Restore revision v{{v0}}", { v0: rev.revisionNumber })}
                               onClick={() => void handleRestore(rev.id)}
                               className="h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground"
                             >
@@ -395,24 +388,18 @@ function RecordDocumentHistoryMenu({
                       className="w-full text-xs text-muted-foreground hover:text-foreground"
                     >
                       {revisionsQuery.isFetchingNextPage
-                        ? "Loading older revisions…"
-                        : "Load older revisions"}
+                        ? tr("Loading older revisions…")
+                        : tr("Load older revisions")}
                     </Button>
                   </div>
                 ) : null}
               </>
             ) : revisionsQuery.isLoading ? (
-              <div className="px-2 py-4 text-center text-xs text-muted-foreground">
-                Loading revisions…
-              </div>
+              <div className="px-2 py-4 text-center text-xs text-muted-foreground">{tr("Loading revisions…")}{" "}</div>
             ) : revisionsQuery.error ? (
-              <div className="px-2 py-4 text-center text-xs text-destructive">
-                Could not load revisions.
-              </div>
+              <div className="px-2 py-4 text-center text-xs text-destructive">{tr("Could not load revisions.")}{" "}</div>
             ) : (
-              <div className="px-2 py-4 text-center text-xs text-muted-foreground">
-                No revisions yet.
-              </div>
+              <div className="px-2 py-4 text-center text-xs text-muted-foreground">{tr("No revisions yet.")}{" "}</div>
             )}
           </div>
         </DropdownMenuContent>
@@ -670,7 +657,7 @@ export function RecordDocumentSection({
   if (editing) {
     return (
       <section
-        aria-label="Record notes editor"
+        aria-label={tr("Record notes editor")}
         className="space-y-3"
         onKeyDown={(event) => {
           if (event.key === "Escape" && draftBody === savedBody) {
@@ -683,7 +670,7 @@ export function RecordDocumentSection({
           ref={attachInputRef}
           type="file"
           multiple
-          aria-label="Attach file to notes"
+          aria-label={tr("Attach file to notes")}
           onChange={(e) => void handleAttachFileSelection(e)}
           className="sr-only"
         />
@@ -693,8 +680,8 @@ export function RecordDocumentSection({
             ref={editorRef}
             value={draftBody}
             onChange={setDraftBody}
-            ariaLabel="Record document Markdown body"
-            placeholder="Write notes, or drop images, videos, and files…"
+            ariaLabel={tr("Record document Markdown body")}
+            placeholder={tr("Write notes, or drop images, videos, and files…")}
             bordered={false}
             className="bg-transparent"
             contentClassName={RECORD_DOCUMENT_CONTENT_CLASS}
@@ -729,7 +716,7 @@ export function RecordDocumentSection({
                 {onRemoveInlineAttachment && att.columnId === null ? (
                   <button
                     type="button"
-                    aria-label={`Remove ${att.filename}`}
+                    aria-label={tr("Remove {{v0}}", { v0: att.filename })}
                     onClick={() => void onRemoveInlineAttachment(att.assetId)}
                     className="inline-flex size-4 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
                   >
@@ -749,20 +736,18 @@ export function RecordDocumentSection({
               size="sm"
               disabled={pending || uploadingInline}
               onClick={handleCancel}
-            >
-              Cancel
-            </Button>
+            > {tr("Cancel")} </Button>
             {onUploadInlineAttachment ? (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 disabled={pending || uploadingInline}
-                aria-label="Attach file"
+                aria-label={tr("Attach file")}
                 onClick={() => attachInputRef.current?.click()}
               >
                 <Paperclip className="size-3.5" />
-                <span>{uploadingInline ? "Uploading…" : "Attach"}</span>
+                <span>{uploadingInline ? tr("Uploading…") : tr("Attach")}</span>
               </Button>
             ) : null}
           </div>
@@ -773,7 +758,7 @@ export function RecordDocumentSection({
             disabled={pending || uploadingInline}
             onClick={handleSave}
           >
-            {pending ? "Saving…" : "Save"}
+            {pending ? tr("Saving…") : tr("Save")}
           </Button>
         </div>
       </section>
@@ -784,7 +769,7 @@ export function RecordDocumentSection({
     const latestRevNumber = document?.latestRevisionNumber ?? 0;
     const isEmptyNotes = !savedBody.trim() && inlineMediaAttachments.length === 0;
     return (
-      <section aria-label="Record notes" className="group/doc space-y-3">
+      <section aria-label={tr("Record notes")} className="group/doc space-y-3">
         {!readOnly || canShowHistory ? (
           <div className="flex items-center justify-end gap-1">
             {canShowHistory && companyId ? (
@@ -806,13 +791,11 @@ export function RecordDocumentSection({
                 type="button"
                 variant="ghost"
                 size="xs"
-                aria-label="Edit notes"
+                aria-label={tr("Edit notes")}
                 onClick={startEditing}
                 className="text-muted-foreground hover:text-foreground"
               >
-                <FilePenLine className="size-3.5" />
-                Edit
-              </Button>
+                <FilePenLine className="size-3.5" /> {tr("Edit")} </Button>
             ) : null}
           </div>
         ) : null}
@@ -822,9 +805,7 @@ export function RecordDocumentSection({
             type="button"
             onClick={startEditing}
             className="min-h-24 w-full rounded-md px-1.5 py-2 text-left text-sm text-muted-foreground/60 transition-colors hover:bg-muted/25 hover:text-muted-foreground"
-          >
-            Add notes…
-          </button>
+          >{tr("Add notes…")}{" "}</button>
         ) : null}
 
         {savedBody.trim() ? (
@@ -843,7 +824,7 @@ export function RecordDocumentSection({
         ) : null}
 
         {inlineMediaAttachments.length > 0 ? (
-          <div className="space-y-2.5 px-1.5" aria-label="Attached media and files">
+          <div className="space-y-2.5 px-1.5" aria-label={tr("Attached media and files")}>
             {inlineMediaAttachments.map((att) => {
               const sizeLabel = formatRecordByteSize(att.byteSize);
               const canRemove = Boolean(
@@ -865,7 +846,7 @@ export function RecordDocumentSection({
                       playsInline
                       preload="auto"
                       onLoadedMetadata={(e) => seekInitialVideoFrame(e.currentTarget)}
-                      aria-label={`Video player for ${att.filename}`}
+                      aria-label={tr("Video player for {{v0}}", { v0: att.filename })}
                       className="block max-h-96 w-full bg-muted/30"
                     />
                     <figcaption className="border-t border-border/60">
@@ -888,7 +869,7 @@ export function RecordDocumentSection({
                   >
                     <button
                       type="button"
-                      aria-label={`Preview ${att.filename}`}
+                      aria-label={tr("Preview {{v0}}", { v0: att.filename })}
                       onClick={() => setPreviewAttachment(att)}
                       className="block w-full bg-muted/20 p-2"
                     >
@@ -923,7 +904,7 @@ export function RecordDocumentSection({
                       <audio
                         src={att.contentPath}
                         controls
-                        aria-label={`Audio player for ${att.filename}`}
+                        aria-label={tr("Audio player for {{v0}}", { v0: att.filename })}
                         className="w-full"
                       />
                     </div>
@@ -988,14 +969,12 @@ export function RecordDocumentSection({
   }
 
   return (
-    <section aria-label="Record notes">
+    <section aria-label={tr("Record notes")}>
       <button
         type="button"
         onClick={startEditing}
         className="min-h-24 w-full rounded-md px-1.5 py-2 text-left text-sm text-muted-foreground/60 transition-colors hover:bg-muted/25 hover:text-muted-foreground"
-      >
-        Add notes…
-      </button>
+      >{tr("Add notes…")}{" "}</button>
     </section>
   );
 }

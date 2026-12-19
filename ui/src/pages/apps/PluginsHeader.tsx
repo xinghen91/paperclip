@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { Link } from "@/lib/router";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,7 @@ function ReviewButton() {
   const { count, apps } = useReviewQueue();
   return (
     <Button asChild variant="ghost" className="h-9 shrink-0 gap-3 px-2 pr-3 text-muted-foreground">
-      <Link to="/apps/review" aria-label={count > 0 ? `${count} to review, open Reviews` : "Open Reviews"}>
+      <Link to="/apps/review" aria-label={count > 0 ? `${count} to review, open Reviews` : tr("Open Reviews")}>
         {count > 0 ? (
           <>
             {apps.length > 0 ? (
@@ -32,11 +33,10 @@ function ReviewButton() {
               </span>
             ) : null}
             <span className="inline-flex h-6 items-center rounded-md bg-(--status-task-todo)/15 px-2 text-xs font-normal text-(--status-task-icon-todo) tabular-nums">
-              {count} to review
-            </span>
+              {count}{" "}{tr("to review")}{" "}</span>
           </>
         ) : (
-          <span className="pl-1">Reviews</span>
+          <span className="pl-1">{tr("Reviews")}</span>
         )}
         <ChevronRight className="size-4" aria-hidden />
       </Link>
@@ -49,26 +49,22 @@ export function PluginsHeader({ options, onNavigate }: { options: PluginsAddOpti
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-2xl leading-8 font-semibold tracking-tight text-foreground">Plugins</p>
-        <p className="text-sm leading-5 text-muted-foreground">
-          Connect the apps your agents work in. Some come with skills you can add along the way.
-        </p>
+        <p className="text-2xl leading-8 font-semibold tracking-tight text-foreground">{tr("Plugins")}</p>
+        <p className="text-sm leading-5 text-muted-foreground">{tr("Connect the apps your agents work in. Some come with skills you can add along the way.")}{" "}</p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <ReviewButton />
         {options.length > 0 ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" className="h-9 shrink-0 px-4">
-                Add
-                <ChevronDown className="size-4" aria-hidden />
+              <Button type="button" className="h-9 shrink-0 px-4"> {tr("Add")} <ChevronDown className="size-4" aria-hidden />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className={`w-72 ${ANALYTICS_MASK_CLASS}`}>
               {options.map((option) => (
                 <DropdownMenuItem key={option.id} className="flex flex-col items-start gap-0.5 py-2" onSelect={() => onNavigate(option.href)}>
-                  <span className="text-sm font-semibold text-foreground">{option.title}</span>
-                  <span className="text-xs text-muted-foreground">{option.description}</span>
+                  <span className="text-sm font-semibold text-foreground">{tr(option.title)}</span>
+                  <span className="text-xs text-muted-foreground">{tr(option.description)}</span>
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>

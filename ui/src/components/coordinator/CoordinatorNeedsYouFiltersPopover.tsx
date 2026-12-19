@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useMemo, useState } from "react";
 import { Filter, Search, User } from "lucide-react";
@@ -33,8 +34,8 @@ function FilterOptionSearch({
       <Input
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder={`Search ${label.toLowerCase()}...`}
-        aria-label={`Search ${label.toLowerCase()}`}
+        placeholder={tr("Search {{v0}}...", { v0: label.toLowerCase() })}
+        aria-label={tr("Search {{v0}}", { v0: label.toLowerCase() })}
         className="h-8 pl-7 text-xs"
       />
     </div>
@@ -139,8 +140,8 @@ export function CoordinatorNeedsYouFiltersPopover({
           variant="outline"
           size="icon"
           className="design-toolbar-button design-toolbar-icon relative"
-          title={activeFilterCount > 0 ? `Filters: ${activeFilterCount}` : "Filter"}
-          aria-label={activeFilterCount > 0 ? `Filter decisions (${activeFilterCount})` : "Filter decisions"}
+          title={activeFilterCount > 0 ? `Filters: ${activeFilterCount}` : tr("Filter")}
+          aria-label={activeFilterCount > 0 ? `Filter decisions (${activeFilterCount})` : tr("Filter decisions")}
           data-active={activeFilterCount > 0 || undefined}
           data-decisions-filter-trigger=""
         >
@@ -158,26 +159,24 @@ export function CoordinatorNeedsYouFiltersPopover({
       </PopoverTrigger>
       <PopoverContent
         collisionPadding={8}
-        aria-label="Filters"
+        aria-label={tr("Filters")}
         align="end"
         className="w-(--sz-calc-10) max-h-(--sz-calc-9) overflow-y-auto overscroll-contain p-0"
       >
         <div className="space-y-3 p-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Filters</span>
+            <span className="text-sm font-medium">{tr("Filters")}</span>
             {activeFilterCount > 0 ? (
               <button
                 type="button"
                 className="text-xs text-muted-foreground hover:text-foreground"
                 onClick={handleClear}
-              >
-                Clear
-              </button>
+              > {tr("Clear")} </button>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-xs text-muted-foreground">Group by</span>
+            <span className="text-xs text-muted-foreground">{tr("Group by")}</span>
             <div className="flex flex-wrap gap-1.5" data-filter-options="group-by">
               {GROUP_OPTIONS.map((option) => {
                 const isActive = groupBy === option.value;
@@ -206,9 +205,9 @@ export function CoordinatorNeedsYouFiltersPopover({
           <div className={cn("grid grid-cols-1 gap-4", showAssigneeFilter ? "md:grid-cols-3" : "md:grid-cols-2")}>
             {showAssigneeFilter && assignee ? (
               <div className="min-w-0 space-y-1">
-                <span className="text-xs text-muted-foreground">Assigned to</span>
+                <span className="text-xs text-muted-foreground">{tr("Assigned to")}</span>
                 {resolvedAssigneeOptions.length > SEARCHABLE_FILTER_THRESHOLD || assigneeSearch.length > 0 ? (
-                  <FilterOptionSearch value={assigneeSearch} onChange={setAssigneeSearch} label="Assignees" />
+                  <FilterOptionSearch value={assigneeSearch} onChange={setAssigneeSearch} label={tr("Assignees")} />
                 ) : null}
                 <div data-filter-options="assignee" className="space-y-0.5">
                   {visibleAssignees.length > 0 ? visibleAssignees.map((option) => {
@@ -234,16 +233,16 @@ export function CoordinatorNeedsYouFiltersPopover({
                       </label>
                     );
                   }) : (
-                    <div className="px-2 py-1 text-xs text-muted-foreground">No assignees match.</div>
+                    <div className="px-2 py-1 text-xs text-muted-foreground">{tr("No assignees match.")}</div>
                   )}
                 </div>
               </div>
             ) : null}
 
             <div className="min-w-0 space-y-1">
-              <span className="text-xs text-muted-foreground">Agents</span>
+              <span className="text-xs text-muted-foreground">{tr("Agents")}</span>
               {agents.length > SEARCHABLE_FILTER_THRESHOLD || agentSearch.length > 0 ? (
-                <FilterOptionSearch value={agentSearch} onChange={setAgentSearch} label="Agents" />
+                <FilterOptionSearch value={agentSearch} onChange={setAgentSearch} label={tr("Agents")} />
               ) : null}
               <div data-filter-options="agents" className="space-y-0.5">
                 {!agentSearch.trim() ? (
@@ -252,7 +251,7 @@ export function CoordinatorNeedsYouFiltersPopover({
                       checked={!agentFilter}
                       onCheckedChange={() => onAgentChange("")}
                     />
-                    <span className="truncate text-sm">All agents</span>
+                    <span className="truncate text-sm">{tr("All agents")}</span>
                   </label>
                 ) : null}
                 {visibleAgents.length > 0 ? visibleAgents.map((agent) => {
@@ -268,16 +267,16 @@ export function CoordinatorNeedsYouFiltersPopover({
                   );
                 }) : (
                   <div className="px-2 py-1 text-xs text-muted-foreground">
-                    {agentSearch.trim() ? "No agents match." : "No agents available."}
+                    {agentSearch.trim() ? tr("No agents match.") : tr("No agents available.")}
                   </div>
                 )}
               </div>
             </div>
 
             <div className="min-w-0 space-y-1">
-              <span className="text-xs text-muted-foreground">Projects</span>
+              <span className="text-xs text-muted-foreground">{tr("Projects")}</span>
               {projects.length > SEARCHABLE_FILTER_THRESHOLD || projectSearch.length > 0 ? (
-                <FilterOptionSearch value={projectSearch} onChange={setProjectSearch} label="Projects" />
+                <FilterOptionSearch value={projectSearch} onChange={setProjectSearch} label={tr("Projects")} />
               ) : null}
               <div data-filter-options="projects" className="space-y-0.5">
                 {!projectSearch.trim() ? (
@@ -286,7 +285,7 @@ export function CoordinatorNeedsYouFiltersPopover({
                       checked={!projectFilter}
                       onCheckedChange={() => onProjectChange("")}
                     />
-                    <span className="truncate text-sm">All projects</span>
+                    <span className="truncate text-sm">{tr("All projects")}</span>
                   </label>
                 ) : null}
                 {visibleProjects.length > 0 ? visibleProjects.map((project) => {
@@ -302,7 +301,7 @@ export function CoordinatorNeedsYouFiltersPopover({
                   );
                 }) : (
                   <div className="px-2 py-1 text-xs text-muted-foreground">
-                    {projectSearch.trim() ? "No projects match." : "No projects available."}
+                    {projectSearch.trim() ? tr("No projects match.") : tr("No projects available.")}
                   </div>
                 )}
               </div>

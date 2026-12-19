@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { Agent } from "@paperclipai/shared";
 import { PauseCircle } from "lucide-react";
 import { Link } from "@/lib/router";
@@ -40,22 +41,19 @@ export function IssueAssigneePausedNotice({
           compact
           title={
             <>
-              <span className="font-medium">{agent.name}</span> is still being set up.
-            </>
+              <span className="font-medium">{agent.name}</span>{" "}{tr("is still being set up.")}</>
           }
           actions={
             stillPreparing ? undefined : (
               <Button size="sm" variant="outline" asChild>
-                <Link to={agentUrl(agent)} data-testid="issue-assignee-finish-setup">
-                  Finish setup
-                </Link>
+                <Link to={agentUrl(agent)} data-testid="issue-assignee-finish-setup">{tr("Finish setup")}</Link>
               </Button>
             )
           }
         >
           {stillPreparing
-            ? "Its computer is being prepared. Runs start automatically when setup finishes."
-            : "Its setup isn't finished yet. Finish setup to let it start runs."}
+            ? tr("Its computer is being prepared. Runs start automatically when setup finishes.")
+            : tr("Its setup isn't finished yet. Finish setup to let it start runs.")}
         </InlineBanner>
       </div>
     );
@@ -66,12 +64,10 @@ export function IssueAssigneePausedNotice({
 
   const title = isBudgetPause ? (
     <>
-      <span className="font-medium">{agent.name}</span> is paused (budget).
-    </>
+      <span className="font-medium">{agent.name}</span>{" "}{tr("is paused (budget).")}{" "}</>
   ) : (
     <>
-      <span className="font-medium">{agent.name}</span> is paused.
-    </>
+      <span className="font-medium">{agent.name}</span>{" "}{tr("is paused.")}{" "}</>
   );
 
   const body = isBudgetPause
@@ -84,9 +80,7 @@ export function IssueAssigneePausedNotice({
 
   const actions = isBudgetPause ? (
     <Button size="sm" variant="outline" asChild>
-      <Link to={`${agentUrl(agent)}/budgets`} data-testid="issue-assignee-paused-budget">
-        Review budget
-      </Link>
+      <Link to={`${agentUrl(agent)}/budgets`} data-testid="issue-assignee-paused-budget">{tr("Review budget")}{" "}</Link>
     </Button>
   ) : canResume ? (
     <Button
@@ -96,7 +90,7 @@ export function IssueAssigneePausedNotice({
       disabled={resuming}
       data-testid="issue-assignee-paused-resume"
     >
-      {resuming ? "Resuming…" : "Resume agent"}
+      {resuming ? tr("Resuming…") : tr("Resume agent")}
     </Button>
   ) : undefined;
 

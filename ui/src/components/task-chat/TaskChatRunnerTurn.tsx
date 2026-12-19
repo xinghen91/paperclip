@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { TaskChatRunnerTimeline } from "./TaskChatRunnerTimeline";
 import { motionTokenMs } from "./motion-tokens";
 import { AgentQueueWait } from "@/components/AgentQueueWait";
@@ -113,7 +114,7 @@ function RunnerTurnStatus({
       aria-live="polite"
       aria-atomic="true"
     >
-      {continuedAfterSteering ? <span data-conversation-meta="">Continued after steering<span className="group-has-[[data-work-disclosure]]/runner:hidden"> · </span></span> : null}
+      {continuedAfterSteering ? <span data-conversation-meta="">{tr("Continued after steering")}<span className="group-has-[[data-work-disclosure]]/runner:hidden"> · </span></span> : null}
       <span className="group-has-[[data-work-disclosure]]/runner:hidden">{label}<span data-conversation-meta="">{suffix}</span></span>
     </span>
   );
@@ -129,7 +130,7 @@ function RunnerCurrentActivityTail({ status, waitingLabel, startupLabel }: {
   const heldStartupLabel = useHeldLabel(waitingLabel ? null : startupLabel ?? null);
   if (isTerminalRunStatus(status)) return null;
   return <div className="mt-1 flex min-h-7 min-w-0 items-center gap-2 px-1 py-1 text-xs text-muted-foreground" data-testid="task-chat-current-activity" data-turn-position="tail">
-    <span className={cn(!waitingLabel && shimmer && "shimmer-text shimmer-text-muted")} aria-live="polite" data-testid="task-chat-current-activity-label">{waitingLabel ?? heldStartupLabel ?? "Thinking"}</span>
+    <span className={cn(!waitingLabel && shimmer && "shimmer-text shimmer-text-muted")} aria-live="polite" data-testid="task-chat-current-activity-label">{waitingLabel ?? heldStartupLabel ?? tr("Thinking")}</span>
   </div>;
 }
 
@@ -352,9 +353,7 @@ export function TaskChatRunnerTurn({
           className="px-1 py-1 text-xs text-muted-foreground"
           role="status"
           data-testid="task-chat-activity-unavailable"
-        >
-          Live runner activity is temporarily unavailable. Retrying…
-        </div>
+        >{tr("Live runner activity is temporarily unavailable. Retrying…")}{" "}</div>
       ) : null}
       <TaskChatRunnerTimeline key={turnId} turnId={turnId} rows={timelineRows} history={workHistory}
         completed={Boolean(final) && !terminalStatusFailed(status)}

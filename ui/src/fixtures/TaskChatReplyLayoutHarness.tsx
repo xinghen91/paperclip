@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { revealWords, wordCount } from "@/components/design-sandbox/word-reveal";
 import { parseCssTimeMs } from "@/components/task-chat/motion-tokens";
@@ -87,18 +88,18 @@ export function TaskChatReplyLayoutHarness({ coordinator }: { coordinator: boole
     <CoordinatorPresentation.Provider value={coordinator}>
       <TaskChatPresentationProvider mode={coordinator ? "streamlined" : "production"}>
         <div className={`flex h-dvh flex-col ${coordinator ? "coordinator-workspace" : ""}`}>
-          {cases ? <nav className="flex flex-wrap items-center justify-center gap-3 border-b border-border p-3 text-sm" aria-label="Prototype cases">
-            <label htmlFor="calls">Tool calls</label>
+          {cases ? <nav className="flex flex-wrap items-center justify-center gap-3 border-b border-border p-3 text-sm" aria-label={tr("Prototype cases")}>
+            <label htmlFor="calls">{tr("Tool calls")}</label>
             <select id="calls" value={count} className="rounded-md border border-border bg-background px-2 py-1"
               onChange={event => { const url = new URL(location.href); url.searchParams.set("calls", event.target.value); location.assign(url); }}>
               {[0, 1, 2, 3, 4, 5, 6].map(value => <option key={value} value={value}>{value === 6 ? "6+" : value}</option>)}
             </select>
             <button type="button" className="rounded-md bg-muted px-3 py-1 font-medium hover:bg-accent" onClick={advance}>
-              {phase === "saved" ? "Replay" : "Advance reply"}
+              {phase === "saved" ? tr("Replay") : tr("Advance reply")}
             </button>
-            <output className="text-muted-foreground" aria-label="Reply state">{phase}</output>
+            <output className="text-muted-foreground" aria-label={tr("Reply state")}>{phase}</output>
           </nav> : <>
-            <button type="button" onClick={advance}>{phase === "saved" ? "Replay" : "Advance reply"}</button>
+            <button type="button" onClick={advance}>{phase === "saved" ? tr("Replay") : tr("Advance reply")}</button>
             <output>{phase}</output>
           </>}
           <div className={cases ? "mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-4 py-6" : "contents"}>

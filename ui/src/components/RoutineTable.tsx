@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -51,14 +52,14 @@ export function RoutineTable({
             className="routine-table-grid border-b border-border px-3 py-2 text-xs text-muted-foreground"
             style={{ gridTemplateColumns: routineColumnGrid(columns, selectMode) }}
           >
-            {selectMode ? <span role="columnheader"><span className="sr-only">Select</span></span> : null}
-            <span role="columnheader">Routine</span>
+            {selectMode ? <span role="columnheader"><span className="sr-only">{tr("Select")}</span></span> : null}
+            <span role="columnheader">{tr("Routine")}</span>
             {columns.map((id) => (
               <span role="columnheader" key={id}>
-                {routineColumns.find((column) => column.id === id)!.label}
+                {tr(routineColumns.find((column) => column.id === id)!.label)}
               </span>
             ))}
-            <span role="columnheader" className="text-right">Actions</span>
+            <span role="columnheader" className="text-right">{tr("Actions")}</span>
           </div>
         </div>
         {grouped ? children : <div role="rowgroup">{children}</div>}
@@ -92,7 +93,7 @@ export function RoutineTableGroup({
               <CollapsibleTrigger className="flex items-center gap-1.5 text-left">
                 <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform [[data-state=open]>&]:rotate-90" />
                 <span data-routine-section-label className="text-sm font-medium">
-                  {label}
+                  {tr(label)}
                 </span>
               </CollapsibleTrigger>
               <span className="text-xs text-muted-foreground">

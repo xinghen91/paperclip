@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "@/lib/router";
@@ -400,21 +401,21 @@ export function ProjectWorkspaceDetail() {
   });
 
   if (projectQuery.isLoading || projectView.kind === "reconnecting") {
-    return <p className="text-sm text-muted-foreground">Loading workspace…</p>;
+    return <p className="text-sm text-muted-foreground">{tr("Loading workspace…")}</p>;
   }
   if (projectView.kind === "error") {
     return (
       <QueryErrorState
         size="page"
         error={projectView.error}
-        action="load this workspace"
+        action={tr("load this workspace")}
         onRetry={projectView.retry}
         retrying={projectView.isFetching}
       />
     );
   }
   if (!project || !workspace || !form || !initialState) {
-    return <p className="text-sm text-muted-foreground">Workspace not found for this project.</p>;
+    return <p className="text-sm text-muted-foreground">{tr("Workspace not found for this project.")}</p>;
   }
 
   const canRunWorkspaceCommands = Boolean(workspace.cwd);
@@ -453,17 +454,13 @@ export function ProjectWorkspaceDetail() {
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="sm" asChild>
           <Link to={`/projects/${canonicalProjectRef}/workspaces`}>
-            <ArrowLeft className="mr-1 h-4 w-4" />
-            Back to workspaces
-          </Link>
+            <ArrowLeft className="mr-1 h-4 w-4" />{tr("Back to workspaces")}{" "}</Link>
         </Button>
       </div>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-2">
-          <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-            Project workspace
-          </div>
+          <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">{tr("Project workspace")}{" "}</div>
           <h1 className="truncate text-xl font-semibold sm:text-2xl">{workspace.name}</h1>
         </div>
         {!workspace.isPrimary ? (
@@ -475,14 +472,10 @@ export function ProjectWorkspaceDetail() {
           >
             {setPrimaryWorkspace.isPending
               ? <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              : <Check className="mr-2 h-4 w-4" />}
-            Make primary
-          </Button>
+              : <Check className="mr-2 h-4 w-4" />}{tr("Make primary")}{" "}</Button>
         ) : (
           <div className={`inline-flex items-center gap-2 rounded-xl border ${uiStyle("border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300", "border-success/30 bg-success-surface px-3 py-2 text-sm text-success")} sm:max-w-sm`}>
-            <Sparkles className="h-4 w-4" />
-            This is the project’s primary codebase workspace.
-          </div>
+            <Sparkles className="h-4 w-4" />{tr("This is the project’s primary codebase workspace.")}{" "}</div>
         )}
       </div>
 
@@ -499,25 +492,21 @@ export function ProjectWorkspaceDetail() {
       <div className="grid gap-6 lg:grid-cols-(--gtc-53)">
         <div className="space-y-6">
           <Card className="block p-5">
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Configure the concrete workspace Paperclip attaches to this project. These values drive per-workspace
-              checkout behavior, default runtime services for child execution workspaces, and let you override setup
-              or cleanup commands when one workspace needs special handling.
-            </p>
+            <p className="max-w-2xl text-sm text-muted-foreground">{tr("Configure the concrete workspace Paperclip attaches to this project. These values drive per-workspace checkout behavior, default runtime services for child execution workspaces, and let you override setup or cleanup commands when one workspace needs special handling.")}{" "}</p>
 
             <Separator className="my-5" />
 
             <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Workspace name">
+              <Field label={tr("Workspace name")}>
                 <input
                   className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 text-sm outline-none", "field-outline bg-background px-3 py-2 text-sm")}`}
                   value={form.name}
                   onChange={(event) => setForm((current) => current ? { ...current, name: event.target.value } : current)}
-                  placeholder="Workspace name"
+                  placeholder={tr("Workspace name")}
                 />
               </Field>
 
-              <Field label="Visibility">
+              <Field label={tr("Visibility")}>
                 <select
                   className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 text-sm outline-none", "field-outline bg-background px-3 py-2 text-sm")}`}
                   value={form.visibility}
@@ -533,7 +522,7 @@ export function ProjectWorkspaceDetail() {
             </div>
 
             <div className="mt-4 grid gap-4">
-              <Field label="Source type" hint={sourceTypeDescription ?? undefined}>
+              <Field label={tr("Source type")} hint={sourceTypeDescription ?? undefined}>
                 <select
                   className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 text-sm outline-none", "field-outline bg-background px-3 py-2 text-sm")}`}
                   value={form.sourceType}
@@ -555,12 +544,12 @@ export function ProjectWorkspaceDetail() {
               */}
               {!hideHostPaths && (
                 <div className="grid gap-4 md:grid-cols-(--gtc-13)">
-                  <Field label="Local path">
+                  <Field label={tr("Local path")}>
                     <input
                       className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                       value={form.cwd}
                       onChange={(event) => setForm((current) => current ? { ...current, cwd: event.target.value } : current)}
-                      placeholder="/absolute/path/to/workspace"
+                      placeholder={tr("/absolute/path/to/workspace")}
                     />
                   </Field>
                   <div className="flex items-end">
@@ -570,88 +559,86 @@ export function ProjectWorkspaceDetail() {
               )}
 
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Repo URL">
+                <Field label={tr("Repo URL")}>
                   <input
                     className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 text-sm outline-none", "field-outline bg-background px-3 py-2 text-sm")}`}
                     value={form.repoUrl}
                     onChange={(event) => setForm((current) => current ? { ...current, repoUrl: event.target.value } : current)}
-                    placeholder="https://github.com/org/repo"
+                    placeholder={tr("https://github.com/org/repo")}
                   />
                 </Field>
-                <Field label="Repo ref">
+                <Field label={tr("Repo ref")}>
                   <input
                     className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                     value={form.repoRef}
                     onChange={(event) => setForm((current) => current ? { ...current, repoRef: event.target.value } : current)}
-                    placeholder="origin/main"
+                    placeholder={tr("origin/main")}
                   />
                 </Field>
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Default ref">
+                <Field label={tr("Default ref")}>
                   <input
                     className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                     value={form.defaultRef}
                     onChange={(event) => setForm((current) => current ? { ...current, defaultRef: event.target.value } : current)}
-                    placeholder="origin/main"
+                    placeholder={tr("origin/main")}
                   />
                 </Field>
-                <Field label="Shared workspace key">
+                <Field label={tr("Shared workspace key")}>
                   <input
                     className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                     value={form.sharedWorkspaceKey}
                     onChange={(event) => setForm((current) => current ? { ...current, sharedWorkspaceKey: event.target.value } : current)}
-                    placeholder="frontend"
+                    placeholder={tr("frontend")}
                   />
                 </Field>
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Remote provider">
+                <Field label={tr("Remote provider")}>
                   <input
                     className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 text-sm outline-none", "field-outline bg-background px-3 py-2 text-sm")}`}
                     value={form.remoteProvider}
                     onChange={(event) => setForm((current) => current ? { ...current, remoteProvider: event.target.value } : current)}
-                    placeholder="codespaces"
+                    placeholder={tr("codespaces")}
                   />
                 </Field>
-                <Field label="Remote workspace ref">
+                <Field label={tr("Remote workspace ref")}>
                   <input
                     className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                     value={form.remoteWorkspaceRef}
                     onChange={(event) => setForm((current) => current ? { ...current, remoteWorkspaceRef: event.target.value } : current)}
-                    placeholder="workspace-123"
+                    placeholder={tr("workspace-123")}
                   />
                 </Field>
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Setup command" hint="Runs when this workspace needs custom bootstrap">
+                <Field label={tr("Setup command")} hint={tr("Runs when this workspace needs custom bootstrap")}>
                   <textarea
                     className={`min-h-28 w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                     value={form.setupCommand}
                     onChange={(event) => setForm((current) => current ? { ...current, setupCommand: event.target.value } : current)}
-                    placeholder="pnpm install && pnpm dev"
+                    placeholder={tr("pnpm install && pnpm dev")}
                   />
                 </Field>
-                <Field label="Cleanup command" hint="Runs before project-level execution workspace teardown">
+                <Field label={tr("Cleanup command")} hint={tr("Runs before project-level execution workspace teardown")}>
                   <textarea
                     className={`min-h-28 w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                     value={form.cleanupCommand}
                     onChange={(event) => setForm((current) => current ? { ...current, cleanupCommand: event.target.value } : current)}
-                    placeholder="pkill -f vite || true"
+                    placeholder={tr("pkill -f vite || true")}
                   />
                 </Field>
               </div>
 
               <details className="rounded-xl border border-dashed border-border/70 bg-background px-3 py-3">
-                <summary className="cursor-pointer text-sm font-medium">Advanced runtime JSON</summary>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Paperclip derives Services and Jobs from this JSON. Prefer editing named commands first; use raw JSON for advanced lifecycle, port, readiness, or environment settings.
-                </p>
+                <summary className="cursor-pointer text-sm font-medium">{tr("Advanced runtime JSON")}</summary>
+                <p className="mt-2 text-sm text-muted-foreground">{tr("Paperclip derives Services and Jobs from this JSON. Prefer editing named commands first; use raw JSON for advanced lifecycle, port, readiness, or environment settings.")}{" "}</p>
                 <div className="mt-3">
-                  <Field label="Workspace commands JSON" hint="Execution workspaces inherit this config unless they override it. Legacy `services` arrays still work, but `commands` supports both services and jobs.">
+                  <Field label={tr("Workspace commands JSON")} hint={tr("Execution workspaces inherit this config unless they override it. Legacy `services` arrays still work, but `commands` supports both services and jobs.")}>
                     <textarea
                       className={`min-h-96 w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                       value={form.runtimeConfig}
@@ -665,9 +652,7 @@ export function ProjectWorkspaceDetail() {
 
             <div className="mt-5 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Button className="w-full sm:w-auto" disabled={!isDirty || updateWorkspace.isPending} onClick={saveChanges}>
-                {updateWorkspace.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Save changes
-              </Button>
+                {updateWorkspace.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}{tr("Save changes")}{" "}</Button>
               <Button
                 variant="outline"
                 className="w-full sm:w-auto"
@@ -676,12 +661,10 @@ export function ProjectWorkspaceDetail() {
                   setForm(initialState);
                   setErrorMessage(null);
                 }}
-              >
-                Reset
-              </Button>
+              > {tr("Reset")} </Button>
               {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
               {!errorMessage && runtimeActionMessage ? <p className="text-sm text-muted-foreground">{runtimeActionMessage}</p> : null}
-              {!errorMessage && !isDirty ? <p className="text-sm text-muted-foreground">No unsaved changes.</p> : null}
+              {!errorMessage && !isDirty ? <p className="text-sm text-muted-foreground">{tr("No unsaved changes.")}</p> : null}
             </div>
           </Card>
         </div>
@@ -689,22 +672,22 @@ export function ProjectWorkspaceDetail() {
         <div className="space-y-6">
           <Card className="block p-5">
             <div className="space-y-1">
-              <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">Workspace facts</div>
-              <h2 className="text-lg font-semibold">Current state</h2>
+              <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">{tr("Workspace facts")}</div>
+              <h2 className="text-lg font-semibold">{tr("Current state")}</h2>
             </div>
             <Separator className="my-4" />
-            <DetailRow label="Project">
+            <DetailRow label={tr("Project")}>
               <Link to={`/projects/${canonicalProjectRef}`} className="hover:underline">{project.name}</Link>
             </DetailRow>
-            <DetailRow label="Workspace ID">
+            <DetailRow label={tr("Workspace ID")}>
               <span className="break-all font-mono text-xs">{workspace.id}</span>
             </DetailRow>
             {hideHostPaths ? null : (
-              <DetailRow label="Local path">
-                <span className="break-all font-mono text-xs">{workspace.cwd ?? "None"}</span>
+              <DetailRow label={tr("Local path")}>
+                <span className="break-all font-mono text-xs">{workspace.cwd ?? tr("None")}</span>
               </DetailRow>
             )}
-            <DetailRow label="Repo">
+            <DetailRow label={tr("Repo")}>
               {workspace.repoUrl && safeExternalHttpUrl(workspace.repoUrl) ? (
                 <a href={workspace.repoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
                   {workspace.repoUrl}
@@ -712,20 +695,18 @@ export function ProjectWorkspaceDetail() {
                 </a>
               ) : workspace.repoUrl ? (
                 <span className="break-all font-mono text-xs">{workspace.repoUrl}</span>
-              ) : "None"}
+              ) : tr("None")}
             </DetailRow>
-            <DetailRow label="Default ref">{workspace.defaultRef ?? "None"}</DetailRow>
-            <DetailRow label="Updated">{new Date(workspace.updatedAt).toLocaleString()}</DetailRow>
+            <DetailRow label={tr("Default ref")}>{workspace.defaultRef ?? tr("None")}</DetailRow>
+            <DetailRow label={tr("Updated")}>{new Date(workspace.updatedAt).toLocaleString()}</DetailRow>
           </Card>
 
           <Card className="block p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="space-y-1">
-                <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">Workspace commands</div>
-                <h2 className="text-lg font-semibold">Services and jobs</h2>
-                <p className="text-sm text-muted-foreground">
-                  Long-running services stay supervised here, while one-shot jobs run on demand against this workspace. Execution workspaces inherit this config unless they override it.
-                </p>
+                <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">{tr("Workspace commands")}</div>
+                <h2 className="text-lg font-semibold">{tr("Services and jobs")}</h2>
+                <p className="text-sm text-muted-foreground">{tr("Long-running services stay supervised here, while one-shot jobs run on demand against this workspace. Execution workspaces inherit this config unless they override it.")}{" "}</p>
               </div>
             </div>
             <WorkspaceRuntimeControls
@@ -762,7 +743,7 @@ export function ProjectWorkspaceDetail() {
           />
         ) : pluginDetailSlotsDiscoveryLoading || pluginDetailSlotsError ? (
           <div className="rounded-lg border border-dashed border-border bg-background px-4 py-8 text-sm text-muted-foreground">
-            {pluginDetailSlotsError ? pluginDetailSlotsError : "Loading workspace plugin..."}
+            {pluginDetailSlotsError ? pluginDetailSlotsError : tr("Loading workspace plugin...")}
           </div>
         ) : (
           <MissingPluginTabPlaceholder

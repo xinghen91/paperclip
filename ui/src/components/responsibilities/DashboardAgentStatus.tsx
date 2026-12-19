@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { memo, useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -93,7 +94,7 @@ export function AgentStatusChip({ kind, label, quiet, outOfDate, className }: {
       <HealthDot health={AGENT_STATUS_HEALTH[kind]} className="size-2" />
       {label}
       {outOfDate ? <Clock aria-hidden="true" className="size-3 shrink-0" /> : null}
-      {outOfDate ? <span className="sr-only"> (out of date)</span> : null}
+      {outOfDate ? <span className="sr-only">{" "}{tr("(out of date)")}</span> : null}
     </span>
   );
 }
@@ -121,7 +122,7 @@ function AgentStack({ agentIds, agentsById }: { agentIds: readonly string[]; age
   const shown = agentIds.slice(0, AVATAR_LIMIT);
   const names = agentIds.map((id) => agentsById.get(id)?.name ?? "An agent");
   return (
-    <span className="flex shrink-0 items-center gap-1" aria-label={`Reporting here: ${names.join(", ")}`} role="img">
+    <span className="flex shrink-0 items-center gap-1" aria-label={tr("Reporting here: {{v0}}", { v0: names.join(", ") })} role="img">
       <span className="flex -space-x-1">
         {shown.map((id) => (
           <AgentAvatar key={id} agent={agentsById.get(id) ?? { id }} name={agentsById.get(id)?.name} size={20} />
@@ -166,7 +167,7 @@ function ReporterCell({ row, actions }: { row: AgentStatusRow; actions: RowActio
         </span>
       ) : null}
       <span className="text-xs text-muted-foreground">
-        {!reporterName ? "No agent can report yet" : row.updateRequested ? "Asked for an update" : "No report yet"}
+        {!reporterName ? tr("No agent can report yet") : row.updateRequested ? tr("Asked for an update") : tr("No report yet")}
       </span>
     </div>
   );
@@ -195,7 +196,7 @@ const AgentStatusRowItem = memo(function AgentStatusRowItem({ row, actions }: { 
         </Link>
         <p className="text-xs text-muted-foreground" data-status-message="">
           {row.message}
-          {row.source === "number" ? <span className="text-muted-foreground"> · From the number, not from an agent</span> : null}
+          {row.source === "number" ? <span className="text-muted-foreground">{" "}{tr("· From the number, not from an agent")}</span> : null}
         </p>
       </div>
       <div className="flex min-w-0 flex-col gap-0.5 @4xl:w-40 @4xl:shrink-0" data-status-metric="">
@@ -208,12 +209,12 @@ const AgentStatusRowItem = memo(function AgentStatusRowItem({ row, actions }: { 
             </span>
           </>
         ) : (
-          <span className="text-xs text-muted-foreground">No metric yet</span>
+          <span className="text-xs text-muted-foreground">{tr("No metric yet")}</span>
         )}
       </div>
       <div className="@4xl:w-32 @4xl:shrink-0">
         <AgentStatusChip kind={row.kind} label={row.label} quiet={row.source === "number" || row.outOfDate} outOfDate={row.outOfDate} />
-        {row.source === "number" ? <span className="sr-only"> (from the number)</span> : null}
+        {row.source === "number" ? <span className="sr-only">{" "}{tr("(from the number)")}</span> : null}
       </div>
       <div className="relative z-10 flex flex-col items-start gap-2 @4xl:w-48 @4xl:shrink-0">
         <ReporterCell row={row} actions={actions} />
@@ -236,11 +237,9 @@ const AgentStatusRowItem = memo(function AgentStatusRowItem({ row, actions }: { 
             variant="ghost"
             className="text-muted-foreground"
             data-edit-status=""
-            aria-label={`Edit the status of ${responsibility.title}`}
+            aria-label={tr("Edit the status of {{v0}}", { v0: responsibility.title })}
             onClick={() => actions.onEdit(row)}
-          >
-            Edit
-          </Button>
+          > {tr("Edit")} </Button>
         </div>
       </div>
     </li>
@@ -276,13 +275,13 @@ function AreaTable({
           >
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-base font-semibold text-foreground">
-                {group.area?.title ?? "Not in an area"}
-                {group.area?.status === "archived" ? <span className="font-normal text-muted-foreground"> · Archived</span> : null}
+                {group.area?.title ?? tr("Not in an area")}
+                {group.area?.status === "archived" ? <span className="font-normal text-muted-foreground">{" "}{tr("· Archived")}</span> : null}
               </span>
               <span className="line-clamp-2 text-sm font-normal text-muted-foreground" data-area-headline="">
                 {headline
                   ? `${headline.text}${headline.by ? ` (${headline.by})` : headline.fromNumber ? " (from the number)" : ""}`
-                  : "Nothing you own is filed here yet."}
+                  : tr("Nothing you own is filed here yet.")}
               </span>
             </span>
             <span className="flex flex-wrap items-center gap-4 @3xl:flex-nowrap">
@@ -313,9 +312,7 @@ function AreaTable({
       {group.area?.status === "archived" ? null : (
         <div className="flex justify-end">
           <Button size="xs" variant="ghost" className="text-muted-foreground" onClick={() => onAddResponsibility(group.area?.id ?? null)}>
-            <Plus aria-hidden="true" />
-            New responsibility
-          </Button>
+            <Plus aria-hidden="true" />{tr("New responsibility")}{" "}</Button>
         </div>
       )}
     </div>
@@ -374,27 +371,26 @@ export function StatusReportDialog({
       <DialogContent>
         <form className="flex flex-col gap-5" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>Edit the status</DialogTitle>
+            <DialogTitle>{tr("Edit the status")}</DialogTitle>
             <DialogDescription>
-              {row ? `${row.responsibility.title}: ` : ""}say where it stands and why. It shows as written by you until an agent writes a newer one.
-            </DialogDescription>
+              {row ? `${row.responsibility.title}: ` : ""}{tr("say where it stands and why. It shows as written by you until an agent writes a newer one.")}{" "}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Status</span>
-            <ViewSwitcher label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} className="self-start" />
+            <span className="font-medium text-foreground">{tr("Status")}</span>
+            <ViewSwitcher label={tr("Status")} options={STATUS_OPTIONS} value={status} onChange={setStatus} className="self-start" />
           </div>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Why, in one line</span>
+            <span className="font-medium text-foreground">{tr("Why, in one line")}</span>
             <Input
               autoFocus
               value={message}
               maxLength={RESPONSIBILITY_STATUS_REPORT_MESSAGE_MAX}
-              placeholder="e.g. Holding at 1.3 MB with the font cleanup still to land."
+              placeholder={tr("e.g. Holding at 1.3 MB with the font cleanup still to land.")}
               onChange={(event) => setMessage(event.target.value.replace(/[\r\n]+/g, " "))}
             />
           </label>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">More detail <span className="font-normal text-muted-foreground">(optional)</span></span>
+            <span className="font-medium text-foreground">{tr("More detail")}{" "}<span className="font-normal text-muted-foreground">{tr("(optional)")}</span></span>
             <Textarea
               value={detail}
               rows={3}
@@ -403,16 +399,13 @@ export function StatusReportDialog({
             />
           </label>
           {save.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              Couldn’t save the status. {describeError(save.error).body}
+            <p role="alert" className="text-sm text-destructive">{tr("Couldn’t save the status.")}{" "}{describeError(save.error).body}
             </p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}> {tr("Cancel")} </Button>
             <Button type="submit" disabled={!message.trim() || save.isPending}>
-              {save.isPending ? "Saving…" : "Save status"}
+              {save.isPending ? tr("Saving…") : tr("Save status")}
             </Button>
           </DialogFooter>
         </form>
@@ -486,7 +479,7 @@ function AgentStatusBody({
   return (
     <>
       <section aria-labelledby="agent-status-counts-heading" className="flex flex-col gap-3">
-        <h2 id="agent-status-counts-heading" className="sr-only">Where your responsibilities stand</h2>
+        <h2 id="agent-status-counts-heading" className="sr-only">{tr("Where your responsibilities stand")}</h2>
         <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4" data-agent-status-tiles="">
           {tiles.tiles.map((tile) => <Tile key={tile.kind} tile={tile} />)}
         </div>
@@ -495,8 +488,8 @@ function AgentStatusBody({
 
       <Card elevation="low" className="gap-3 px-5 py-4" data-agent-status-summary="">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-sm font-semibold text-foreground">Summary</h2>
-          <span className="text-xs text-muted-foreground">Composed from what agents wrote</span>
+          <h2 className="text-sm font-semibold text-foreground">{tr("Summary")}</h2>
+          <span className="text-xs text-muted-foreground">{tr("Composed from what agents wrote")}</span>
         </div>
         <p className="text-sm text-foreground">{summary.lead}</p>
         {summary.lines.length > 0 ? (
@@ -513,28 +506,25 @@ function AgentStatusBody({
         ) : null}
         {summary.waiting ? (
           <p className="text-sm">
-            <span className="text-muted-foreground">Waiting on: </span>
+            <span className="text-muted-foreground">{tr("Waiting on:")}{" "}</span>
             <span className="text-foreground">{summary.waiting}</span>
           </p>
         ) : null}
       </Card>
 
       {ask.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn’t ask for an update. {describeError(ask.error).body}
+        <p role="alert" className="text-sm text-destructive">{tr("Couldn’t ask for an update.")}{" "}{describeError(ask.error).body}
         </p>
       ) : null}
 
       <section aria-labelledby="agent-status-areas-heading" className="flex flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div className="flex flex-col gap-1">
-            <h2 id="agent-status-areas-heading" className="text-lg font-semibold text-foreground">Areas</h2>
-            <p className="text-sm text-muted-foreground">Each status as the agent closest to the work wrote it.</p>
+            <h2 id="agent-status-areas-heading" className="text-lg font-semibold text-foreground">{tr("Areas")}</h2>
+            <p className="text-sm text-muted-foreground">{tr("Each status as the agent closest to the work wrote it.")}</p>
           </div>
           <Button size="sm" onClick={onAddArea}>
-            <Plus aria-hidden="true" />
-            New area
-          </Button>
+            <Plus aria-hidden="true" />{tr("New area")}{" "}</Button>
         </div>
         {groups.length > 0 ? (
           <div className="flex flex-col gap-6">
@@ -553,7 +543,7 @@ function AgentStatusBody({
             })}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Nothing you own yet. Review what was proposed for you, or add a new responsibility.</p>
+          <p className="text-sm text-muted-foreground">{tr("Nothing you own yet. Review what was proposed for you, or add a new responsibility.")}</p>
         )}
       </section>
 
@@ -591,7 +581,7 @@ export function DashboardAgentStatus(props: DashboardViewProps) {
       <PersonHeading />
       <ProposalsNotice count={overview.proposed.length} onReview={onReviewProposals} />
       {active.length > 0 ? (
-        <QueryView query={query} action="load what your agents wrote" loading={<AgentStatusSkeleton />}>
+        <QueryView query={query} action={tr("load what your agents wrote")} loading={<AgentStatusSkeleton />}>
           {(read) => <AgentStatusBody props={props} read={read} viewerUserId={session?.user?.id ?? null} />}
         </QueryView>
       ) : (

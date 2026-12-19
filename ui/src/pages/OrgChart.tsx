@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { AdapterMark } from "@/components/AdapterMark";
 import { models as claudeModels } from "@paperclipai/adapter-claude-local";
 import { models as codexModels } from "@paperclipai/adapter-codex-local";
@@ -471,7 +472,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
   useImperativeHandle(actionsRef, () => cameraActions, [cameraActions]);
   const controls = (
     <OrgChartControls {...cameraActions}>
-      {enableTaskLayer && <Button variant={showTasks ? "secondary" : "outline"} size="sm" aria-pressed={showTasks} onClick={() => setShowTasks(value => !value)}><Layers className="size-4" />Tasks</Button>}
+      {enableTaskLayer && <Button variant={showTasks ? "secondary" : "outline"} size="sm" aria-pressed={showTasks} onClick={() => setShowTasks(value => !value)}><Layers className="size-4" />{tr("Tasks")}</Button>}
     </OrgChartControls>
   );
   const taskWidth = Math.min(geometry.taskLabelWidth, Math.max(0, viewport.width - geometry.padding * 2));
@@ -493,7 +494,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
   }, [tasks, taskStartX, taskWidth, taskGap, taskScroll, viewport.width, nodesById]);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={Network} message="Select an organization to view the org chart." />;
+    return <EmptyState icon={Network} message={tr("Select an organization to view the org chart.")} />;
   }
 
   // Keep a loaded chart on screen through a failed refetch; only a real
@@ -507,7 +508,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
       <QueryErrorState
         size="page"
         error={orgTreeView.error}
-        action="load the org chart"
+        action={tr("load the org chart")}
         onRetry={orgTreeView.retry}
         retrying={orgTreeView.isFetching}
       />
@@ -515,7 +516,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
   }
 
   if (orgTree && orgTree.length === 0) {
-    return <EmptyState icon={Network} message="No organizational hierarchy defined." />;
+    return <EmptyState icon={Network} message={tr("No organizational hierarchy defined.")} />;
   }
 
   return (
@@ -530,17 +531,13 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
         {showImport ? (
           <Link to="/company/import">
             <Button variant="outline" size="sm">
-              <Upload className="mr-1.5 h-3.5 w-3.5" />
-              Import organization
-            </Button>
+              <Upload className="mr-1.5 h-3.5 w-3.5" />{tr("Import organization")}{" "}</Button>
           </Link>
         ) : null}
         {showExport ? (
           <Link to="/company/export">
             <Button variant="outline" size="sm">
-              <Download className="mr-1.5 h-3.5 w-3.5" />
-              Export organization
-            </Button>
+              <Download className="mr-1.5 h-3.5 w-3.5" />{tr("Export organization")}{" "}</Button>
           </Link>
         ) : null}
         </div>
@@ -619,7 +616,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
                 interactive
                 role="link"
                 tabIndex={0}
-                aria-label={`Open ${node.name} overview`}
+                aria-label={tr("Open {{v0}} overview", { v0: node.name })}
                 className="org-chart-agent-card absolute gap-0 select-none"
                 onKeyDown={(event) => { if (event.key === "Enter" && event.target === event.currentTarget) openAgent(); }}
                 style={{
@@ -706,10 +703,10 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
           <div className="org-task-band absolute inset-x-0" style={{ top: toolbarHeight }}>
             <div className="org-task-legend text-xs text-muted-foreground" role="status">
               {simulateTasks ? `${tasks.length} simulated running tasks · preview only`
-                : taskRunsView.kind === "error" ? <QueryErrorState size="inline" error={taskRunsView.error} action="load running tasks" onRetry={taskRunsView.retry} />
-                : taskTitlesView.kind === "error" && taskIds.length ? <QueryErrorState size="inline" error={taskTitlesView.error} action="load task titles" onRetry={taskTitlesView.retry} />
-                : taskRunsView.kind === "stale" ? "Task updates paused while reconnecting…"
-                : taskRunsQuery.isPending || taskRunsView.kind === "reconnecting" ? "Loading running tasks…" : tasks.length ? `${tasks.length} running ${tasks.length === 1 ? "task" : "tasks"}${(taskRunsQuery.data?.length ?? 0) >= 100 ? " · showing first 100 runs" : ""}` : "No running tasks"}
+                : taskRunsView.kind === "error" ? <QueryErrorState size="inline" error={taskRunsView.error} action={tr("load running tasks")} onRetry={taskRunsView.retry} />
+                : taskTitlesView.kind === "error" && taskIds.length ? <QueryErrorState size="inline" error={taskTitlesView.error} action={tr("load task titles")} onRetry={taskTitlesView.retry} />
+                : taskRunsView.kind === "stale" ? tr("Task updates paused while reconnecting…")
+                : taskRunsQuery.isPending || taskRunsView.kind === "reconnecting" ? tr("Loading running tasks…") : tasks.length ? `${tasks.length} running ${tasks.length === 1 ? "task" : "tasks"}${(taskRunsQuery.data?.length ?? 0) >= 100 ? " · showing first 100 runs" : ""}` : tr("No running tasks")}
             </div>
             <div className="org-task-strip" onScroll={event => setTaskScroll(event.currentTarget.scrollLeft)} onWheel={event => event.stopPropagation()} onMouseDown={event => event.stopPropagation()}
               onTouchStart={event => { event.stopPropagation(); taskTouchX.current = event.touches[0]?.clientX ?? null; }}

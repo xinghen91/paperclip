@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Issue, IssueComment } from "@paperclipai/shared";
 import { ArrowUpRight } from "lucide-react";
@@ -90,9 +91,7 @@ function OpenTaskPill({ issue, pathId }: { issue: Issue | null; pathId: string }
           to={createIssueDetailPath(pathId)}
           state={issue ? withIssueDetailHeaderSeed(null, issue) : undefined}
           disableIssueQuicklook
-        >
-          Open task
-          <ArrowUpRight aria-hidden />
+        >{tr("Open task")}{" "}<ArrowUpRight aria-hidden />
         </Link>
       </Button>
     </div>
@@ -122,9 +121,9 @@ export function TaskPanelReader({ taskRef }: { taskRef: string }) {
       <div className="flex min-h-full flex-col">
         <div className="flex-1">
           {issueView.kind === "error" ? (
-            <QueryErrorState error={issueView.error} action="load this task" onRetry={issueView.retry} retrying={issueView.isFetching} />
+            <QueryErrorState error={issueView.error} action={tr("load this task")} onRetry={issueView.retry} retrying={issueView.isFetching} />
           ) : (
-            <p role="status" className="text-sm text-muted-foreground">Loading task…</p>
+            <p role="status" className="text-sm text-muted-foreground">{tr("Loading task…")}</p>
           )}
         </div>
         <OpenTaskPill issue={null} pathId={taskRef} />
@@ -148,8 +147,7 @@ export function TaskPanelReader({ taskRef }: { taskRef: string }) {
           <span className="text-foreground">{taskStatusLabel(status)}</span>
           <span aria-hidden>·</span>
           <span className="font-mono">{pathId === issue.id ? issue.id.slice(0, 8) : pathId}</span>
-          <time className="ml-auto tabular-nums" dateTime={new Date(issue.updatedAt).toISOString()}>
-            Updated {timeAgo(issue.updatedAt)}
+          <time className="ml-auto tabular-nums" dateTime={new Date(issue.updatedAt).toISOString()}> {tr("Updated")} {timeAgo(issue.updatedAt)}
           </time>
         </div>
         <h2 className="text-base font-semibold leading-6 text-balance">
@@ -167,7 +165,7 @@ export function TaskPanelReader({ taskRef }: { taskRef: string }) {
             {assigneeName(issue)}
             {parent && !isLockedIssueStub(parent) ? (
               <>
-                {" · Subtask of "}
+                {tr(" · Subtask of ")}
                 <Link
                   to={createIssueDetailPath(parent.identifier ?? parent.id)}
                   className="rounded-sm font-mono text-inherit underline decoration-muted-foreground/60 underline-offset-2 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
@@ -187,18 +185,18 @@ export function TaskPanelReader({ taskRef }: { taskRef: string }) {
       <div className="flex-1 pt-5 pb-5">
         {!comments ? (
           commentsView.kind === "error" ? (
-            <QueryErrorState error={commentsView.error} action="load this task's updates" onRetry={commentsView.retry} retrying={commentsView.isFetching} />
+            <QueryErrorState error={commentsView.error} action={tr("load this task's updates")} onRetry={commentsView.retry} retrying={commentsView.isFetching} />
           ) : (
-            <p role="status" className="text-sm text-muted-foreground">Loading updates…</p>
+            <p role="status" className="text-sm text-muted-foreground">{tr("Loading updates…")}</p>
           )
         ) : updates.length > 0 ? (
-          <ol className="flex list-none flex-col p-0" aria-label={`Updates on ${pathId}, newest first`}>
+          <ol className="flex list-none flex-col p-0" aria-label={tr("Updates on {{v0}}, newest first", { v0: pathId })}>
             {updates.map((update) => (
               <Update key={update.id} update={update} />
             ))}
           </ol>
         ) : (
-          <p className="text-sm text-muted-foreground">No updates on this task yet.</p>
+          <p className="text-sm text-muted-foreground">{tr("No updates on this task yet.")}</p>
         )}
       </div>
       <OpenTaskPill issue={issue} pathId={pathId} />

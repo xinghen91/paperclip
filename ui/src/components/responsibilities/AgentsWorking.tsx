@@ -7,6 +7,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { describeAgentWork, type AgentAtWork } from "@/lib/responsibilities";
 import { cn } from "@/lib/utils";
 
+import { tr } from "@/i18n";
 const EMPTY: readonly Agent[] = [];
 
 /** The company's agents, and a lookup by id (one shared query). */
@@ -36,11 +37,11 @@ export function AgentsWorkingLabel({
   className?: string;
 }) {
   if (agentIds.length === 0) {
-    return <span className={cn("text-xs text-muted-foreground", className)}>No agents on this yet</span>;
+    return <span className={cn("text-xs text-muted-foreground", className)}>{tr("No agents on this yet")}</span>;
   }
   const names = agentIds.map((id) => agentsById.get(id)?.name ?? "An agent");
   return (
-    <span className={cn("inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground", className)} aria-label={`Agents on this: ${names.join(", ")}`}>
+    <span className={cn("inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground", className)} aria-label={tr("Agents on this: {{v0}}", { v0: names.join(", ") })}>
       <span className="flex shrink-0 -space-x-1" aria-hidden="true">
         {agentIds.slice(0, 3).map((id) => (
           <AgentAvatar key={id} agent={agentsById.get(id) ?? { id }} name={agentsById.get(id)?.name} size={16} />
@@ -60,7 +61,7 @@ export function AgentsAtWorkList({
   agentsById: ReadonlyMap<string, Agent>;
 }) {
   if (agents.length === 0) {
-    return <span className="text-sm text-muted-foreground">No agent is working on this yet. Give one a task, a routine or a project below.</span>;
+    return <span className="text-sm text-muted-foreground">{tr("No agent is working on this yet. Give one a task, a routine or a project below.")}</span>;
   }
   return (
     <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">

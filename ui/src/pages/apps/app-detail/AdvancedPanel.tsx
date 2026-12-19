@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -74,13 +75,11 @@ export function AdvancedPanel({
       {changeAuthHref ? (
         <div className="flex flex-wrap items-center justify-between gap-3 py-1">
           <div className="min-w-0">
-            <p className="text-sm font-medium text-foreground">Sign-in method</p>
-            <p className="text-xs text-muted-foreground">
-              Switch between browser sign-in, an API key, custom headers, or no sign-in.
-            </p>
+            <p className="text-sm font-medium text-foreground">{tr("Sign-in method")}</p>
+            <p className="text-xs text-muted-foreground">{tr("Switch between browser sign-in, an API key, custom headers, or no sign-in.")}{" "}</p>
           </div>
           <Button size="sm" variant="outline" asChild>
-            <Link to={changeAuthHref}>Change sign-in method</Link>
+            <Link to={changeAuthHref}>{tr("Change sign-in method")}</Link>
           </Button>
         </div>
       ) : null}
@@ -137,16 +136,14 @@ function KeySection({
         <div className="flex items-start gap-3">
           <Lock className="mt-0.5 h-4 w-4 text-muted-foreground" />
           <div>
-            <h2 className="text-sm font-medium text-foreground">Reconnect</h2>
+            <h2 className="text-sm font-medium text-foreground">{tr("Reconnect")}</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {canReplace ? "Replace the stored credential." : unavailableMessage}
+              {canReplace ? tr("Replace the stored credential.") : unavailableMessage}
             </p>
           </div>
         </div>
         {canReplace && !open && (
-          <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-            Reconnect
-          </Button>
+          <Button size="sm" variant="outline" onClick={() => setOpen(true)}> {tr("Reconnect")} </Button>
         )}
       </div>
       {open && (
@@ -208,7 +205,7 @@ export function ReconnectCard({
         const message = oauthStartFailureMessage(error, describeError(error).body);
         setStartError(message);
         pushToast({
-          title: "Couldn’t start sign-in",
+          title: tr("Couldn’t start sign-in"),
           body: message,
           tone: "error",
         });
@@ -219,7 +216,7 @@ export function ReconnectCard({
       const message = oauthStartFailureMessage(error, describeError(error).body);
       setStartError(message);
       pushToast({
-        title: "Couldn’t start sign-in",
+        title: tr("Couldn’t start sign-in"),
         body: message,
         tone: "error",
       });
@@ -229,14 +226,14 @@ export function ReconnectCard({
     mutationFn: () => toolsApi.checkConnectionHealth(connection.id),
     onSuccess: () => {
       pushToast({
-        title: "Vercel credential verified",
-        body: `${humanizeConnectionDisplayName(connection)} is back online.`,
+        title: tr("Vercel credential verified"),
+        body: tr("{{v0}} is back online.", { v0: humanizeConnectionDisplayName(connection) }),
         tone: "success",
       });
       onReconnected();
     },
     onError: (error) => pushToast({
-      title: "Credential still needs attention",
+      title: tr("Credential still needs attention"),
       body: describeError(error).body,
       tone: "error",
     }),
@@ -251,35 +248,32 @@ export function ReconnectCard({
       {workspaceGate.dialog}
       <div className="min-w-0">
         <h2 className={uiStyle("text-sm font-semibold text-amber-900 dark:text-amber-100", "text-sm font-semibold text-warning")}>
-          {methodUnavailable ? "Connection no longer supported" : oauth ? "Reconnect required" : "This app needs reconnecting"}
+          {methodUnavailable ? tr("Connection no longer supported") : oauth ? tr("Reconnect required") : tr("This app needs reconnecting")}
         </h2>
         <p className={uiStyle("mt-0.5 text-sm text-amber-800 dark:text-amber-200", "mt-0.5 text-sm text-warning")}>
           {startError
             ?? (methodUnavailable
-              ? "Add a supported connection from Connectors, then remove this connection."
+              ? tr("Add a supported connection from Connectors, then remove this connection.")
               : connection.healthMessage?.trim() || (oauth
-                ? "Authorization expired or was revoked. Sign in again to restore access."
-                : "The key stopped working. Paste a new one to get it back online."))}
+                ? tr("Authorization expired or was revoked. Sign in again to restore access.")
+                : tr("The key stopped working. Paste a new one to get it back online.")))}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {!canReconnect ? (
           <p className={uiStyle("text-sm text-amber-800 dark:text-amber-200", "text-sm text-warning")}>
-            {reconnectUnavailableMessage ?? "You don't have permission to reconnect this identity."}
+            {reconnectUnavailableMessage ?? tr("You don't have permission to reconnect this identity.")}
           </p>
         ) : methodUnavailable ? (
           <Button size="sm" variant="outline" asChild>
-            <Link to={`/apps/connect?source=${encodeURIComponent(galleryEntry!.slug)}`}>
-              Add supported connection
-            </Link>
+            <Link to={`/apps/connect?source=${encodeURIComponent(galleryEntry!.slug)}`}>{tr("Add supported connection")}{" "}</Link>
           </Button>
         ) : onReconnect ? (
-          <Button size="sm" variant="outline" onClick={onReconnect}>Reconnect</Button>
+          <Button size="sm" variant="outline" onClick={onReconnect}>{tr("Reconnect")}</Button>
         ) : managedByVercel && !oauth ? (
           <div className="flex items-center gap-2">
             <Button type="button" size="sm" variant="outline" asChild>
-              <a href="https://vercel.com/connect" target="_blank" rel="noreferrer">
-                Manage in Vercel <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
+              <a href="https://vercel.com/connect" target="_blank" rel="noreferrer">{tr("Manage in Vercel")}{" "}<ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
               </a>
             </Button>
             <Button
@@ -288,9 +282,7 @@ export function ReconnectCard({
               disabled={verifyVercel.isPending}
               onClick={() => verifyVercel.mutate()}
             >
-              {verifyVercel.isPending && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-              Check again
-            </Button>
+              {verifyVercel.isPending && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}{tr("Check again")}{" "}</Button>
           </div>
         ) : oauth ? (
           <Button
@@ -300,14 +292,14 @@ export function ReconnectCard({
             onClick={() => workspaceGate.run(connection, (services) => { authorization.reserve(); reconnectOAuth.mutate(services); })}
           >
             {reconnectOAuth.isPending && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-            {reconnectOAuth.isPending ? "Opening sign-in…" : "Reconnect"}
+            {reconnectOAuth.isPending ? tr("Opening sign-in…") : tr("Reconnect")}
           </Button>
         ) : (
           <ReconnectForm connection={connection} galleryEntry={galleryEntry} onReconnected={onReconnected} />
         )}
         {canReconnect && changeAuthHref ? (
           <Button size="sm" variant="outline" asChild>
-            <Link to={changeAuthHref}>Change sign-in method</Link>
+            <Link to={changeAuthHref}>{tr("Change sign-in method")}</Link>
           </Button>
         ) : null}
       </div>
@@ -363,13 +355,13 @@ function ReconnectForm({
       if (healthy) {
         pushToast({
           title: "Reconnected",
-          body: `${humanizeConnectionDisplayName(connection)} is back online.`,
+          body: tr("{{v0}} is back online.", { v0: humanizeConnectionDisplayName(connection) }),
           tone: "success",
         });
         onReconnected();
       } else {
         pushToast({
-          title: "Still not working",
+          title: tr("Still not working"),
           body: result.connection.healthMessage?.trim() || "That key didn't check out. Try another.",
           tone: "error",
         });
@@ -377,7 +369,7 @@ function ReconnectForm({
     },
     onError: (error) =>
       pushToast({
-        title: "That key didn't work",
+        title: tr("That key didn't work"),
         body: describeError(error).body,
         tone: "error",
       }),
@@ -389,9 +381,7 @@ function ReconnectForm({
 
   if (connection.credentialSource === "vercel_connect") {
     return (
-      <p className="text-sm text-muted-foreground">
-        Credentials for this connection are managed in Vercel Connect.
-      </p>
+      <p className="text-sm text-muted-foreground">{tr("Credentials for this connection are managed in Vercel Connect.")}{" "}</p>
     );
   }
 
@@ -416,8 +406,7 @@ function ReconnectForm({
                 target="_blank"
                 rel="noreferrer"
                 className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline underline-offset-2"
-              >
-                Where do I find this? <ArrowUpRight className="h-3 w-3" />
+              >{tr("Where do I find this?")}{" "}<ArrowUpRight className="h-3 w-3" />
               </a>
             )}
           </div>
@@ -425,23 +414,21 @@ function ReconnectForm({
       ) : (
         <Input
           type="password"
-          aria-label="App key"
+          aria-label={tr("App key")}
           autoComplete="off"
           value={single}
           onChange={(e) => setSingle(e.target.value)}
-          placeholder="Paste your new key"
+          placeholder={tr("Paste your new key")}
           className="h-10 font-mono"
         />
       )}
       <div className="flex items-center gap-2">
         <Button size="sm" disabled={!filled || reconnect.isPending} onClick={() => reconnect.mutate()}>
           {reconnect.isPending && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-          {reconnect.isPending ? "Checking..." : "Check & reconnect"}
+          {reconnect.isPending ? tr("Checking...") : tr("Check & reconnect")}
         </Button>
         {onCancel && (
-          <Button size="sm" variant="ghost" onClick={onCancel} disabled={reconnect.isPending}>
-            Cancel
-          </Button>
+          <Button size="sm" variant="ghost" onClick={onCancel} disabled={reconnect.isPending}> {tr("Cancel")} </Button>
         )}
       </div>
     </div>
@@ -459,7 +446,7 @@ export function TechnicalDetails({
       <section>
         <CollapsibleTrigger asChild>
           <button type="button" className="flex w-full items-center gap-3 py-1 text-left">
-            <span className="min-w-0 flex-1 text-sm font-medium text-foreground">Connection details</span>
+            <span className="min-w-0 flex-1 text-sm font-medium text-foreground">{tr("Connection details")}</span>
             <ChevronRight
               className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")}
             />
@@ -467,9 +454,9 @@ export function TechnicalDetails({
         </CollapsibleTrigger>
         <CollapsibleContent>
           <dl className="mt-4 grid gap-2 pb-2 text-xs sm:grid-cols-(--gtc-59)">
-            <dt className="text-muted-foreground">Address</dt>
+            <dt className="text-muted-foreground">{tr("Address")}</dt>
             <dd className="break-all font-mono text-foreground">{connectionAddress(connection)}</dd>
-            <dt className="text-muted-foreground">Type</dt>
+            <dt className="text-muted-foreground">{tr("Type")}</dt>
             <dd className="text-foreground">{connectionTransportLabel(connection.transport)}</dd>
           </dl>
         </CollapsibleContent>
@@ -539,7 +526,7 @@ export function DangerZone({
             type="button"
             className="flex w-full items-center gap-3 py-1 text-left"
           >
-            <span className="min-w-0 flex-1 text-sm font-medium text-destructive">Danger zone</span>
+            <span className="min-w-0 flex-1 text-sm font-medium text-destructive">{tr("Danger zone")}</span>
             <ChevronRight
               className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")}
             />
@@ -550,9 +537,9 @@ export function DangerZone({
           <div className="mt-3 divide-y divide-border border-t border-border">
             {connection && onToggleConnection ? (
               <div className="flex items-center justify-between gap-4 py-4">
-                <h2 className="text-sm font-medium text-foreground">Pause connection</h2>
+                <h2 className="text-sm font-medium text-foreground">{tr("Pause connection")}</h2>
                 <ToggleSwitch
-                  aria-label="Pause connection"
+                  aria-label={tr("Pause connection")}
                   checked={paused}
                   disabled={toggleDisabled}
                   onCheckedChange={onToggleConnection}
@@ -576,7 +563,7 @@ export function DangerZone({
             {connection?.authKind === "oauth" && !methodUnavailable && (onReconnectIdentity || !canReplaceCredential) ? (
               <div className="flex flex-wrap items-center justify-between gap-3 py-4">
                 <div>
-                  <p className="text-sm font-medium text-foreground">Reconnect</p>
+                  <p className="text-sm font-medium text-foreground">{tr("Reconnect")}</p>
                   <p className="text-xs text-muted-foreground">
                     {canReplaceCredential
                       ? `Sign in to ${identityProviderName} again.`
@@ -590,9 +577,7 @@ export function DangerZone({
                     disabled={identityActionPending}
                     onClick={onReconnectIdentity}
                   >
-                    {identityActionPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
-                    Reconnect
-                  </Button>
+                    {identityActionPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null} {tr("Reconnect")} </Button>
                 ) : null}
               </div>
             ) : null}
@@ -602,24 +587,20 @@ export function DangerZone({
               && onRevokeIdentity ? (
                 <div className="flex flex-wrap items-center justify-between gap-3 py-4">
                   <div>
-                    <p className="text-sm font-medium text-foreground">Revoke identity</p>
-                    <p className="text-xs text-muted-foreground">
-                      Disconnect the identity currently used by this app.
-                    </p>
+                    <p className="text-sm font-medium text-foreground">{tr("Revoke identity")}</p>
+                    <p className="text-xs text-muted-foreground">{tr("Disconnect the identity currently used by this app.")}{" "}</p>
                   </div>
                   <Button
                     variant="destructive"
                     size="sm"
                     onClick={() => setRevokeTarget(identityGrant)}
-                  >
-                    Revoke
-                  </Button>
+                  > {tr("Revoke")} </Button>
                 </div>
             ) : null}
 
             <div className="flex flex-wrap items-center justify-between gap-3 py-4">
               <div>
-                <p className="text-sm font-medium text-foreground">Remove this app</p>
+                <p className="text-sm font-medium text-foreground">{tr("Remove this app")}</p>
                 <p className="text-xs text-muted-foreground">
                   {`Deletes credentials for ${appName} and removes agent access. Reconnecting requires a new sign-in or key.`}
                 </p>
@@ -627,18 +608,12 @@ export function DangerZone({
               </div>
               {confirming ? (
                 <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="sm" onClick={() => setConfirming(false)} disabled={removing}>
-                    Cancel
-                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => setConfirming(false)} disabled={removing}> {tr("Cancel")} </Button>
                   <Button variant="destructive" size="sm" onClick={onRemove} disabled={removing}>
-                    {removing && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-                    Yes, remove it
-                  </Button>
+                    {removing && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}{tr("Yes, remove it")}{" "}</Button>
                 </div>
               ) : (
-                <Button variant="destructive" size="sm" onClick={() => setConfirming(true)}>
-                  Remove app
-                </Button>
+                <Button variant="destructive" size="sm" onClick={() => setConfirming(true)}>{tr("Remove app")}{" "}</Button>
               )}
             </div>
           </div>

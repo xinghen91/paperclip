@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CompanyMcpSkill } from "@paperclipai/shared";
@@ -62,10 +63,9 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
   return (
     <section aria-labelledby="connected-app-skills-heading" className="mx-4 mt-4 rounded-lg border border-border">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border px-4 py-3">
-        <h2 id="connected-app-skills-heading" className="text-sm font-semibold">Skills from connected apps</h2>
+        <h2 id="connected-app-skills-heading" className="text-sm font-semibold">{tr("Skills from connected apps")}</h2>
         <p className="text-xs text-muted-foreground">
-          {waiting ? `${waiting} waiting for review. ` : ""}Agents that use an app get its skills only after you approve them.
-        </p>
+          {waiting ? `${waiting} waiting for review. ` : ""}{tr("Agents that use an app get its skills only after you approve them.")}{" "}</p>
       </div>
       <ul className="divide-y divide-border">
         {visibleSkills.map((skill) => {
@@ -80,7 +80,7 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
             <li key={skill.id} className="flex flex-col gap-2 px-4 py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{skill.name}</span>
-                <span className="text-xs text-muted-foreground">from {skill.appName}</span>
+                <span className="text-xs text-muted-foreground">{tr("from")} {skill.appName}</span>
                 <Badge variant={skill.status === "pending_review" ? "default" : "outline"}>{STATUS_LABEL[skill.status]}</Badge>
               </div>
               <p className="line-clamp-2 text-sm text-muted-foreground">{skill.description}</p>
@@ -91,9 +91,7 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
               ) : null}
               {note ? <p className="text-sm">{note}</p> : null}
               {skill.nameCollision ? (
-                <p className="text-xs text-muted-foreground">
-                  Another skill uses this name. Agents get this one under {skill.appName}'s name, so neither replaces the other.
-                </p>
+                <p className="text-xs text-muted-foreground">{tr("Another skill uses this name. Agents get this one under")}{" "}{skill.appName}{tr("'s name, so neither replaces the other.")}{" "}</p>
               ) : null}
               {skill.requestedTools.length ? (
                 reviewable ? (
@@ -101,8 +99,7 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
                     <Checkbox
                       checked={allowTools[skill.id] === true}
                       onCheckedChange={(checked) => setAllowTools((current) => ({ ...current, [skill.id]: checked === true }))}
-                    />
-                    Also let it use: {skill.requestedTools.join(", ")}
+                    />{tr("Also let it use:")}{" "}{skill.requestedTools.join(", ")}
                   </label>
                 ) : (
                   <p className="text-xs text-muted-foreground">
@@ -118,7 +115,7 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
                     </Button>
                   ) : null}
                   {reviewable && onApprove ? (
-                    <Button size="xs" disabled={busy || !previewCurrent} onClick={() => onApprove(skill, allowTools[skill.id] === true)}>Approve</Button>
+                    <Button size="xs" disabled={busy || !previewCurrent} onClick={() => onApprove(skill, allowTools[skill.id] === true)}>{tr("Approve")}</Button>
                   ) : null}
                   {skill.status !== "declined" && onDecline ? (
                     <Button size="xs" variant="outline" disabled={busy} onClick={() => onDecline(skill)}>
@@ -128,13 +125,11 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
                 </div>
               ) : null}
               {reviewable ? (
-                <p className="text-xs text-muted-foreground">
-                  Approving lets agents that use {skill.appName} follow these instructions, including commands they describe.
-                </p>
+                <p className="text-xs text-muted-foreground">{tr("Approving lets agents that use")}{" "}{skill.appName}{" "}{tr("follow these instructions, including commands they describe.")}{" "}</p>
               ) : null}
               {showing ? (
                 preview?.error ? <p className="text-sm text-destructive">{preview.error}</p>
-                  : preview?.loading || !previewCurrent ? <p className="text-sm text-muted-foreground">Loading instructions…</p>
+                  : preview?.loading || !previewCurrent ? <p className="text-sm text-muted-foreground">{tr("Loading instructions…")}</p>
                     // Shown as text: the content comes from the app and is never rendered as a page.
                     : <pre className={cn("max-h-96 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-3 font-mono text-xs", ANALYTICS_MASK_CLASS)}>{preview?.markdown}</pre>
               ) : null}
@@ -151,7 +146,7 @@ export function ConnectedAppSkillsList({ skills, pendingSkillId, preview, onPrev
             aria-expanded={expanded}
             onClick={() => setExpanded((current) => !current)}
           >
-            {expanded ? "Show less" : `Show all ${skills.length} skills`}
+            {expanded ? tr("Show less") : `Show all ${skills.length} skills`}
           </Button>
         </div>
       ) : null}
@@ -193,8 +188,7 @@ export function ConnectedAppSkills({ companyId }: { companyId: string | null | u
   });
   if (listQuery.error) {
     return (
-      <p role="alert" className="mx-4 mt-4 text-sm text-destructive">
-        Couldn't load skills from connected apps. {describeError(listQuery.error).body}
+      <p role="alert" className="mx-4 mt-4 text-sm text-destructive">{tr("Couldn't load skills from connected apps.")}{" "}{describeError(listQuery.error).body}
       </p>
     );
   }

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AgentQueueWait } from "./AgentQueueWait";
@@ -536,7 +537,7 @@ export function IssueRunLedger({
         error instanceof ApiError ? String(error.status) : "error";
       setWatchdogDecisionError(message);
       pushToast({
-        title: "Watchdog decision not recorded",
+        title: tr("Watchdog decision not recorded"),
         body: message,
         tone: "error",
         dedupeKey: `watchdog-decision:${issueId}:${dedupeSuffix}`,
@@ -576,7 +577,7 @@ export function IssueRunLedger({
     },
     onError: (error) =>
       pushToast({
-        title: "Trace re-run not started",
+        title: tr("Trace re-run not started"),
         body:
           error instanceof Error
             ? error.message
@@ -695,34 +696,30 @@ export function IssueRunLedgerContent({
   }, [activityEvents, canRenderActivityEvents, ledgerRuns, recoveryIndex.recoveredByRunId]);
 
   return (
-    <section className="space-y-3" aria-label="Task run ledger">
+    <section className="space-y-3" aria-label={tr("Task run ledger")}>
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-sm font-medium text-muted-foreground">
-            Run ledger
-          </h3>
+          <h3 className="text-sm font-medium text-muted-foreground">{tr("Run ledger")}{" "}</h3>
           <p className="text-xs text-muted-foreground">
             {latestRun
               ? runSummary(latestRun, agentMap)
               : issueStatus === "in_progress"
-                ? "Waiting for the first run record."
-                : "No runs linked yet."}
+                ? tr("Waiting for the first run record.")
+                : tr("No runs linked yet.")}
           </p>
         </div>
         {latestRun ? (
           <Link
             to={`/agents/${latestRun.agentId}/runs/${latestRun.runId}`}
             className="shrink-0 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
-          >
-            Latest run
-          </Link>
+          >{tr("Latest run")}{" "}</Link>
         ) : null}
       </div>
 
       {children.total > 0 ? (
         <div className="rounded-md border border-border/70 px-3 py-2">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-medium text-foreground">Child work</span>
+            <span className="font-medium text-foreground">{tr("Child work")}</span>
             <span className="text-muted-foreground">
               {children.active.length > 0
                 ? `${children.active.length} active, ${children.done} done, ${children.cancelled} cancelled`
@@ -748,8 +745,7 @@ export function IssueRunLedgerContent({
               ))}
               {children.active.length > 4 ? (
                 <span className="rounded-md border border-border px-2 py-1 text-(length:--text-micro) text-muted-foreground">
-                  +{children.active.length - 4} more
-                </span>
+                  +{children.active.length - 4} {tr("more")} </span>
               ) : null}
             </div>
           ) : null}
@@ -767,13 +763,12 @@ export function IssueRunLedgerContent({
         >
           <p className="font-medium">
             {latestSilentRun.outputSilence.level === "critical"
-              ? "Critical output silence"
-              : "Output silence watchdog warning"}
+              ? tr("Critical output silence")
+              : tr("Output silence watchdog warning")}
           </p>
-          <p className="mt-1">
-            Latest active run has been silent for{" "}
+          <p className="mt-1">{tr("Latest active run has been silent for")}{" "}
             {formatSilenceAge(latestSilentRun.outputSilence.silenceAgeMs) ??
-              "an extended period"}
+              tr("an extended period")}
             .
             {latestSilentRun.outputSilence.evaluationIssueIdentifier ? (
               <>
@@ -784,15 +779,13 @@ export function IssueRunLedgerContent({
                   className="font-medium underline underline-offset-2"
                 >
                   {latestSilentRun.outputSilence.evaluationIssueIdentifier}
-                </Link>{" "}
-                for recovery context.
-              </>
+                </Link>{" "}{tr("for recovery context.")}{" "}</>
             ) : null}
           </p>
           <p className="mt-1">
             {latestSilentRun.outputSilence.evaluationIssueIdentifier
-              ? "This signal is informational. Paperclip did not create new delegated recovery work."
-              : "This signal is informational. Paperclip did not create or assign a recovery task."}
+              ? tr("This signal is informational. Paperclip did not create new delegated recovery work.")
+              : tr("This signal is informational. Paperclip did not create or assign a recovery task.")}
           </p>
           {onWatchdogDecision && canRecordWatchdogDecisions ? (
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -808,9 +801,7 @@ export function IssueRunLedgerContent({
                   })
                 }
                 disabled={pendingWatchdogDecision != null}
-              >
-                Continue monitoring
-              </button>
+              >{tr("Continue monitoring")}{" "}</button>
               <button
                 type="button"
                 className="rounded-md border border-border bg-background/80 px-2 py-1 text-(length:--text-micro) text-foreground hover:bg-background"
@@ -827,9 +818,7 @@ export function IssueRunLedgerContent({
                   })
                 }
                 disabled={pendingWatchdogDecision != null}
-              >
-                Snooze 1h
-              </button>
+              >{tr("Snooze 1h")}{" "}</button>
               <button
                 type="button"
                 className="rounded-md border border-border bg-background/80 px-2 py-1 text-(length:--text-micro) text-foreground hover:bg-background"
@@ -843,9 +832,7 @@ export function IssueRunLedgerContent({
                   })
                 }
                 disabled={pendingWatchdogDecision != null}
-              >
-                Mark false positive
-              </button>
+              >{tr("Mark false positive")}{" "}</button>
             </div>
           ) : null}
           {watchdogDecisionError ? (
@@ -859,8 +846,8 @@ export function IssueRunLedgerContent({
       {feedItems.length === 0 ? (
         <div className="rounded-md border border-dashed border-border px-3 py-3 text-sm text-muted-foreground">
           {renderActivityEvent
-            ? "Runs and activity will appear here once this task has history."
-            : "Historical runs without liveness metadata will appear here once linked to this task."}
+            ? tr("Runs and activity will appear here once this task has history.")
+            : tr("Historical runs without liveness metadata will appear here once linked to this task.")}
         </div>
       ) : (
         <div className="space-y-1.5">
@@ -901,21 +888,20 @@ export function IssueRunLedgerContent({
                 className="space-y-1.5 rounded-lg border border-border/60 px-3 py-2 text-xs text-muted-foreground"
               >
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-medium text-foreground">Run</span>
+                  <span className="font-medium text-foreground">{tr("Run")}</span>
                   <Link
                     to={`/agents/${run.agentId}/runs/${run.runId}`}
                     className="min-w-0 max-w-full truncate font-mono text-foreground hover:underline"
                   >
                     {run.runId.slice(0, 8)}
                   </Link>
-                  <span>by {agentName}</span>
+                  <span>{tr("by")} {agentName}</span>
                   {onBehalfOfLabel ? (
                     <span
                       data-testid="run-on-behalf-of"
                       className="min-w-0 max-w-full truncate text-muted-foreground"
-                      title={`Acting on behalf of ${onBehalfOfLabel}`}
-                    >
-                      on behalf of{" "}
+                      title={tr("Acting on behalf of {{v0}}", { v0: onBehalfOfLabel })}
+                    >{tr("on behalf of")}{" "}
                       <span className="text-foreground">{onBehalfOfLabel}</span>
                     </span>
                   ) : null}
@@ -924,9 +910,7 @@ export function IssueRunLedgerContent({
                   </span>
                   {run.isLive && !isWaitingToStart(run) ? (
                     <span className={`inline-flex items-center gap-1 rounded-md border ${uiStyle("border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 text-(length:--text-micro) text-blue-700 dark:text-blue-300", "border-info/30 bg-info-surface px-1.5 py-0.5 text-(length:--text-micro) text-info")}`}>
-                      <span className={uiStyle("h-1.5 w-1.5 rounded-full bg-blue-500", "h-1.5 w-1.5 rounded-full bg-interactive")} />
-                      live
-                    </span>
+                      <span className={uiStyle("h-1.5 w-1.5 rounded-full bg-blue-500", "h-1.5 w-1.5 rounded-full bg-interactive")} /> {tr("live")} </span>
                   ) : null}
                   <ProviderTraceStatusBadge
                     trace={providerTraceMetadata.get(run.runId)}
@@ -943,9 +927,7 @@ export function IssueRunLedgerContent({
                     {liveness.label}
                   </span>
                   {exhausted ? (
-                    <span className={uiStyle("rounded-md border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 text-(length:--text-micro) font-medium text-red-700 dark:text-red-300", "rounded-md border border-destructive/30 bg-danger-surface px-1.5 py-0.5 text-(length:--text-micro) font-medium text-destructive")}>
-                      Exhausted
-                    </span>
+                    <span className={uiStyle("rounded-md border border-red-500/30 bg-red-500/10 px-1.5 py-0.5 text-(length:--text-micro) font-medium text-red-700 dark:text-red-300", "rounded-md border border-destructive/30 bg-danger-surface px-1.5 py-0.5 text-(length:--text-micro) font-medium text-destructive")}> {tr("Exhausted")} </span>
                   ) : null}
                   {continuation ? (
                     <span className="text-(length:--text-micro) text-muted-foreground">
@@ -981,22 +963,20 @@ export function IssueRunLedgerContent({
                     type="button"
                     className="rounded-md border border-border px-1.5 py-0.5 text-(length:--text-micro) text-foreground hover:bg-accent/40"
                     onClick={() => setInspectedRun(run)}
-                  >
-                    Inspect run
-                  </button>
+                  >{tr("Inspect run")}{" "}</button>
                 </div>
 
                 <div className="grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
                   <div className="min-w-0">
-                    <span className="text-foreground">Elapsed</span>{" "}
+                    <span className="text-foreground">{tr("Elapsed")}</span>{" "}
                     {duration ?? "unknown"}
                   </div>
                   <div className="min-w-0">
-                    <span className="text-foreground">Last useful action</span>{" "}
+                    <span className="text-foreground">{tr("Last useful action")}</span>{" "}
                     {lastUsefulActionLabel(run)}
                   </div>
                   <div className="min-w-0">
-                    <span className="text-foreground">Stop</span>{" "}
+                    <span className="text-foreground">{tr("Stop")}</span>{" "}
                     {stopStatusLabel(run, stopReason)}
                   </div>
                 </div>
@@ -1008,8 +988,7 @@ export function IssueRunLedgerContent({
                       <p>{retryState.secondary}</p>
                     ) : null}
                     {retryState.retryOfRunId ? (
-                      <p>
-                        Retry of{" "}
+                      <p>{tr("Retry of")}{" "}
                         <Link
                           to={`/agents/${run.agentId}/runs/${retryState.retryOfRunId}`}
                           className="font-mono text-foreground hover:underline"
@@ -1039,7 +1018,7 @@ export function IssueRunLedgerContent({
                           key={`healed:${attempt.runId}`}
                           className="flex flex-wrap items-center gap-1.5 rounded-md border border-border/50 bg-muted/15 px-2.5 py-1.5 text-(length:--text-micro) text-muted-foreground"
                         >
-                          <span>Attempt</span>
+                          <span>{tr("Attempt")}</span>
                           <Link
                             to={`/agents/${attempt.agentId}/runs/${attempt.runId}`}
                             className="font-mono text-foreground hover:underline"
@@ -1055,9 +1034,7 @@ export function IssueRunLedgerContent({
                             type="button"
                             className="rounded-md border border-border px-1.5 py-0.5 text-(length:--text-micro) text-foreground hover:bg-accent/40"
                             onClick={() => setInspectedRun(attempt)}
-                          >
-                            Inspect run
-                          </button>
+                          >{tr("Inspect run")}{" "}</button>
                         </div>
                       );
                     })}
@@ -1085,8 +1062,7 @@ export function IssueRunLedgerContent({
                   <AgentQueueWait queue={agentQueue} className="text-xs" />
                 ) : nextAction ? (
                   <div className="min-w-0 rounded-md bg-accent/40 px-2 py-1.5 text-xs leading-5">
-                    <span className="font-medium text-foreground">
-                      Next action:{" "}
+                    <span className="font-medium text-foreground">{tr("Next action:")}{" "}
                     </span>
                     <span className="break-words text-muted-foreground">
                       <ProviderLimitMessage>{nextAction}</ProviderLimitMessage>
@@ -1098,8 +1074,7 @@ export function IssueRunLedgerContent({
           })}
           {feedItems.length > 20 ? (
             <div className="px-3 py-2 text-xs text-muted-foreground">
-              {feedItems.length - 20} older items not shown
-            </div>
+              {feedItems.length - 20}{" "}{tr("older items not shown")}{" "}</div>
           ) : null}
         </div>
       )}

@@ -6,6 +6,7 @@ import type {
 } from "@/lib/cloud-trial-gate";
 import { cn } from "@/lib/utils";
 
+import { tr } from "@/i18n";
 export interface CloudTrialBlockedBannerProps {
   gateReason: CloudTrialGateReason | null;
   heldIssues?: CloudTrialHeldIssueSummaryCompat[];
@@ -67,9 +68,7 @@ export function CloudTrialBlockedBanner({
           size="sm"
           onClick={onConnect}
           className="shrink-0"
-        >
-          Connect a model
-          <ArrowRight className="ml-1.5 size-3.5" aria-hidden="true" />
+        >{tr("Connect a model")}{" "}<ArrowRight className="ml-1.5 size-3.5" aria-hidden="true" />
         </Button>
       )}
     </div>

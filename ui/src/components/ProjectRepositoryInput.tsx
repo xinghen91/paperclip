@@ -5,6 +5,7 @@ import { RepositoryEditor } from "./RepositoryEditor";
 import { Button } from "./ui/button";
 import { useQueryView } from "./QueryView";
 
+import { tr } from "@/i18n";
 export const repositoryOptionsKey = (companyId: string) => ["project-repositories", companyId] as const;
 
 export const PROJECT_REPOSITORY_OPTIONS_STALE_TIME_MS = 5 * 60_000;
@@ -40,9 +41,7 @@ export function ProjectRepositoryInput({ companyId, selected, onChange, onConnec
   return <div className="flex min-w-0 flex-col gap-3">
     <RepositoryEditor selected={selected.map((repo) => query.data?.repositories.find((available) => available.id === repo.id) ?? repo)} onChange={onChange} available={query.data?.repositories} state={state}
       onRetry={() => view.retry()} onConnect={onConnect} disabled={disabled} defaultId={defaultId} onDefaultChange={onDefaultChange} />
-    {!!query.data?.failedConnectionCount && query.data.repositories.length > 0 && <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive">
-      Some GitHub connections could not load. Reconnect them in Apps or try again.
-      <Button type="button" variant="ghost" size="sm" disabled={view.isFetching} onClick={() => view.retry()}>Try again</Button>
+    {!!query.data?.failedConnectionCount && query.data.repositories.length > 0 && <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-destructive">{tr("Some GitHub connections could not load. Reconnect them in Apps or try again.")}{" "}<Button type="button" variant="ghost" size="sm" disabled={view.isFetching} onClick={() => view.retry()}>{tr("Try again")}</Button>
     </div>}
   </div>;
 }

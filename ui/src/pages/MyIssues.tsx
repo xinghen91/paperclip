@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { issuesApi } from "../api/issues";
@@ -41,8 +42,8 @@ export function MyIssues() {
       <EmptyState
         icon={ListTodo}
         message={streamlinedUiEnabled
-          ? "Select an organization to view your tasks."
-          : "Select a company to view your tasks."}
+          ? tr("Select an organization to view your tasks.")
+          : tr("Select a company to view your tasks.")}
       />
     );
   }
@@ -57,7 +58,7 @@ export function MyIssues() {
       <QueryErrorState
         size="page"
         error={issuesView.error}
-        action="load your tasks"
+        action={tr("load your tasks")}
         onRetry={issuesView.retry}
         retrying={issuesView.isFetching}
       />
@@ -72,7 +73,7 @@ export function MyIssues() {
   return (
     <div className="space-y-4">
       {myIssues.length === 0 && (
-        <EmptyState icon={ListTodo} message="No tasks assigned to you." />
+        <EmptyState icon={ListTodo} message={tr("No tasks assigned to you.")} />
       )}
 
       {myIssues.length > 0 && (

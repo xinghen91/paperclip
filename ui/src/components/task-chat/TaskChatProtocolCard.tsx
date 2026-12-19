@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { TaskChatImageGrid } from "./TaskChatImageGrid";
 import { imageResourceSource } from "./image-resources";
@@ -247,7 +248,7 @@ function CardShell({
 function PlanSteps({ steps }: { steps: TaskChatProtocolStep[] }) {
   if (steps.length === 0) return null;
   return (
-    <ol className="flex flex-col gap-1.5" aria-label="Plan steps">
+    <ol className="flex flex-col gap-1.5" aria-label={tr("Plan steps")}>
       {steps.map((step) => (
         <li key={step.id} className="flex items-start gap-2 text-sm">
           <StatusIcon status={step.status} className="mt-0.5 shrink-0" />
@@ -282,7 +283,7 @@ function PlanProposalCard({ item }: { item: TaskChatProviderActivityItem }) {
     <details className="group" data-testid="task-chat-plan-proposal">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm px-1 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <FileText aria-hidden className="h-3.5 w-3.5 shrink-0" />
-        <span className="min-w-0 truncate">Proposed a plan · <span className="text-foreground">{title}</span></span>
+        <span className="min-w-0 truncate">{tr("Proposed a plan ·")}{" "}<span className="text-foreground">{title}</span></span>
       </summary>
       {item.output ? (
         <div className="mt-1 rounded-md border border-border bg-muted/25 px-4 py-3 text-sm" data-testid="task-chat-plan-proposal-body">
@@ -315,7 +316,7 @@ function ProviderActivityCard({
     >
       {item.steps.length > 0 ? <PlanSteps steps={item.steps} /> : null}
       {item.children.length > 0 ? (
-        <ul className="flex flex-col gap-2" aria-label="Delegated agents">
+        <ul className="flex flex-col gap-2" aria-label={tr("Delegated agents")}>
           {item.children.map((child) => (
             <li
               key={child.id}
@@ -348,7 +349,7 @@ function ProviderActivityCard({
         </ul>
       ) : null}
       {item.links.length > 0 ? (
-        <ul className="flex flex-col gap-2" aria-label="Research sources">
+        <ul className="flex flex-col gap-2" aria-label={tr("Research sources")}>
           {item.links.map((link) => (
             <li key={link.href}>
               <a
@@ -379,8 +380,7 @@ function ProviderActivityCard({
           )}
         >
           <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted-foreground">
-            <ChevronDown aria-hidden className="h-3.5 w-3.5" /> Details
-          </summary>
+            <ChevronDown aria-hidden className="h-3.5 w-3.5" /> {tr("Details")} </summary>
           {item.details.length > 0 ? (
             <dl className="mt-2 flex min-w-0 flex-col gap-1.5 text-xs">
               {item.details.map((detail) => (
@@ -407,9 +407,7 @@ function ProviderActivityCard({
             </pre>
           ) : null}
           {item.outputTruncated ? (
-            <p className="mt-1 text-xs text-muted-foreground">
-              Output truncated to 8 KiB.
-            </p>
+            <p className="mt-1 text-xs text-muted-foreground">{tr("Output truncated to 8 KiB.")}{" "}</p>
           ) : null}
         </details>
       ) : null}
@@ -456,17 +454,17 @@ function WorkspaceChangeFileRow({
         </span>
         {file.operation !== "modify" ? (
           <span className="shrink-0 text-(length:--text-micro) capitalize text-muted-foreground">
-            {file.binary ? "binary · " : ""}
+            {file.binary ? tr("binary · ") : ""}
             {OPERATION_LABEL[file.operation] ?? file.operation.replaceAll("_", " ")}
           </span>
         ) : file.binary ? (
-          <span className="shrink-0 text-(length:--text-micro) text-muted-foreground">binary</span>
+          <span className="shrink-0 text-(length:--text-micro) text-muted-foreground">{tr("binary")}</span>
         ) : null}
         <TaskChatDiffCounts added={file.additions} removed={file.deletions} />
       </button>
       {open ? (
         file.binary ? (
-          <p className="ml-7 mt-1 text-xs text-muted-foreground">Binary file; text diff is unavailable.</p>
+          <p className="ml-7 mt-1 text-xs text-muted-foreground">{tr("Binary file; text diff is unavailable.")}</p>
         ) : parsed?.lines.length ? (
           <TaskChatDiffView
             className="ml-7 mt-1"
@@ -474,7 +472,7 @@ function WorkspaceChangeFileRow({
             truncated={parsed.truncated || file.diffTruncated === true}
           />
         ) : (
-          <p className="ml-7 mt-1 text-xs text-muted-foreground">This patch is too large to show here.</p>
+          <p className="ml-7 mt-1 text-xs text-muted-foreground">{tr("This patch is too large to show here.")}</p>
         )
       ) : null}
     </div>
@@ -505,7 +503,7 @@ function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
   return (
     <CardShell
       icon={GitBranch}
-      title={item.complete ? "Changed in this turn" : "Changing files"}
+      title={item.complete ? tr("Changed in this turn") : tr("Changing files")}
       status={item.complete ? null : "running"}
       testId="task-chat-workspace-change"
     >
@@ -522,7 +520,7 @@ function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
               )
             }
           >
-            {openPaths.size > 0 ? "Collapse all" : "Expand all"}
+            {openPaths.size > 0 ? tr("Collapse all") : tr("Expand all")}
           </button>
         ) : null}
       </div>
@@ -544,14 +542,12 @@ function WorkspaceChangeCard({ item }: { item: TaskChatWorkspaceChangeItem }) {
           className="mt-1"
           onClick={() => setExpanded((value) => !value)}
         >
-          {expanded ? "Show fewer files" : `Show ${item.files.length - 5} more files`}
+          {expanded ? tr("Show fewer files") : `Show ${item.files.length - 5} more files`}
         </Button>
       ) : null}
       {fileCount > item.files.length ? (
         <p className="mt-1 px-2 text-xs text-muted-foreground" data-testid="task-chat-workspace-change-omitted">
-          {fileCount - item.files.length} more {fileCount - item.files.length === 1 ? "file" : "files"} changed.
-          This change set is too large to list them here.
-        </p>
+          {fileCount - item.files.length} {tr("more")} {fileCount - item.files.length === 1 ? tr("file") : tr("files")}{" "}{tr("changed. This change set is too large to list them here.")}{" "}</p>
       ) : null}
     </CardShell>
   );
@@ -596,9 +592,7 @@ function WorkspaceFileCard({ item }: { item: TaskChatWorkspaceFileItem }) {
             size="sm"
             variant="outline"
             onClick={() => setOpen(true)}
-          >
-            Preview
-          </Button>
+          > {tr("Preview")} </Button>
         </div>
       </CardShell>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -608,10 +602,7 @@ function WorkspaceFileCard({ item }: { item: TaskChatWorkspaceFileItem }) {
           </DialogHeader>
           <p className="font-mono text-xs text-muted-foreground">{item.path}</p>
           {item.preview == null ? (
-            <p className="rounded-sm bg-muted/50 p-3 text-sm text-muted-foreground">
-              Preview unavailable. The verified workspace reference is still
-              available above.
-            </p>
+            <p className="rounded-sm bg-muted/50 p-3 text-sm text-muted-foreground">{tr("Preview unavailable. The verified workspace reference is still available above.")}{" "}</p>
           ) : item.presentation === "document" ? (
             <div className="max-h-(--sz-70vh) overflow-auto rounded-sm bg-muted/30 p-3">
               <MarkdownBody replayContent={chatReplayContent({ partial: item.previewTruncated })}>{item.preview}</MarkdownBody>
@@ -630,9 +621,7 @@ function WorkspaceFileCard({ item }: { item: TaskChatWorkspaceFileItem }) {
             </pre>
           )}
           {item.previewTruncated ? (
-            <p className="text-xs text-muted-foreground">
-              Preview truncated by the runner.
-            </p>
+            <p className="text-xs text-muted-foreground">{tr("Preview truncated by the runner.")}{" "}</p>
           ) : null}
         </DialogContent>
       </Dialog>
@@ -677,7 +666,7 @@ function RuntimeQuestionHistory({
           ))}
           <p className="text-xs text-muted-foreground">
             {item.status === "resolved"
-              ? "Answer details were not recorded by this older runtime."
+              ? tr("Answer details were not recorded by this older runtime.")
               : `No answers were submitted; this request was ${item.status}.`}
           </p>
         </div>
@@ -722,7 +711,7 @@ function RuntimeQuestionReceipt({
       <div className="pb-3 pl-7 pr-1">
         <div className="mb-3">
           <p className="text-sm font-medium text-foreground">
-            {item.questionSet?.title ?? "Runtime input"}
+            {item.questionSet?.title ?? tr("Runtime input")}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">{item.prompt}</p>
         </div>
@@ -903,7 +892,7 @@ function RuntimeRequestCard({
               size="sm"
               disabled={!onDecision || submitting || !canSubmitInput}
             >
-              {submitting ? "Submitting…" : "Submit response"}
+              {submitting ? tr("Submitting…") : tr("Submit response")}
             </Button>
             {item.choices.some((choice) => choice.key === "decline") ? (
               <Button
@@ -912,9 +901,7 @@ function RuntimeRequestCard({
                 variant="outline"
                 disabled={!onDecision || submitting}
                 onClick={() => void submit({ action: "decline" })}
-              >
-                Deny
-              </Button>
+              > {tr("Deny")} </Button>
             ) : null}
             {presentation === "timeline" ? (
               <Button
@@ -923,9 +910,7 @@ function RuntimeRequestCard({
                 variant="outline"
                 disabled={!onDecision || submitting}
                 onClick={() => void submit({ action: "cancel" })}
-              >
-                Cancel
-              </Button>
+              > {tr("Cancel")} </Button>
             ) : null}
           </div>
         </form>
@@ -962,9 +947,7 @@ function RuntimeRequestCard({
         </div>
       ) : null}
       {item.status === "pending" && !onDecision ? (
-        <p className="mt-2 text-xs text-muted-foreground">
-          Resolve this request in the active runtime session.
-        </p>
+        <p className="mt-2 text-xs text-muted-foreground">{tr("Resolve this request in the active runtime session.")}{" "}</p>
       ) : null}
       {error ? (
         <p className="mt-2 text-xs text-destructive" role="alert">
@@ -1005,7 +988,7 @@ function ResultCard({
   return (
     <CardShell
       icon={PackageCheck}
-      title="Run result"
+      title={tr("Run result")}
       status={item.disposition}
       summary={item.summary}
       testId="task-chat-run-result"
@@ -1014,7 +997,7 @@ function ResultCard({
         <div className="flex flex-col gap-3 text-sm">
           {item.blocker ? (
             <div className="rounded-sm bg-muted/50 p-2">
-              <strong>Blocked: {item.blocker.reasonCode}</strong>
+              <strong>{tr("Blocked:")}{" "}{item.blocker.reasonCode}</strong>
               <p className="mt-1 text-muted-foreground">
                 {item.blocker.unblockAction}
               </p>
@@ -1023,7 +1006,7 @@ function ResultCard({
           {item.verification.length > 0 ? (
             <ul
               className="flex flex-col gap-1"
-              aria-label="Verification results"
+              aria-label={tr("Verification results")}
             >
               {item.verification.map((check, index) => (
                 <li
@@ -1084,7 +1067,7 @@ function TerminalCard({
   return (
     <CardShell
       icon={TerminalSquare}
-      title="Run ended"
+      title={tr("Run ended")}
       status={item.runState}
       summary={[item.disposition.replaceAll("_", " "), item.stopReason]
         .filter(Boolean)

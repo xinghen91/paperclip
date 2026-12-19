@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { AI_CONNECTION_CAPABILITIES, adapterLoginCommandKey, pluginLoginChoices, environmentLoginRequiresAgent, environmentSupportsLoginPty } from "@paperclipai/shared";
 import { useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -117,13 +118,13 @@ function SubscriptionConnectionStep({ defaultAccountDialog, connectPage, renderP
   const loadError = views.find((view) => view.kind === "error");
   const intent: AiConnectionLoginIntent = { provider: provider as AiConnectionLoginIntent["provider"], method: "subscription", name, ownership, agentIds, allAgents, connectionId };
   const dialogFields = connectPage || (defaultAccountDialog && (provider === "anthropic" || provider === "openai"));
-  const accountFields = <>{!hideName && <label className="grid gap-2 text-sm">Connection name<Input className={connectPage ? "h-auto px-4 py-3 md:leading-5" : undefined} value={name} onChange={(event) => setName(event.target.value)} disabled={Boolean(connectionId)} /></label>}{!providerDialog && (connectPage && defaults ? <div className="*:mt-0">{defaults}</div> : defaults)}</>;
+  const accountFields = <>{!hideName && <label className="grid gap-2 text-sm">{tr("Connection name")}<Input className={connectPage ? "h-auto px-4 py-3 md:leading-5" : undefined} value={name} onChange={(event) => setName(event.target.value)} disabled={Boolean(connectionId)} /></label>}{!providerDialog && (connectPage && defaults ? <div className="*:mt-0">{defaults}</div> : defaults)}</>;
   const cancelInFooter = Boolean(renderPageIntro) && draftMethod === "subscription";
   const form = <div className={connectPage ? "mx-auto w-full min-w-0 max-w-xl space-y-6" : dialogFields || providerDialog ? "w-full min-w-0 space-y-6" : "mx-auto w-full min-w-0 max-w-xl space-y-6"}>
     {!dialogFields && accountFields}
-    {loadError ? <QueryErrorState size="inline" error={loadError.error} action="prepare sign-in" onRetry={loadError.retry} retrying={loadError.isFetching} />
+    {loadError ? <QueryErrorState size="inline" error={loadError.error} action={tr("prepare sign-in")} onRetry={loadError.retry} retrying={loadError.isFetching} />
       : environmentError && !loading ? <p role="alert" className="text-sm text-destructive">{environmentError}</p> : null}
-    {loading && !dialogFields ? <p role="status" className="text-sm text-muted-foreground">Preparing sign-in…</p> : <ProviderAuthStep
+    {loading && !dialogFields ? <p role="status" className="text-sm text-muted-foreground">{tr("Preparing sign-in…")}</p> : <ProviderAuthStep
       key={JSON.stringify([companyId, provider, connectionId, requestedEnvironment?.id])}
       companyId={companyId}
       adapterType={provider === "google" ? "antigravity_runtime" : provider === "anthropic" ? "claude_local" : provider === "xai" ? "grok_local" : "codex_local"}
@@ -144,7 +145,7 @@ function SubscriptionConnectionStep({ defaultAccountDialog, connectPage, renderP
       hideFooterOnInlineSubscription={Boolean(defaultAccountDialog || connectPage || providerDialog)}
       hideBackButton={Boolean(onOtherModels || defaultAccountDialog || connectPage || providerDialog)}
       compactFooter={Boolean(defaultAccountDialog || connectPage)}
-      footerSecondaryAction={cancelInFooter ? <Button type="button" variant="ghost" size="sm" onClick={onCancel}>Cancel</Button> : undefined}
+      footerSecondaryAction={cancelInFooter ? <Button type="button" variant="ghost" size="sm" onClick={onCancel}>{tr("Cancel")}</Button> : undefined}
       disabled={disabled || loading || Boolean(environmentError) || Boolean(loadError) || !name.trim()}
       onBack={onCancel}
       onConnected={() => {}}
@@ -180,13 +181,13 @@ function ApiKeyConnectionStep({ providerDialog, connectPage, onOtherModels, adva
   });
   return <div className={providerDialog ? "w-full min-w-0 space-y-4" : "mx-auto w-full min-w-0 max-w-xl space-y-4"}>
     {onOtherModels && <AccountProviderTiles source={{ id: provider, label: copilot ? "GitHub Copilot" : "OpenRouter", icon: <AppLogo name={copilot ? "GitHub Copilot" : "OpenRouter"} brandKey={provider} /> }} mode="api" onOtherModels={onOtherModels} />}
-    {!hideName && <label className="block space-y-2 text-sm">Connection name<Input value={name} onChange={(event) => setName(event.target.value)} disabled={Boolean(connectionId)} /></label>}
+    {!hideName && <label className="block space-y-2 text-sm">{tr("Connection name")}<Input value={name} onChange={(event) => setName(event.target.value)} disabled={Boolean(connectionId)} /></label>}
     {save.error && <p role="alert" className="text-sm text-destructive">{describeError(save.error).body}</p>}
-    {copilot && <p className="text-sm text-muted-foreground">Use a personal fine-grained token with Copilot Requests permission. <a className="underline" href="https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli" target="_blank" rel="noreferrer">GitHub token instructions</a>. Verification discovers models automatically and sends no model prompt. Repository access uses a separate connection.</p>}
+    {copilot && <p className="text-sm text-muted-foreground">{tr("Use a personal fine-grained token with Copilot Requests permission.")}{" "}<a className="underline" href="https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/authenticate-copilot-cli" target="_blank" rel="noreferrer">{tr("GitHub token instructions")}</a>{tr(". Verification discovers models automatically and sends no model prompt. Repository access uses a separate connection.")}</p>}
     {environmentError && <p role="alert" className="text-sm text-destructive">{environmentError}</p>}
-    <ProviderApiKeyCard providerName={copilot ? "GitHub Copilot" : provider === "google" ? "Antigravity" : "OpenRouter"} value={apiKey} onChange={setApiKey} onSubmit={() => { if (!preparing && !environmentError && name.trim() && apiKey.trim()) save.mutate(); }} disabled={disabled || save.isPending || preparing || Boolean(environmentError)} placeholder={copilot ? "github_pat_..." : "Enter API key here"} autoFocus />
+    <ProviderApiKeyCard providerName={copilot ? "GitHub Copilot" : provider === "google" ? "Antigravity" : "OpenRouter"} value={apiKey} onChange={setApiKey} onSubmit={() => { if (!preparing && !environmentError && name.trim() && apiKey.trim()) save.mutate(); }} disabled={disabled || save.isPending || preparing || Boolean(environmentError)} placeholder={copilot ? tr("github_pat_...") : tr("Enter API key here")} autoFocus />
     {defaults}
     {advancedProviders}
-    <div className="flex justify-between gap-2">{!onOtherModels && !connectPage && <Button variant="ghost" onClick={onCancel}>Cancel</Button>}<Button className="ml-auto" disabled={disabled || !name.trim() || !apiKey.trim() || save.isPending || preparing || Boolean(environmentError)} onClick={() => save.mutate()}>{save.isPending ? "Connecting…" : "Connect"}</Button></div>
+    <div className="flex justify-between gap-2">{!onOtherModels && !connectPage && <Button variant="ghost" onClick={onCancel}>{tr("Cancel")}</Button>}<Button className="ml-auto" disabled={disabled || !name.trim() || !apiKey.trim() || save.isPending || preparing || Boolean(environmentError)} onClick={() => save.mutate()}>{save.isPending ? tr("Connecting…") : tr("Connect")}</Button></div>
   </div>;
 }

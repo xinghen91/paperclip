@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Repeat } from "lucide-react";
 import { Link } from "@/lib/router";
@@ -18,7 +19,7 @@ export function RoutineOriginRow({ routineId }: { routineId: string }) {
   if (!title) return null;
 
   return (
-    <PropertyRow label="Routine">
+    <PropertyRow label={tr("Routine")}>
       <Link
         to={routinePath(routineId)}
         className={cn(

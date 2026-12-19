@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -214,14 +215,14 @@ export function DecisionQueuePage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.decisionQueues.list(selectedCompanyId!) }),
     onError: (err) =>
       pushToast({
-        title: "Could not update seeding",
+        title: tr("Could not update seeding"),
         body: describeError(err).body,
         tone: "error",
       }),
   });
 
   if (!selectedCompanyId) {
-    return <p className="text-sm text-muted-foreground">Select an organization first.</p>;
+    return <p className="text-sm text-muted-foreground">{tr("Select an organization first.")}</p>;
   }
   // Keep a loaded queue on screen through a failed refetch; only a real
   // failure, or an outage before the first load, replaces the page.
@@ -233,7 +234,7 @@ export function DecisionQueuePage() {
       <QueryErrorState
         size="page"
         error={feedView.error}
-        action="load this queue"
+        action={tr("load this queue")}
         onRetry={feedView.retry}
         retrying={feedView.isFetching}
       />
@@ -286,17 +287,15 @@ export function DecisionQueuePage() {
 
       {isEmpty ? (
         <div className="rounded-xl border border-dashed border-border py-14 text-center">
-          <p className="text-sm font-medium text-foreground">This queue is empty.</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Decisions land here when they match the queue's rules or an agent adds them.
-          </p>
+          <p className="text-sm font-medium text-foreground">{tr("This queue is empty.")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{tr("Decisions land here when they match the queue's rules or an agent adds them.")}{" "}</p>
         </div>
       ) : (
         <div className="space-y-4">
           {visibleCount === 0 ? (
             <div className="rounded-xl border border-dashed border-border py-10 text-center">
-              <p className="text-sm font-medium text-foreground">No decisions match your search or filters.</p>
-              <p className="mt-1 text-xs text-muted-foreground">Adjust or clear your search and filters to see the rest.</p>
+              <p className="text-sm font-medium text-foreground">{tr("No decisions match your search or filters.")}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{tr("Adjust or clear your search and filters to see the rest.")}</p>
             </div>
           ) : (
             groups.map((group) => {
@@ -343,14 +342,12 @@ export function DecisionQueuePage() {
 
           {agingItems.length > 0 && (
             <Curtain
-              label="Aging"
+              label={tr("Aging")}
               count={agingItems.length}
               open={agingOpen}
               onToggle={() => setAgingOpen((prev) => !prev)}
             >
-              <p className="text-xs text-muted-foreground">
-                Idle past {ATTENTION_AGING_DAYS} days — kept off the queue. Keep any you still want surfaced.
-              </p>
+              <p className="text-xs text-muted-foreground">{tr("Idle past")}{" "}{ATTENTION_AGING_DAYS}{" "}{tr("days — kept off the queue. Keep any you still want surfaced.")}{" "}</p>
               {agingItems.map((item) => (
                 <AgingItemRow
                   key={item.id}
@@ -398,11 +395,11 @@ function SeedRulesCard({
         <div className="flex min-w-0 items-start gap-2">
           <Settings2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 space-y-1">
-            <p className="text-sm font-medium text-foreground">Auto-seeding is {enabled ? "on" : "off"}</p>
+            <p className="text-sm font-medium text-foreground">{tr("Auto-seeding is")}{" "}{enabled ? tr("on") : tr("off")}</p>
             <p className="text-xs text-muted-foreground">
               {enabled
-                ? "This queue fills itself automatically. Decisions are added the moment they match any of its rules:"
-                : "Automatic adds are paused. These rules would add decisions to the queue when on:"}
+                ? tr("This queue fills itself automatically. Decisions are added the moment they match any of its rules:")
+                : tr("Automatic adds are paused. These rules would add decisions to the queue when on:")}
             </p>
             <ul className="mt-0.5 space-y-0.5">
               {rules.map((rule) => (
@@ -414,14 +411,14 @@ function SeedRulesCard({
             </ul>
             <p className="text-(length:--text-nano) text-muted-foreground">
               {enabled
-                ? "Turning it off stops new automatic adds only — decisions already here stay, and you can still add or remove decisions by hand."
-                : "Adding or removing decisions by hand still works while automatic seeding is off."}
+                ? tr("Turning it off stops new automatic adds only — decisions already here stay, and you can still add or remove decisions by hand.")
+                : tr("Adding or removing decisions by hand still works while automatic seeding is off.")}
             </p>
           </div>
         </div>
         <Button type="button" variant="outline" size="xs" className="h-7 shrink-0" disabled={pending} onClick={onToggle}>
           {pending && <Loader2 className="h-3 w-3 animate-spin" />}
-          {enabled ? "Disable" : "Enable"}
+          {enabled ? tr("Disable") : tr("Enable")}
         </Button>
       </div>
     </div>
@@ -471,12 +468,12 @@ function QueueItemRow({
     onSuccess: () => {
       setOpen(false);
       setReason("");
-      pushToast({ title: "Removed from queue", body: item.subject.title ?? undefined, tone: "info" });
+      pushToast({ title: tr("Removed from queue"), body: item.subject.title ?? undefined, tone: "info" });
       onExcluded();
     },
     onError: (err) =>
       pushToast({
-        title: "Could not exclude",
+        title: tr("Could not exclude"),
         body: describeError(err).body,
         tone: "error",
       }),
@@ -488,22 +485,18 @@ function QueueItemRow({
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <Button type="button" variant="ghost" size="xs" className="h-7 gap-1 text-muted-foreground">
-              <X className="h-3.5 w-3.5" />
-              Exclude
-            </Button>
+              <X className="h-3.5 w-3.5" /> {tr("Exclude")} </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-64 space-y-2 p-3">
-            <p className="text-xs font-medium text-foreground">Remove from this queue</p>
+            <p className="text-xs font-medium text-foreground">{tr("Remove from this queue")}</p>
             <textarea
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              placeholder="Reason (optional)…"
+              placeholder={tr("Reason (optional)…")}
               className={`min-h-16 w-full rounded-sm border ${uiStyle("border-border", "field-outline")} bg-background px-2 py-1 text-xs`}
             />
             <div className="flex justify-end gap-1">
-              <Button type="button" variant="ghost" size="xs" onClick={() => setOpen(false)}>
-                Cancel
-              </Button>
+              <Button type="button" variant="ghost" size="xs" onClick={() => setOpen(false)}> {tr("Cancel")} </Button>
               <Button
                 type="button"
                 size="xs"
@@ -511,9 +504,7 @@ function QueueItemRow({
                 disabled={exclude.isPending}
                 onClick={() => exclude.mutate()}
               >
-                {exclude.isPending && <Loader2 className="h-3 w-3 animate-spin" />}
-                Exclude
-              </Button>
+                {exclude.isPending && <Loader2 className="h-3 w-3 animate-spin" />} {tr("Exclude")} </Button>
             </div>
           </PopoverContent>
         </Popover>

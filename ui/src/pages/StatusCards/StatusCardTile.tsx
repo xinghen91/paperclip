@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useMemo, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
@@ -113,31 +114,25 @@ export function StatusCardTile({
           )}
           title={card.title ?? card.interestPrompt}
         >
-          {card.title ?? "New card"}
+          {card.title ?? tr("New card")}
         </span>
         <div onClick={(event) => event.stopPropagation()}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="-mr-1 -mt-1 h-7 w-7 text-muted-foreground" aria-label="Card actions">
+              <Button variant="ghost" size="icon" className="-mr-1 -mt-1 h-7 w-7 text-muted-foreground" aria-label={tr("Card actions")}>
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={onOpen}>Open detail</DropdownMenuItem>
-              <DropdownMenuItem onSelect={onRefresh} disabled={refreshPending || lifecycle === "updating"}>
-                Refresh now
-              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={onOpen}>{tr("Open detail")}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={onRefresh} disabled={refreshPending || lifecycle === "updating"}>{tr("Refresh now")}{" "}</DropdownMenuItem>
               {(lifecycle === "compiling" && !setupRunning) || lifecycle === "error" ? (
-                <DropdownMenuItem onSelect={onRecompile} disabled={recompilePending}>
-                  Run now
-                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={onRecompile} disabled={recompilePending}>{tr("Run now")}{" "}</DropdownMenuItem>
               ) : null}
-              <DropdownMenuItem onSelect={onEditInterest}>Edit interest &amp; settings</DropdownMenuItem>
-              <DropdownMenuItem onSelect={onOpenDebug}>Query debug</DropdownMenuItem>
+              <DropdownMenuItem onSelect={onEditInterest}>{tr("Edit interest & settings")}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={onOpenDebug}>{tr("Query debug")}</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={onArchive} variant="destructive">
-                Archive
-              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={onArchive} variant="destructive"> {tr("Archive")} </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -155,7 +150,7 @@ export function StatusCardTile({
               ) : (
                 <AlertTriangle className={uiStyle("h-3.5 w-3.5 shrink-0 text-amber-500", "h-3.5 w-3.5 shrink-0 text-warning")} />
               )}
-              <span>{setupRunning ? "Setting up your card…" : "Setup didn’t finish"}</span>
+              <span>{setupRunning ? tr("Setting up your card…") : tr("Setup didn’t finish")}</span>
             </div>
             <p className="mt-1 line-clamp-2 text-muted-foreground">“{card.interestPrompt}”</p>
             {setupRunning ? (
@@ -166,9 +161,7 @@ export function StatusCardTile({
                 onClick={(event) => event.stopPropagation()}
                 className="mt-2 inline-flex items-center gap-1.5 font-medium text-foreground underline-offset-2 hover:underline"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
-                View setup task
-              </Link>
+                <ExternalLink className="h-3.5 w-3.5" />{tr("View setup task")}{" "}</Link>
             ) : (
               // The first run stalled (agent run died mid-setup) and the card
               // can sit here forever, so offer a manual re-kick.
@@ -179,7 +172,7 @@ export function StatusCardTile({
                 className="mt-2 inline-flex items-center gap-1.5 font-medium text-foreground underline-offset-2 hover:underline disabled:opacity-60"
               >
                 <Wand2 className={cn("h-3.5 w-3.5", recompilePending && "animate-pulse")} />
-                {recompilePending ? "Starting…" : "Run now"}
+                {recompilePending ? tr("Starting…") : tr("Run now")}
               </button>
             )}
           </div>
@@ -193,7 +186,7 @@ export function StatusCardTile({
                 {draftStream.statusLine
                   ?? (card.pendingChangeCount > 0
                     ? `Integrating ${card.pendingChangeCount} ${card.pendingChangeCount === 1 ? "change" : "changes"}…`
-                    : "Updating now…")}
+                    : tr("Updating now…"))}
               </span>
               {card.generatingIssueId ? (
                 <Link
@@ -201,9 +194,7 @@ export function StatusCardTile({
                   onClick={(event) => event.stopPropagation()}
                   className="inline-flex shrink-0 items-center gap-1 font-medium underline-offset-2 hover:underline"
                 >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  View update task
-                </Link>
+                  <ExternalLink className="h-3.5 w-3.5" />{tr("View update task")}{" "}</Link>
               ) : null}
             </div>
           </div>
@@ -217,25 +208,18 @@ export function StatusCardTile({
             className={`flex w-full items-center justify-between gap-2 rounded-md border ${uiStyle("border-amber-500/40 bg-amber-500/5 px-3 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-amber-500/10", "border-warning/30 bg-warning-surface px-3 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-warning/15")} disabled:opacity-60`}
           >
             <span>
-              {card.pendingChangeCount} {card.pendingChangeCount === 1 ? "change" : "changes"} since last update
-            </span>
-            <span className={uiStyle("shrink-0 font-medium text-amber-700 dark:text-amber-400", "shrink-0 font-medium text-warning")}>Refresh</span>
+              {card.pendingChangeCount} {card.pendingChangeCount === 1 ? tr("change") : tr("changes")}{" "}{tr("since last update")}{" "}</span>
+            <span className={uiStyle("shrink-0 font-medium text-amber-700 dark:text-amber-400", "shrink-0 font-medium text-warning")}>{tr("Refresh")}</span>
           </button>
         ) : null}
 
         {lifecycle === "error" ? (
           <div className="flex items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-1.5 text-xs">
             <span className="flex items-center gap-1.5 text-destructive">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-              Last update failed
-            </span>
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />{tr("Last update failed")}{" "}</span>
             <span className="flex shrink-0 items-center gap-3">
-              <button type="button" onClick={stopClick(onRefresh)} disabled={refreshPending} className="font-medium text-destructive hover:underline disabled:opacity-60">
-                Retry
-              </button>
-              <button type="button" onClick={stopClick(onOpen)} className="text-muted-foreground hover:underline">
-                Details
-              </button>
+              <button type="button" onClick={stopClick(onRefresh)} disabled={refreshPending} className="font-medium text-destructive hover:underline disabled:opacity-60"> {tr("Retry")} </button>
+              <button type="button" onClick={stopClick(onOpen)} className="text-muted-foreground hover:underline"> {tr("Details")} </button>
             </span>
           </div>
         ) : null}
@@ -245,8 +229,8 @@ export function StatusCardTile({
             <PauseCircle className={uiStyle("h-3.5 w-3.5 shrink-0 text-orange-500", "h-3.5 w-3.5 shrink-0 text-warning")} />
             <span>
               {lifecycle === "paused_budget"
-                ? "Daily token cap reached — auto-updates paused"
-                : "Outside active hours — auto-updates paused"}
+                ? tr("Daily token cap reached — auto-updates paused")
+                : tr("Outside active hours — auto-updates paused")}
             </span>
           </div>
         ) : null}
@@ -255,18 +239,16 @@ export function StatusCardTile({
       {/* Summary body — kept visible for stale/error/updating/paused (never blank) */}
       <div className="min-h-0 flex-1 overflow-hidden px-4 pt-2">
         {lifecycle === "error" && card.summaryBody ? (
-          <p className="mb-1 text-(length:--text-micro) text-muted-foreground">Showing last good summary:</p>
+          <p className="mb-1 text-(length:--text-micro) text-muted-foreground">{tr("Showing last good summary:")}</p>
         ) : null}
         {hasSummary ? (
           <MarkdownBody className="text-xs leading-6 text-foreground [&_p]:my-0.5">{card.summaryBody!}</MarkdownBody>
         ) : lifecycle === "compiling" ? (
-          <p className="text-xs text-muted-foreground">
-            You can add instructions and pick an update policy while this runs.
-          </p>
+          <p className="text-xs text-muted-foreground">{tr("You can add instructions and pick an update policy while this runs.")}{" "}</p>
         ) : lifecycle === "updating" && draftStream.draft ? (
           <MarkdownBody className="text-xs leading-6 text-foreground [&_p]:my-0.5">{draftStream.draft}</MarkdownBody>
         ) : (
-          <p className="text-xs text-muted-foreground">No summary yet.</p>
+          <p className="text-xs text-muted-foreground">{tr("No summary yet.")}</p>
         )}
       </div>
 
@@ -274,7 +256,7 @@ export function StatusCardTile({
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-border px-4 py-2.5">
         <span className="truncate text-(length:--text-micro) text-muted-foreground">
           {lifecycle === "compiling" ? (
-            "setting up · first summary pending"
+            tr("setting up · first summary pending")
           ) : (
             <>
               {freshnessLabel} · {policyLabel}
@@ -293,7 +275,7 @@ export function StatusCardTile({
             className="h-7 w-7 shrink-0 text-muted-foreground"
             onClick={stopClick(onRefresh)}
             disabled={refreshPending}
-            aria-label="Refresh card"
+            aria-label={tr("Refresh card")}
           >
             <RefreshCw className={cn("h-3.5 w-3.5", refreshPending && "animate-spin")} />
           </Button>

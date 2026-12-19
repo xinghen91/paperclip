@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useId } from "react";
 import { Plus, UserRound } from "lucide-react";
 import {
@@ -138,9 +139,7 @@ export function AiConnectionSelect({
   };
   return (
     <div className="space-y-2">
-      <label className="text-xs text-muted-foreground" htmlFor={selectId}>
-        Connection
-      </label>
+      <label className="text-xs text-muted-foreground" htmlFor={selectId}> {tr("Connection")} </label>
       <Select
         value={
           value?.mode === "responsible_user"
@@ -150,24 +149,24 @@ export function AiConnectionSelect({
         onValueChange={change}
         disabled={readOnly || loading || Boolean(error)}
       >
-        <SelectTrigger id={selectId} aria-label="Connection" title={selected ? aiConnectionDisplayLabel(selected) : undefined} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
+        <SelectTrigger id={selectId} aria-label={tr("Connection")} title={selected ? aiConnectionDisplayLabel(selected) : undefined} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
           <SelectValue
             placeholder={
-              loading ? "Loading connections…" : "Choose a connection"
+              loading ? tr("Loading connections…") : tr("Choose a connection")
             }
           >
             {selected
-              ? <ConnectionLabel connection={selected} pluginProvider={pluginProviderFor(selected)} label={value?.mode === "responsible_user" ? "Responsible user’s default" : undefined} />
+              ? <ConnectionLabel connection={selected} pluginProvider={pluginProviderFor(selected)} label={value?.mode === "responsible_user" ? tr("Responsible user’s default") : undefined} />
               : value?.mode === "responsible_user"
-                ? "Responsible user’s default"
-                : value ? "Unavailable connection" : onUseHarnessAuth ? "Use harness sign-in" : undefined}
+                ? tr("Responsible user’s default")
+                : value ? tr("Unavailable connection") : onUseHarnessAuth ? tr("Use harness sign-in") : undefined}
           </SelectValue>
         </SelectTrigger>
         <SelectContent className={ANALYTICS_MASK_CLASS}>
-          {onUseHarnessAuth && <SelectItem value="harness_auth">Use harness sign-in</SelectItem>}
+          {onUseHarnessAuth && <SelectItem value="harness_auth">{tr("Use harness sign-in")}</SelectItem>}
           {incompatible && selected && (
             <SelectItem value={selected.id} disabled>
-              <ConnectionLabel connection={selected} pluginProvider={pluginProviderFor(selected)} label={`${aiConnectionDisplayLabel(selected)} · Incompatible with this harness and model`} wrap />
+              <ConnectionLabel connection={selected} pluginProvider={pluginProviderFor(selected)} label={tr("{{v0}} · Incompatible with this harness and model", { v0: aiConnectionDisplayLabel(selected) })} wrap />
             </SelectItem>
           )}
           {compatible.map((c) => (
@@ -181,45 +180,33 @@ export function AiConnectionSelect({
           ))}
           {(canUseDefault || value?.mode === "responsible_user") && (
             <SelectItem value="responsible_user" disabled={!canUseDefault}>
-              <span className="flex size-5 shrink-0 items-center justify-center"><UserRound className="size-4" /></span>
-              Responsible user’s default
-              {!canUseDefault && " · Incompatible with this harness and model"}
+              <span className="flex size-5 shrink-0 items-center justify-center"><UserRound className="size-4" /></span>{tr("Responsible user’s default")}{" "}{!canUseDefault && tr(" · Incompatible with this harness and model")}
             </SelectItem>
           )}
           <SelectItem value="connect">
-            <span className="flex size-5 shrink-0 items-center justify-center"><Plus className="size-4" /></span>
-            Connect an account…
-          </SelectItem>
+            <span className="flex size-5 shrink-0 items-center justify-center"><Plus className="size-4" /></span>{tr("Connect an account…")}{" "}</SelectItem>
         </SelectContent>
       </Select>
       {!readOnly && onReconnect && !loading && !error && (
-        <Button type="button" variant="outline" onClick={onReconnect}>Reconnect account</Button>
+        <Button type="button" variant="outline" onClick={onReconnect}>{tr("Reconnect account")}</Button>
       )}
       {error && (
         <div className="space-y-2">
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
-          <Button type="button" variant="outline" onClick={onRetry}>
-            Retry connections
-          </Button>
+          <Button type="button" variant="outline" onClick={onRetry}>{tr("Retry connections")}{" "}</Button>
         </div>
       )}
       {value?.mode === "responsible_user" && !personal && !loading && !error ? (
-        <p role="alert" className="text-sm text-destructive">
-          You have no default account for this provider.{" "}
-          {!readOnly && <Button type="button" variant="link" className="h-auto p-0 text-sm" onClick={onConnect}>Connect an account</Button>}
-          {readOnly ? " Connect an account or choose another connection." : " or choose another connection."}
+        <p role="alert" className="text-sm text-destructive">{tr("You have no default account for this provider.")}{" "}
+          {!readOnly && <Button type="button" variant="link" className="h-auto p-0 text-sm" onClick={onConnect}>{tr("Connect an account")}</Button>}
+          {readOnly ? tr(" Connect an account or choose another connection.") : tr(" or choose another connection.")}
         </p>
       ) : unavailable ? (
-        <p role="alert" className="text-sm text-destructive">
-          This connection is unavailable. Choose another connection.
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tr("This connection is unavailable. Choose another connection.")}{" "}</p>
       ) : incompatible ? (
-        <p role="alert" className="text-sm text-destructive">
-          This connection does not support the selected harness. Choose a
-          compatible connection.
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tr("This connection does not support the selected harness. Choose a compatible connection.")}{" "}</p>
       ) : selected && aiConnectionProblem(selected) ? (
         <p role="alert" className="text-sm text-destructive">
           {aiConnectionProblem(selected)}

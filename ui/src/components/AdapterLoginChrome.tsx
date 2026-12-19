@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { createContext, useContext, useEffect, useId, useRef, useState, type ClipboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy, Check, Loader2 } from "lucide-react";
@@ -111,7 +112,7 @@ export function OnboardingLoginCard({
           {children}
         </div>
         {loading && (
-          <div role="status" aria-label="Preparing the sign-in" className="absolute inset-0 grid place-items-center">
+          <div role="status" aria-label={tr("Preparing the sign-in")} className="absolute inset-0 grid place-items-center">
             <Loader2 className="size-4 animate-spin text-muted-foreground" />
           </div>
         )}
@@ -125,7 +126,7 @@ export function OnboardingLoginCard({
         data-login-card=""
         className="flex min-h-(--sz-108px) items-center justify-center rounded-xl bg-muted/40"
         role="status"
-        aria-label="Preparing the sign-in"
+        aria-label={tr("Preparing the sign-in")}
       >
         <Loader2 className="size-4 animate-spin text-muted-foreground" />
       </div>
@@ -335,14 +336,12 @@ export function OnboardingLoginCodeRow({
             initial={{ opacity: 0, y: COPIED_REVEAL_TRAVEL }}
             animate={{ opacity: 1, y: 0, transition: COPIED_REVEAL }}
             exit={{ opacity: 0, transition: COPIED_REVEAL }}
-          >
-            Copied!
-          </motion.span>
+          >{tr("Copied!")}{" "}</motion.span>
         )}
       </AnimatePresence>
       <LoginCardCopyButton
         value={code}
-        label="Copy the code"
+        label={tr("Copy the code")}
         onCopied={() => {
           // No wait here. A press is a direct action, and delaying its
           // acknowledgement would read as the button having missed.
@@ -528,13 +527,12 @@ export function ProviderSubscriptionCard({
   if (failure) {
     return (
       <OnboardingLoginCard revealTogether instruction={<span role="alert" className="grid gap-1">
-        <span>{failureMessage ?? (failure === "expired" ? "This sign-in expired. Retry signing in to get a new code." : "Sign-in didn’t finish. Try signing in again.")}</span>
-        <span>Your setup is saved.</span>
+        <span>{failureMessage ?? (failure === "expired" ? tr("This sign-in expired. Retry signing in to get a new code.") : tr("Sign-in didn’t finish. Try signing in again."))}</span>
+        <span>{tr("Your setup is saved.")}</span>
       </span>}>
         <div className="flex min-h-(--sz-44px) flex-col gap-3 sm:flex-row sm:items-center">
           {retry && <Button type="button" className="gap-1 rounded-full py-0 pl-3 pr-6" onClick={retry}>
-            {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}Retry sign in
-          </Button>}
+            {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}{tr("Retry sign in")}{" "}</Button>}
           {children}
         </div>
       </OnboardingLoginCard>
@@ -551,7 +549,7 @@ export function ProviderSubscriptionCard({
   return (
     <OnboardingLoginCard revealTogether loading={loading} instruction={
       <span className="grid gap-1">
-        <span>1. {signInInstruction}{mode === "submitted_code" && " and copy the authorization code"}.</span>
+        <span>1. {signInInstruction}{mode === "submitted_code" && tr(" and copy the authorization code")}.</span>
         <span>2. {nextInstruction}</span>
       </span>
     }>
@@ -560,7 +558,7 @@ export function ProviderSubscriptionCard({
           {waiting ? (
             <Button type="button" disabled className="rounded-full px-5">
               <Loader2 className="size-4 motion-safe:animate-spin" />
-              {mode === "submitted_code" ? "Waiting for code…" : "Waiting…"}
+              {mode === "submitted_code" ? tr("Waiting for code…") : tr("Waiting…")}
             </Button>
           ) : authorizationUrl ? (
             <Button asChild className={cn("gap-1 rounded-full py-0 pl-3 pr-6", ANALYTICS_NO_CAPTURE_CLASS)}>
@@ -573,13 +571,11 @@ export function ProviderSubscriptionCard({
                   if (event.button === 1) markAuthorizationOpened();
                 }}
               >
-                {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}Sign in
-              </a>
+                {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}{tr("Sign in")}{" "}</a>
             </Button>
           ) : (
             <Button type="button" disabled className="gap-1 rounded-full py-0 pl-3 pr-6">
-              {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}Sign in
-            </Button>
+              {mark && <span className="size-(--sz-30px) shrink-0">{mark}</span>}{tr("Sign in")}{" "}</Button>
           )}
           <div className="min-h-(--sz-44px) min-w-0 sm:flex-1">{children}</div>
         </div>
@@ -594,19 +590,14 @@ export function ProviderSubscriptionCard({
               target="_blank"
               rel="noopener noreferrer"
               className={cn("underline underline-offset-2 hover:text-foreground", ANALYTICS_NO_CAPTURE_CLASS)}
-            >
-              Open sign-in link again
-            </a>
+            >{tr("Open sign-in link again")}{" "}</a>
             {waitingLong && refresh && (
-              <span>
-                Taking a while?{" "}
+              <span>{tr("Taking a while?")}{" "}
                 <button
                   type="button"
                   className="underline underline-offset-2 hover:text-foreground"
                   onClick={refresh}
-                >
-                  Get a new link
-                </button>
+                >{tr("Get a new link")}{" "}</button>
               </span>
             )}
           </div>
@@ -626,7 +617,7 @@ export function ProviderApiKeyCard({
     <OnboardingLoginCard
       instruction={`Provide your ${providerName} API key to connect`}
     >
-      <OnboardingCardField {...field} label="API key" masked />
+      <OnboardingCardField {...field} label={tr("API key")} masked />
     </OnboardingLoginCard>
   );
 }
@@ -828,7 +819,7 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
     setBrowserCode(value);
     void submitBrowserCode(value);
   }
-  if (login?.preparing) return <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Preparing sign-in…</p>;
+  if (login?.preparing) return <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{tr("Preparing sign-in…")}</p>;
   const ready = login?.status === "ready";
   const needsRetry = Boolean(login?.error) || login?.status === "expired";
   const safeAuthorizationUrl = isHttpAuthorizationUrl(login?.authorizationUrl) ? login.authorizationUrl : null;
@@ -843,17 +834,13 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
   }
   return <div className="min-w-0 max-w-full space-y-3 text-sm text-muted-foreground">
     {ready ? <>
-      <p role="status" className={cn("flex items-center gap-2 text-foreground", ANALYTICS_MASK_CLASS)}><Check className="size-4 shrink-0 text-(--status-task-icon-done)" />{login?.accountLabel ?? provider} is signed in. Click Connect to use this account.</p>
-      {browserLogin && <button type="button" className="underline underline-offset-4" onClick={() => login?.retry()}>Use a different account</button>}
+      <p role="status" className={cn("flex items-center gap-2 text-foreground", ANALYTICS_MASK_CLASS)}><Check className="size-4 shrink-0 text-(--status-task-icon-done)" />{login?.accountLabel ?? provider}{" "}{tr("is signed in. Click Connect to use this account.")}</p>
+      {browserLogin && <button type="button" className="underline underline-offset-4" onClick={() => login?.retry()}>{tr("Use a different account")}</button>}
     </> : !browserLogin && <p>{isolated ? `Sign in to ${provider} for this connection on the machine running Paperclip. Your existing terminal login stays separate.` : `Connect uses your local ${provider} account on the machine running Paperclip.`}</p>}
     {awaitingBrowserSignIn && <p role="status" className="flex items-center justify-center gap-2">
-      <Loader2 aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
-      Preparing browser sign-in…
-    </p>}
+      <Loader2 aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />{tr("Preparing browser sign-in…")}{" "}</p>}
     {(submitting || codeSubmitted) && !ready && !needsRetry && <p role="status" className="flex items-center gap-2">
-      <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin" />
-      Finishing sign-in…
-    </p>}
+      <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin" />{tr("Finishing sign-in…")}{" "}</p>}
     {browserLogin && !ready && !submitting && !codeSubmitted && !needsRetry && safeAuthorizationUrl && <ProviderSubscriptionCard
       adapterType={adapterType}
       providerName={connectSourceName(adapterType)}
@@ -876,19 +863,15 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
             onSubmit={() => void submitBrowserCode()}
             disabled={submitting}
           />
-          <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}>
-            Submit code
-          </Button>
+          <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}>{tr("Submit code")}{" "}</Button>
         </div>
         {submitError && <p role="alert" className="px-2 text-xs text-destructive">{submitError}</p>}
       </div> : hostedGoogleRedirect ? <div className="flex flex-col gap-2">
-        {optionalHostedGoogleRedirect && <p className="px-2 text-xs text-muted-foreground">
-          Finish signing in in the Antigravity browser window, then return here. If your browser is on another machine and the <code className="font-mono">127.0.0.1</code> redirect page won’t load, copy the full URL from your address bar and paste it below.
-        </p>}
+        {optionalHostedGoogleRedirect && <p className="px-2 text-xs text-muted-foreground"> {tr("Finish signing in in the Antigravity browser window, then return here. If your browser is on another machine and the")} <code className="font-mono">127.0.0.1</code>{" "}{tr("redirect page won’t load, copy the full URL from your address bar and paste it below.")}{" "}</p>}
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
           <OnboardingCardField
-            label={isHostedAntigravityCodeCallback(safeAuthorizationUrl) ? "Antigravity authorization code" : "Antigravity authorization code or callback URL"}
-            placeholder={isHostedAntigravityCodeCallback(safeAuthorizationUrl) ? "Paste authorization code here" : "Paste authorization code or callback URL here"}
+            label={isHostedAntigravityCodeCallback(safeAuthorizationUrl) ? tr("Antigravity authorization code") : tr("Antigravity authorization code or callback URL")}
+            placeholder={isHostedAntigravityCodeCallback(safeAuthorizationUrl) ? tr("Paste authorization code here") : tr("Paste authorization code or callback URL here")}
             className={cn(ANALYTICS_MASK_CLASS, ANALYTICS_NO_CAPTURE_CLASS)}
             value={browserCode}
             onChange={(value) => {
@@ -899,15 +882,13 @@ export function LocalProviderLoginInstructions({ adapterType, login, hostedRedir
             onSubmit={() => void submitBrowserCode()}
             disabled={submitting}
           />
-          <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}>
-            Submit
-          </Button>
+          <Button type="button" disabled={!browserCode.trim() || submitting} onClick={() => void submitBrowserCode()}> {tr("Submit")} </Button>
         </div>
         {submitError && <p role="alert" className="px-2 text-xs text-destructive">{submitError}</p>}
-      </div> : adapterType === "antigravity_runtime" ? <p>Finish signing in in the Antigravity browser window, then return here.</p>
-        : adapterType === "grok_local" && !login?.code ? <p>Finish signing in in the browser window, then return here. Grok signs in through Cursor, so the page may say Cursor.</p>
+      </div> : adapterType === "antigravity_runtime" ? <p>{tr("Finish signing in in the Antigravity browser window, then return here.")}</p>
+        : adapterType === "grok_local" && !login?.code ? <p>{tr("Finish signing in in the browser window, then return here. Grok signs in through Cursor, so the page may say Cursor.")}</p>
         : <OnboardingLoginCodeRow code={login?.code ?? ""} />}
     </ProviderSubscriptionCard>}
-    {showInlineRetry && <button type="button" className="underline underline-offset-4" onClick={login!.retry}>{isolated ? "Restart sign-in" : "Check again"}</button>}
+    {showInlineRetry && <button type="button" className="underline underline-offset-4" onClick={login!.retry}>{isolated ? tr("Restart sign-in") : tr("Check again")}</button>}
   </div>;
 }

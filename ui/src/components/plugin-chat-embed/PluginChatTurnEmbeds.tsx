@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AppWindow, ChevronDown, ChevronUp, Globe, Monitor, PanelRight, RotateCw } from "lucide-react";
@@ -132,7 +133,7 @@ function PluginChatEmbedCard({ group }: { group: PluginChatEmbedGroup }) {
               size="sm"
               className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
               onClick={() => dockToSidePanel(group.agentId, activeSlot)}
-              aria-label={`Dock ${activeSlot.displayName} to side panel`}
+              aria-label={tr("Dock {{v0}} to side panel", { v0: activeSlot.displayName })}
             >
               <PanelRight className="size-3.5" aria-hidden="true" />
             </Button>
@@ -150,7 +151,7 @@ function PluginChatEmbedCard({ group }: { group: PluginChatEmbedGroup }) {
     <section
       data-testid="plugin-chat-embed"
       data-slot-id={activeSlot.id}
-      aria-label={`${activeSlot.displayName} view`}
+      aria-label={tr("{{v0}} view", { v0: activeSlot.displayName })}
       className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card/70"
     >
       <div className="flex min-w-0 flex-wrap items-center gap-2 border-b border-border/70 bg-muted/25 px-3 py-1.5 text-xs">
@@ -163,7 +164,7 @@ function PluginChatEmbedCard({ group }: { group: PluginChatEmbedGroup }) {
         {group.availableSlots.length > 1 ? (
           <div
             role="tablist"
-            aria-label="Embedded view mode"
+            aria-label={tr("Embedded view mode")}
             className="inline-flex items-center rounded-md border border-border/80 bg-background/70 p-0.5"
           >
             {group.availableSlots.map((slot) => {
@@ -196,12 +197,10 @@ function PluginChatEmbedCard({ group }: { group: PluginChatEmbedGroup }) {
               size="sm"
               className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
               onClick={() => dockToSidePanel(group.agentId, activeSlot)}
-              aria-label={`Dock ${activeSlot.displayName} to side panel`}
-              title="Dock to side panel"
+              aria-label={tr("Dock {{v0}} to side panel", { v0: activeSlot.displayName })}
+              title={tr("Dock to side panel")}
             >
-              <PanelRight className="mr-1 size-3.5" aria-hidden="true" />
-              Side panel
-            </Button>
+              <PanelRight className="mr-1 size-3.5" aria-hidden="true" />{tr("Side panel")}{" "}</Button>
           ) : null}
           <Button
             type="button"
@@ -209,8 +208,8 @@ function PluginChatEmbedCard({ group }: { group: PluginChatEmbedGroup }) {
             size="sm"
             className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
             onClick={() => toggleCollapse(group.cardKey)}
-            aria-label={`Collapse ${activeSlot.displayName} view`}
-            title="Collapse"
+            aria-label={tr("Collapse {{v0}} view", { v0: activeSlot.displayName })}
+            title={tr("Collapse")}
           >
             <ChevronUp className="size-3.5" aria-hidden="true" />
           </Button>
@@ -221,8 +220,7 @@ function PluginChatEmbedCard({ group }: { group: PluginChatEmbedGroup }) {
           <div
             data-testid="plugin-chat-embed-checking"
             className="flex items-center justify-center rounded-lg bg-muted/30 px-4 py-6 text-xs text-muted-foreground"
-          >
-            Checking {activeSlot.displayName}…
+          > {tr("Checking")} {activeSlot.displayName}…
           </div>
         ) : isAvailable ? (
           <PluginSlotMount
@@ -235,7 +233,7 @@ function PluginChatEmbedCard({ group }: { group: PluginChatEmbedGroup }) {
             data-testid="plugin-chat-embed-unavailable"
             className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/30 px-3 py-3 text-xs text-muted-foreground"
           >
-            <span>{activeSlot.displayName} is not currently available.</span>
+            <span>{activeSlot.displayName}{" "}{tr("is not currently available.")}</span>
             <Button
               type="button"
               variant="outline"
@@ -244,9 +242,7 @@ function PluginChatEmbedCard({ group }: { group: PluginChatEmbedGroup }) {
               disabled={availabilityQuery.isFetching}
               onClick={() => void availabilityQuery.refetch()}
             >
-              <RotateCw className={cn("mr-1 size-3", availabilityQuery.isFetching && "animate-spin")} aria-hidden="true" />
-              Retry
-            </Button>
+              <RotateCw className={cn("mr-1 size-3", availabilityQuery.isFetching && "animate-spin")} aria-hidden="true" /> {tr("Retry")} </Button>
           </div>
         )}
       </div>

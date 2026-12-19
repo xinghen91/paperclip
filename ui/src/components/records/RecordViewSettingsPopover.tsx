@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDown,
@@ -185,8 +186,8 @@ export function RecordViewSettingsPopover({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label="View settings"
-          title="View settings"
+          aria-label={tr("View settings")}
+          title={tr("View settings")}
           className={cn(
             "text-muted-foreground hover:text-foreground",
             open && "bg-accent text-foreground",
@@ -210,7 +211,7 @@ export function RecordViewSettingsPopover({
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                aria-label="Back to view settings"
+                aria-label={tr("Back to view settings")}
                 onClick={() => setPanel("root")}
               >
                 <ArrowLeft className="size-3.5" />
@@ -225,7 +226,7 @@ export function RecordViewSettingsPopover({
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label="Close view settings"
+            aria-label={tr("Close view settings")}
             onClick={() => setOpen(false)}
           >
             <X className="size-3.5" />
@@ -237,7 +238,7 @@ export function RecordViewSettingsPopover({
             {isSavedView && onRenameView ? (
               <div className="px-1.5 pt-1 pb-1.5">
                 <Input
-                  aria-label="View name"
+                  aria-label={tr("View name")}
                   value={nameDraft}
                   onChange={(e) => setNameDraft(e.target.value)}
                   onBlur={commitViewName}
@@ -263,7 +264,7 @@ export function RecordViewSettingsPopover({
                 ) : (
                   <Table2 className="size-3.5 text-muted-foreground" />
                 )}
-                <span>Layout</span>
+                <span>{tr("Layout")}</span>
               </span>
               <span className="inline-flex items-center gap-1 text-muted-foreground">
                 <span>{layoutLabel}</span>
@@ -278,7 +279,7 @@ export function RecordViewSettingsPopover({
             >
               <span className="inline-flex items-center gap-2">
                 <Eye className="size-3.5 text-muted-foreground" />
-                <span>Property visibility</span>
+                <span>{tr("Property visibility")}</span>
               </span>
               <span className="inline-flex items-center gap-1 text-muted-foreground">
                 <span className="font-mono">{visibleColumns.length}</span>
@@ -296,7 +297,7 @@ export function RecordViewSettingsPopover({
             >
               <span className="inline-flex items-center gap-2">
                 <ListFilter className="size-3.5 text-muted-foreground" />
-                <span>Filter</span>
+                <span>{tr("Filter")}</span>
               </span>
               <span className="inline-flex items-center gap-1 text-muted-foreground">
                 {filterCount > 0 ? <span className="count-badge font-mono">{filterCount}</span> : null}
@@ -314,7 +315,7 @@ export function RecordViewSettingsPopover({
             >
               <span className="inline-flex items-center gap-2">
                 <ArrowUpDown className="size-3.5 text-muted-foreground" />
-                <span>Sort</span>
+                <span>{tr("Sort")}</span>
               </span>
               <span className="inline-flex items-center gap-1 text-muted-foreground">
                 {hasCustomSort ? <span className="font-mono">1</span> : null}
@@ -330,10 +331,10 @@ export function RecordViewSettingsPopover({
               >
                 <span className="inline-flex items-center gap-2">
                   <Columns3 className="size-3.5 text-muted-foreground" />
-                  <span>Group</span>
+                  <span>{tr("Group")}</span>
                 </span>
                 <span className="inline-flex items-center gap-1 text-muted-foreground">
-                  <span className="max-w-28 truncate">{groupByColumn?.name ?? "None"}</span>
+                  <span className="max-w-28 truncate">{groupByColumn?.name ?? tr("None")}</span>
                   <ChevronRight className="size-3.5" />
                 </span>
               </button>
@@ -351,7 +352,7 @@ export function RecordViewSettingsPopover({
             >
               <span className="inline-flex items-center gap-2">
                 <Link2 className="size-3.5 text-muted-foreground" />
-                <span>{copiedLink ? "Copied link" : "Copy link to view"}</span>
+                <span>{copiedLink ? tr("Copied link") : tr("Copy link to view")}</span>
               </span>
               {copiedLink ? <Check className="size-3.5 text-foreground" /> : null}
             </button>
@@ -370,7 +371,7 @@ export function RecordViewSettingsPopover({
                   >
                     <span className="inline-flex items-center gap-2">
                       <Users className="size-3.5 text-muted-foreground" />
-                      <span>Share &amp; access</span>
+                      <span>{tr("Share & access")}</span>
                     </span>
                     <ChevronRight className="size-3.5 text-muted-foreground" />
                   </button>
@@ -386,7 +387,7 @@ export function RecordViewSettingsPopover({
                   >
                     <span className="inline-flex items-center gap-2">
                       <FileText className="size-3.5 text-muted-foreground" />
-                      <span>Edit database</span>
+                      <span>{tr("Edit database")}</span>
                     </span>
                     <ChevronRight className="size-3.5 text-muted-foreground" />
                   </button>
@@ -406,7 +407,7 @@ export function RecordViewSettingsPopover({
                   className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-destructive transition-colors hover:bg-destructive/10"
                 >
                   <Trash2 className="size-3.5" />
-                  <span>Delete view</span>
+                  <span>{tr("Delete view")}</span>
                 </button>
               </>
             ) : null}
@@ -427,7 +428,7 @@ export function RecordViewSettingsPopover({
                 )}
               >
                 <Table2 className="size-4" />
-                <span className="font-medium">Table</span>
+                <span className="font-medium">{tr("Table")}</span>
               </button>
 
               <button
@@ -441,15 +442,15 @@ export function RecordViewSettingsPopover({
                 )}
               >
                 <Kanban className="size-4" />
-                <span className="font-medium">Board</span>
+                <span className="font-medium">{tr("Board")}</span>
               </button>
             </div>
 
             <div className="space-y-2.5 border-t border-border pt-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-foreground">Show database title</span>
+                <span className="text-foreground">{tr("Show database title")}</span>
                 <ToggleSwitch
-                  aria-label="Show database title"
+                  aria-label={tr("Show database title")}
                   checked={settings.showDatabaseTitle}
                   onCheckedChange={(checked) =>
                     onUpdateSettings({ showDatabaseTitle: checked })
@@ -458,9 +459,9 @@ export function RecordViewSettingsPopover({
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-foreground">Wrap all content</span>
+                <span className="text-foreground">{tr("Wrap all content")}</span>
                 <ToggleSwitch
-                  aria-label="Wrap all content"
+                  aria-label={tr("Wrap all content")}
                   checked={settings.wrapContent}
                   onCheckedChange={(checked) =>
                     onUpdateSettings({ wrapContent: checked })
@@ -475,17 +476,17 @@ export function RecordViewSettingsPopover({
                     onClick={() => setPanel("group")}
                     className="flex w-full items-center justify-between text-left text-foreground hover:opacity-80"
                   >
-                    <span>Group by</span>
+                    <span>{tr("Group by")}</span>
                     <span className="inline-flex items-center gap-1 text-muted-foreground">
-                      <span className="max-w-28 truncate">{groupByColumn?.name ?? "None"}</span>
+                      <span className="max-w-28 truncate">{groupByColumn?.name ?? tr("None")}</span>
                       <ChevronRight className="size-3.5" />
                     </span>
                   </button>
 
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-foreground">Color columns</span>
+                    <span className="text-foreground">{tr("Color columns")}</span>
                     <ToggleSwitch
-                      aria-label="Color columns"
+                      aria-label={tr("Color columns")}
                       checked={settings.colorColumns}
                       onCheckedChange={(checked) =>
                         onUpdateSettings({ colorColumns: checked })
@@ -494,9 +495,9 @@ export function RecordViewSettingsPopover({
                   </div>
 
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-foreground">Hide empty groups</span>
+                    <span className="text-foreground">{tr("Hide empty groups")}</span>
                     <ToggleSwitch
-                      aria-label="Hide empty groups"
+                      aria-label={tr("Hide empty groups")}
                       checked={settings.hideEmptyGroups}
                       onCheckedChange={(checked) =>
                         onUpdateSettings({ hideEmptyGroups: checked })
@@ -507,17 +508,17 @@ export function RecordViewSettingsPopover({
               ) : null}
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-foreground">Open records in</span>
+                <span className="text-foreground">{tr("Open records in")}</span>
                 <NativeSelect
-                  aria-label="Open records in"
+                  aria-label={tr("Open records in")}
                   value={settings.openMode}
                   onChange={(e) =>
                     onUpdateSettings({ openMode: e.target.value as RecordViewOpenMode })
                   }
                   className="h-7 w-auto shrink-0 py-0.5 text-base whitespace-nowrap md:text-xs"
                 >
-                  <option value="side_peek">Side peek</option>
-                  <option value="full_page">Full page</option>
+                  <option value="side_peek">{tr("Side peek")}</option>
+                  <option value="full_page">{tr("Full page")}</option>
                 </NativeSelect>
               </div>
             </div>
@@ -525,41 +526,39 @@ export function RecordViewSettingsPopover({
             {layout === "board" ? (
               <div className="space-y-2.5 border-t border-border pt-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-foreground">Card preview</span>
+                  <span className="text-foreground">{tr("Card preview")}</span>
                   <NativeSelect
-                    aria-label="Card preview"
+                    aria-label={tr("Card preview")}
                     value={settings.cardPreview}
                     onChange={(e) =>
                       onUpdateSettings({ cardPreview: e.target.value as RecordViewCardPreview })
                     }
                     className="h-7 w-auto shrink-0 py-0.5 text-base whitespace-nowrap md:text-xs"
                   >
-                    <option value="none">None</option>
-                    <option value="document">Document content</option>
-                    <option value="files">Files &amp; media</option>
+                    <option value="none">{tr("None")}</option>
+                    <option value="document">{tr("Document content")}</option>
+                    <option value="files">{tr("Files & media")}</option>
                   </NativeSelect>
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-foreground">Card size</span>
+                  <span className="text-foreground">{tr("Card size")}</span>
                   <NativeSelect
-                    aria-label="Card size"
+                    aria-label={tr("Card size")}
                     value={settings.cardSize}
                     onChange={(e) =>
                       onUpdateSettings({ cardSize: e.target.value as RecordViewCardSize })
                     }
                     className="h-7 w-auto shrink-0 py-0.5 text-base whitespace-nowrap md:text-xs"
                   >
-                    <option value="small">Small</option>
-                    <option value="medium">Medium</option>
-                    <option value="large">Large</option>
+                    <option value="small">{tr("Small")}</option>
+                    <option value="medium">{tr("Medium")}</option>
+                    <option value="large">{tr("Large")}</option>
                   </NativeSelect>
                 </div>
 
                 <div className="space-y-1.5 rounded-md bg-muted/30 p-2">
-                  <div className="text-center text-xs font-medium text-muted-foreground">
-                    Card layout
-                  </div>
+                  <div className="text-center text-xs font-medium text-muted-foreground">{tr("Card layout")}{" "}</div>
                   <div className="grid grid-cols-2 gap-2">
                     {(["compact", "list"] as RecordViewCardLayout[]).map((mode) => {
                       const active = settings.cardLayout === mode;
@@ -607,27 +606,24 @@ export function RecordViewSettingsPopover({
             <div className="relative">
               <Search className="pointer-events-none absolute top-2 left-2 size-3.5 text-muted-foreground" />
               <Input
-                aria-label="Search for a property"
+                aria-label={tr("Search for a property")}
                 value={propQuery}
                 onChange={(e) => setPropQuery(e.target.value)}
-                placeholder="Search for a property…"
+                placeholder={tr("Search for a property…")}
                 className="h-7 pl-7 text-base md:text-xs"
               />
             </div>
 
             <div className="space-y-1">
               <div className="flex items-center justify-between px-1">
-                <span className="font-medium text-muted-foreground">
-                  Shown in {surfaceNoun}
+                <span className="font-medium text-muted-foreground">{tr("Shown in")}{" "}{surfaceNoun}
                 </span>
                 {visibleColumns.length > 0 ? (
                   <button
                     type="button"
                     onClick={() => onChangeVisibleColumnIds([])}
                     className="text-xs font-medium text-primary hover:underline"
-                  >
-                    Hide all
-                  </button>
+                  >{tr("Hide all")}{" "}</button>
                 ) : null}
               </div>
 
@@ -638,7 +634,7 @@ export function RecordViewSettingsPopover({
                     <RecordColumnIcon kind="title" />
                     <span className="truncate capitalize">{primaryTitleLabel}</span>
                   </span>
-                  <Eye className="size-3.5 text-muted-foreground/50" aria-label="Always shown" />
+                  <Eye className="size-3.5 text-muted-foreground/50" aria-label={tr("Always shown")} />
                 </div>
               ) : null}
 
@@ -657,7 +653,7 @@ export function RecordViewSettingsPopover({
                       type="button"
                       variant="ghost"
                       size="icon-xs"
-                      aria-label={`Move ${col.name} up`}
+                      aria-label={tr("Move {{v0}} up", { v0: col.name })}
                       onClick={() => moveVisibleColumn(col.id, -1)}
                       className="opacity-0 group-hover/prop:opacity-100 focus-visible:opacity-100"
                     >
@@ -667,7 +663,7 @@ export function RecordViewSettingsPopover({
                       type="button"
                       variant="ghost"
                       size="icon-xs"
-                      aria-label={`Move ${col.name} down`}
+                      aria-label={tr("Move {{v0}} down", { v0: col.name })}
                       onClick={() => moveVisibleColumn(col.id, 1)}
                       className="opacity-0 group-hover/prop:opacity-100 focus-visible:opacity-100"
                     >
@@ -677,7 +673,7 @@ export function RecordViewSettingsPopover({
                       type="button"
                       variant="ghost"
                       size="icon-xs"
-                      aria-label={`Hide ${col.name}`}
+                      aria-label={tr("Hide {{v0}}", { v0: col.name })}
                       onClick={() => hideColumn(col.id)}
                     >
                       <Eye className="size-3.5 text-foreground" />
@@ -689,8 +685,7 @@ export function RecordViewSettingsPopover({
 
             <div className="space-y-1 border-t border-border pt-2">
               <div className="flex items-center justify-between px-1">
-                <span className="font-medium text-muted-foreground">
-                  Hidden in {surfaceNoun}
+                <span className="font-medium text-muted-foreground">{tr("Hidden in")}{" "}{surfaceNoun}
                 </span>
                 {hiddenColumns.length > 0 ? (
                   <button
@@ -704,16 +699,12 @@ export function RecordViewSettingsPopover({
                       ])
                     }
                     className="text-xs font-medium text-primary hover:underline"
-                  >
-                    Show all
-                  </button>
+                  >{tr("Show all")}{" "}</button>
                 ) : null}
               </div>
 
               {filteredHiddenColumns.length === 0 ? (
-                <div className="px-1.5 py-1 text-muted-foreground">
-                  No hidden properties
-                </div>
+                <div className="px-1.5 py-1 text-muted-foreground">{tr("No hidden properties")}{" "}</div>
               ) : (
                 filteredHiddenColumns.map((col) => (
                   <div
@@ -728,7 +719,7 @@ export function RecordViewSettingsPopover({
                       type="button"
                       variant="ghost"
                       size="icon-xs"
-                      aria-label={`Show ${col.name}`}
+                      aria-label={tr("Show {{v0}}", { v0: col.name })}
                       onClick={() => showColumn(col.id)}
                     >
                       <EyeOff className="size-3.5 text-muted-foreground" />
@@ -743,13 +734,9 @@ export function RecordViewSettingsPopover({
         {panel === "group" ? (
           <div className="space-y-2.5 p-2.5">
             <div className="space-y-1">
-              <div className="px-1 text-xs font-medium text-muted-foreground">
-                Group board by
-              </div>
+              <div className="px-1 text-xs font-medium text-muted-foreground">{tr("Group board by")}{" "}</div>
               {groupableColumns.length === 0 ? (
-                <div className="px-1.5 py-1 text-muted-foreground">
-                  No Status or Select properties available.
-                </div>
+                <div className="px-1.5 py-1 text-muted-foreground">{tr("No Status or Select properties available.")}{" "}</div>
               ) : (
                 groupableColumns.map((col) => {
                   const selected = groupByColumn?.id === col.id;
@@ -776,9 +763,9 @@ export function RecordViewSettingsPopover({
 
             <div className="space-y-2 border-t border-border pt-2">
               <div className="flex items-center justify-between gap-2 px-1">
-                <span className="text-foreground">Color columns</span>
+                <span className="text-foreground">{tr("Color columns")}</span>
                 <ToggleSwitch
-                  aria-label="Color columns"
+                  aria-label={tr("Color columns")}
                   checked={settings.colorColumns}
                   onCheckedChange={(checked) =>
                     onUpdateSettings({ colorColumns: checked })
@@ -787,9 +774,9 @@ export function RecordViewSettingsPopover({
               </div>
 
               <div className="flex items-center justify-between gap-2 px-1">
-                <span className="text-foreground">Hide empty groups</span>
+                <span className="text-foreground">{tr("Hide empty groups")}</span>
                 <ToggleSwitch
-                  aria-label="Hide empty groups"
+                  aria-label={tr("Hide empty groups")}
                   checked={settings.hideEmptyGroups}
                   onCheckedChange={(checked) =>
                     onUpdateSettings({ hideEmptyGroups: checked })

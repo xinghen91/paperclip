@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import type {
   IssueBlockerAttentionIssueSummary,
@@ -222,7 +223,7 @@ export function TaskChatBlockerLinks({
     : "Ultimately blocked by";
   return (
     <div
-      aria-label="Task blockers"
+      aria-label={tr("Task blockers")}
       data-placement={placement}
       data-testid="task-chat-blocker-links"
       className={`flex min-w-0 flex-col gap-1 overflow-hidden text-(length:--text-micro) leading-4 ${uiStyle("text-amber-700 dark:text-amber-300", "text-warning")}`}
@@ -253,7 +254,7 @@ export function TaskChatLiveWorkLinks({
   const heading = streamlined && placement === "bottom" ? "Still waiting on live work" : "Waiting on live work";
   return (
     <div
-      aria-label="Tasks waiting on live work"
+      aria-label={tr("Tasks waiting on live work")}
       data-placement={placement}
       data-testid="task-chat-live-work-links"
       className={`flex min-w-0 flex-col gap-1.5 overflow-hidden text-(length:--text-micro) leading-4 ${uiStyle("text-blue-700 dark:text-blue-300", "text-info")}`}
@@ -284,10 +285,10 @@ export function TaskChatLiveWorkLinks({
         ))}
       </ol>
       {liveWork.nowRunning.map((blocker) => streamlined ? (
-        <LiveWorkLink key={blocker.id} blocker={blocker} presentation={presentationFor(blocker)} label="Now running" />
+        <LiveWorkLink key={blocker.id} blocker={blocker} presentation={presentationFor(blocker)} label={tr("Now running")} />
       ) : (
         <div key={blocker.id} className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
-          <span className="shrink-0 font-medium">Now running</span>
+          <span className="shrink-0 font-medium">{tr("Now running")}</span>
           <LiveWorkGlyph presentation={presentationFor(blocker)} />
           <LiveWorkLink blocker={blocker} presentation={presentationFor(blocker)} />
         </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState, type MouseEvent } from "react";
 import type { Issue, IssueLockedStub } from "@paperclipai/shared";
 import { Link } from "@/lib/router";
@@ -81,8 +82,8 @@ export function RemovableIssueReferencePill({
                 type="button"
                 data-mention-kind="issue"
                 className={chipClassName}
-                title={locked ? "Private task" : issue.title}
-                aria-label={`Actions for blocker ${issueLabel}`}
+                title={locked ? tr("Private task") : issue.title}
+                aria-label={tr("Actions for blocker {{v0}}", { v0: issueLabel })}
               >
                 {content}
               </button>
@@ -91,15 +92,11 @@ export function RemovableIssueReferencePill({
               {!locked && issue.identifier ? (
                 <DropdownMenuItem asChild>
                   <Link to={`/issues/${issue.identifier}`}>
-                    <ArrowUpRight className="h-4 w-4" />
-                    Visit task
-                  </Link>
+                    <ArrowUpRight className="h-4 w-4" />{tr("Visit task")}{" "}</Link>
                 </DropdownMenuItem>
               ) : null}
               <DropdownMenuItem variant="destructive" onSelect={openRemoveConfirmation}>
-                <X className="h-4 w-4" />
-                Remove blocker
-              </DropdownMenuItem>
+                <X className="h-4 w-4" />{tr("Remove blocker")}{" "}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
@@ -121,7 +118,7 @@ export function RemovableIssueReferencePill({
                 data-mention-kind="issue"
                 className={chipClassName}
                 title={issue.title}
-                aria-label={`Task ${issueLabel}: ${issue.title}`}
+                aria-label={tr("Task {{v0}}: {{v1}}", { v0: issueLabel, v1: issue.title })}
               >
                 {content}
               </Link>
@@ -130,7 +127,7 @@ export function RemovableIssueReferencePill({
                 data-mention-kind="issue"
                 className={chipClassName}
                 title={issue.title}
-                aria-label={`Task: ${issue.title}`}
+                aria-label={tr("Task: {{v0}}", { v0: issue.title })}
               >
                 {content}
               </span>
@@ -141,18 +138,14 @@ export function RemovableIssueReferencePill({
       <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Remove blocker?</DialogTitle>
-            <DialogDescription>
-              Remove <span className={!locked ? ANALYTICS_WORK_CONTENT_CLASS : undefined}>{confirmLabel}</span> as a blocker for this task.
-            </DialogDescription>
+            <DialogTitle>{tr("Remove blocker?")}</DialogTitle>
+            <DialogDescription> {tr("Remove")} <span className={!locked ? ANALYTICS_WORK_CONTENT_CLASS : undefined}>{confirmLabel}</span>{" "}{tr("as a blocker for this task.")}{" "}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <DialogClose asChild>
-              <Button type="button" variant="outline">Cancel</Button>
+              <Button type="button" variant="outline">{tr("Cancel")}</Button>
             </DialogClose>
-            <Button type="button" variant="destructive" onClick={confirmRemove}>
-              Remove blocker
-            </Button>
+            <Button type="button" variant="destructive" onClick={confirmRemove}>{tr("Remove blocker")}{" "}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -175,9 +168,9 @@ export function ExpandRelationListButton({
       type="button"
       className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
       onClick={onClick}
-      aria-label={expanded ? "Show fewer items" : `Show ${hiddenCount} more items`}
+      aria-label={expanded ? tr("Show fewer items") : `Show ${hiddenCount} more items`}
     >
-      {expanded ? "Show less" : `Show ${hiddenCount} more`}
+      {expanded ? tr("Show less") : `Show ${hiddenCount} more`}
     </button>
   );
 }

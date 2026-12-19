@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ReactNode } from "react";
 import { ToggleGroup } from "radix-ui";
 import { TabsList, TabsTrigger } from "./ui/tabs";
@@ -33,6 +34,6 @@ export function TabFilters<T extends string>({ items, value, onValueChange, size
   className?: string;
 }) {
   return <ToggleGroup.Root type="single" value={value} onValueChange={next => { if (next) onValueChange(next as T); }} data-canonical-tabs={size} aria-label={label} className={cn("canonical-tab-list", className)}>
-    {items.map(item => <ToggleGroup.Item key={item.value} value={item.value} disabled={item.disabled} className="canonical-tab">{item.label}</ToggleGroup.Item>)}
+    {items.map(item => <ToggleGroup.Item key={item.value} value={item.value} disabled={item.disabled} className="canonical-tab">{typeof item.label === "string" ? tr(item.label) : item.label}</ToggleGroup.Item>)}
   </ToggleGroup.Root>;
 }

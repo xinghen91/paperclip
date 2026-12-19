@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import type { MouseEvent } from "react";
 import { Loader2, Star } from "lucide-react";
@@ -74,7 +75,7 @@ export function StarToggle({
         aria-busy={pending ? "true" : undefined}
         disabled={pending}
         onClick={handleClick}
-        title={error ? "Couldn't save — retry" : undefined}
+        title={error ? tr("Couldn't save — retry") : undefined}
         className={cn(
           error
             ? uiStyle("text-red-500 hover:text-red-500", "text-destructive hover:text-destructive")
@@ -110,7 +111,7 @@ export function StarToggle({
       aria-busy={pending ? "true" : undefined}
       disabled={pending}
       onClick={handleClick}
-      title={error ? "Couldn't save — retry" : undefined}
+      title={error ? tr("Couldn't save — retry") : undefined}
       className={cn(
         "h-6 w-6 shrink-0",
         visible ? "opacity-100" : revealClassName ?? DEFAULT_ROW_REVEAL,

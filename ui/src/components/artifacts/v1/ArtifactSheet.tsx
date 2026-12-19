@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Play } from "lucide-react";
 import type { CSSProperties } from "react";
 import sheet from "./assets/sheet-preview.svg";
@@ -87,7 +88,7 @@ export function IconSheet({ subject, play = false, showLabel = true }: { subject
       <Paper />
       <Glyph subject={subject} />
       {showLabel && <span className="absolute whitespace-nowrap font-bold" style={LABEL}>
-        {labelOf(subject)}
+        {tr(labelOf(subject))}
       </span>}
       {play ? (
         <span

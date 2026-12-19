@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { Check, Copy, Loader2, Plus, X } from "lucide-react";
 import type { AppDefinition, ConnectToolAppResult, GenericMcpProbeResult } from "@paperclipai/shared";
@@ -241,15 +242,13 @@ export function GenericMcpConnectStep({
         id="generic-mcp-key"
         type="password"
         autoComplete="off"
-        aria-label={label ? undefined : "Key or token"}
+        aria-label={label ? undefined : tr("Key or token")}
         value={keyValue}
         onChange={(event) => onKeyChange(event.target.value)}
-        placeholder="Paste the key or token"
+        placeholder={tr("Paste the key or token")}
         className={label ? "mt-2 h-11 font-mono" : "h-11 font-mono"}
       />
-      <p className="mt-2 text-xs text-muted-foreground">
-        Grant this key access to what your agents need. Paperclip can’t increase its permissions.
-      </p>
+      <p className="mt-2 text-xs text-muted-foreground">{tr("Grant this key access to what your agents need. Paperclip can’t increase its permissions.")}{" "}</p>
     </div>
   );
 
@@ -263,8 +262,8 @@ export function GenericMcpConnectStep({
               <Input
                 value={row.name}
                 onChange={(event) => updateHeader(row.id, { name: event.target.value })}
-                placeholder="Header name"
-                aria-label="Header name"
+                placeholder={tr("Header name")}
+                aria-label={tr("Header name")}
                 autoComplete="off"
                 spellCheck={false}
                 className="h-10 font-mono"
@@ -299,10 +298,8 @@ export function GenericMcpConnectStep({
               className="-ml-2.5"
               onClick={() => onHeadersChange([...headers, newCustomHeaderRow()])}
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Add header
-            </Button>
-            <p className="text-xs text-muted-foreground">Values are stored as secrets and can’t be read back.</p>
+              <Plus className="h-4 w-4" aria-hidden="true" />{tr("Add header")}{" "}</Button>
+            <p className="text-xs text-muted-foreground">{tr("Values are stored as secrets and can’t be read back.")}</p>
           </div>
           {headerError ? <p role="alert" className="text-xs text-destructive">{headerError}</p> : null}
         </div>
@@ -316,20 +313,15 @@ export function GenericMcpConnectStep({
             variant="link"
             className="h-auto p-0 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
             onClick={() => setClientFieldsOpen(true)}
-          >
-            Use your own client ID
-          </Button>
+          >{tr("Use your own client ID")}{" "}</Button>
         );
       }
       return (
         <div className="space-y-4">
-          <p className="text-xs text-muted-foreground">
-            Paperclip sets sign-in up on its own whenever the server allows it. Fill these in only when the
-            server’s docs tell you to register Paperclip yourself first.
-          </p>
+          <p className="text-xs text-muted-foreground">{tr("Paperclip sets sign-in up on its own whenever the server allows it. Fill these in only when the server’s docs tell you to register Paperclip yourself first.")}{" "}</p>
           {callbackUrl ? (
             <div>
-              <label className="text-sm font-medium text-foreground">Paperclip callback URL</label>
+              <label className="text-sm font-medium text-foreground">{tr("Paperclip callback URL")}</label>
               <div className="mt-2 flex min-w-0 flex-col gap-2 sm:flex-row">
                 <div
                   title={callbackUrl}
@@ -341,44 +333,38 @@ export function GenericMcpConnectStep({
                   type="button"
                   variant="outline"
                   className="shrink-0"
-                  aria-label="Copy callback URL"
+                  aria-label={tr("Copy callback URL")}
                   onClick={() => void copyCallbackUrl(callbackUrl)}
                 >
                   {callbackCopied ? <Check className="mr-2 h-4 w-4" aria-hidden="true" /> : <Copy className="mr-2 h-4 w-4" aria-hidden="true" />}
-                  {callbackCopied ? "Copied" : callbackCopyFailed ? "Copy failed" : "Copy"}
+                  {callbackCopied ? tr("Copied") : callbackCopyFailed ? tr("Copy failed") : tr("Copy")}
                 </Button>
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Share this exact URL with the provider if it allowlists clients, or add it when registering your own app.
-              </p>
+              <p className="mt-2 text-xs text-muted-foreground">{tr("Share this exact URL with the provider if it allowlists clients, or add it when registering your own app.")}{" "}</p>
             </div>
           ) : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-sm font-medium text-foreground" htmlFor="generic-mcp-client-id">
-                Client ID
-              </label>
+              <label className="text-sm font-medium text-foreground" htmlFor="generic-mcp-client-id">{tr("Client ID")}{" "}</label>
               <Input
                 id="generic-mcp-client-id"
                 value={oauthClientId}
                 onChange={(event) => onOAuthClientIdChange(event.target.value)}
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="Optional"
+                placeholder={tr("Optional")}
                 className="mt-2 h-10 font-mono"
               />
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground" htmlFor="generic-mcp-client-secret">
-                Client secret
-              </label>
+              <label className="text-sm font-medium text-foreground" htmlFor="generic-mcp-client-secret">{tr("Client secret")}{" "}</label>
               <Input
                 id="generic-mcp-client-secret"
                 type="password"
                 autoComplete="off"
                 value={oauthClientSecret}
                 onChange={(event) => onOAuthClientSecretChange(event.target.value)}
-                placeholder="Optional"
+                placeholder={tr("Optional")}
                 className="mt-2 h-10 font-mono"
               />
             </div>
@@ -396,14 +382,12 @@ export function GenericMcpConnectStep({
 
         {onNameChange ? (
           <div>
-            <label className="text-sm font-medium text-foreground" htmlFor="generic-mcp-name">
-              Display name
-            </label>
+            <label className="text-sm font-medium text-foreground" htmlFor="generic-mcp-name">{tr("Display name")}{" "}</label>
             <Input
               id="generic-mcp-name"
               value={name}
               onChange={(event) => onNameChange(event.target.value)}
-              placeholder="Name for this connection"
+              placeholder={tr("Name for this connection")}
               autoComplete="off"
               className="mt-2 h-10"
               disabled={submitting}
@@ -415,10 +399,9 @@ export function GenericMcpConnectStep({
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2">
             <div className="flex min-w-0 items-center gap-2 text-sm">
               <AppLogo name={matchedEntry.name} logoUrl={matchedEntry.branding.logoUrl} darkLogoUrl={matchedEntry.branding.darkLogoUrl} size={24} />
-              <span className="truncate">Paperclip has a guided setup for {matchedEntry.name}.</span>
+              <span className="truncate">{tr("Paperclip has a guided setup for")}{" "}{matchedEntry.name}.</span>
             </div>
-            <Button type="button" size="sm" variant="outline" onClick={onUseMatchedEntry}>
-              Use {matchedEntry.name}
+            <Button type="button" size="sm" variant="outline" onClick={onUseMatchedEntry}> {tr("Use")} {matchedEntry.name}
             </Button>
           </div>
         ) : null}
@@ -442,10 +425,10 @@ export function GenericMcpConnectStep({
             {!expanded && probing && authMode === "auto" && !probeResult ? (
               <>
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-                <span>Checking how this server signs in…</span>
+                <span>{tr("Checking how this server signs in…")}</span>
               </>
             ) : expanded ? (
-              "How does this server sign in?"
+              tr("How does this server sign in?")
             ) : (
               genericMcpAuthSummary({ authMode, headers, oauthClientId, probeResult })
             )}
@@ -458,14 +441,14 @@ export function GenericMcpConnectStep({
               disabled={submitting || choiceNeedsInput || machine}
               data-testid="generic-mcp-sign-in-toggle"
             >
-              {expanded ? "Done" : "Change"}
+              {expanded ? tr("Done") : tr("Change")}
             </Button>
           </CollapsibleTrigger>
         </div>
         <CollapsibleContent>
           <div
             role="radiogroup"
-            aria-label="How this server signs in"
+            aria-label={tr("How this server signs in")}
             className="mt-3 grid gap-2 pb-1"
             onKeyDown={moveSelection}
           >
@@ -494,8 +477,8 @@ export function GenericMcpConnectStep({
               <div>
                 <RadioCard
                   selected={machine}
-                  title="Machine sign-in"
-                  description="Your organization’s automation signs in as its own registered client. No person signs in."
+                  title={tr("Machine sign-in")}
+                  description={tr("Your organization’s automation signs in as its own registered client. No person signs in.")}
                   tabIndex={machine ? 0 : -1}
                   disabled={submitting}
                   className="bg-background"
@@ -526,12 +509,10 @@ export function GenericMcpConnectStep({
           {defaults}
 
           <div className="mt-8 flex items-center justify-between">
-            <Button variant="ghost" onClick={onBack} disabled={submitting}>
-              Back
-            </Button>
+            <Button variant="ghost" onClick={onBack} disabled={submitting}> {tr("Back")} </Button>
             <Button onClick={onConnect} disabled={submitting || !canSubmit || Boolean(headerError)}>
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {submitting ? "Checking…" : "Check link"}
+              {submitting ? tr("Checking…") : tr("Check link")}
             </Button>
           </div>
         </>

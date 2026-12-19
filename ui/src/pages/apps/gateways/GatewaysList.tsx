@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { ToolbarSearch } from "@/components/ToolbarSearch";
 import { uiRefresh } from "@/lib/ui-refresh";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
@@ -111,14 +112,14 @@ export function GatewaysList() {
     },
     onError: (error) =>
       pushToast({
-        title: "Couldn't update the gateway",
+        title: tr("Couldn't update the gateway"),
         body: describeError(error).body,
         tone: "error",
       }),
   });
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to manage gateways.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{tr("Select an organization to manage gateways.")}</div>;
   }
 
   const gateways = gatewaysQuery.data?.gateways ?? [];
@@ -137,11 +138,8 @@ export function GatewaysList() {
   return (
     <div className="max-w-5xl space-y-5">
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">Apps</h1>
-        <p className="text-sm text-muted-foreground">
-          A gateway is one safe MCP endpoint that exposes only the apps you assign. Hand it to a client
-          like Cursor or Claude Desktop.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{tr("Apps")}</h1>
+        <p className="text-sm text-muted-foreground">{tr("A gateway is one safe MCP endpoint that exposes only the apps you assign. Hand it to a client like Cursor or Claude Desktop.")}{" "}</p>
       </header>
 
       {gatewaysQuery.isLoading || gatewaysView.kind === "reconnecting" ? (
@@ -152,7 +150,7 @@ export function GatewaysList() {
       ) : gatewaysView.kind === "error" ? (
         <QueryErrorState
           error={gatewaysQuery.error}
-          action="load gateways"
+          action={tr("load gateways")}
           onRetry={gatewaysView.retry}
           retrying={gatewaysView.isFetching}
         />
@@ -160,25 +158,23 @@ export function GatewaysList() {
         <EmptyGateways onCreate={() => setCreating(true)} />
       ) : (
         <div className="space-y-4 pt-1">
-          <div data-canonical-toolbar="gateways" role="toolbar" aria-label="Gateway controls" className="flex flex-wrap items-center justify-between gap-3">
+          <div data-canonical-toolbar="gateways" role="toolbar" aria-label={tr("Gateway controls")} className="flex flex-wrap items-center justify-between gap-3">
             {uiRefresh ? (
-              <ToolbarSearch query={search} onQueryChange={setSearch} label="Search gateways" placeholder="Search by name, app, or owner" />
+              <ToolbarSearch query={search} onQueryChange={setSearch} label={tr("Search gateways")} placeholder={tr("Search by name, app, or owner")} />
             ) : (
               <div className="relative w-full max-w-sm">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search by name, app, or owner"
+                  placeholder={tr("Search by name, app, or owner")}
                   className="pl-9"
-                  aria-label="Search gateways"
+                  aria-label={tr("Search gateways")}
                 />
               </div>
             )}
             <Button data-toolbar-primary className="ml-auto" onClick={() => setCreating(true)}>
-              <Plus className="mr-1.5 h-4 w-4" />
-              New gateway
-            </Button>
+              <Plus className="mr-1.5 h-4 w-4" />{tr("New gateway")}{" "}</Button>
           </div>
 
           {(() => {
@@ -208,12 +204,11 @@ export function GatewaysList() {
                 disabled={toggleMutation.isPending}
                 onClick={(event) => event.stopPropagation()}
                 onCheckedChange={() => toggleMutation.mutate({ gateway })}
-                aria-label={`Turn ${gateway.name} ${isGatewayOn(gateway) ? "off" : "on"}`}
+                aria-label={tr("Turn {{v0}} {{v1}}", { v0: gateway.name, v1: isGatewayOn(gateway) ? "off" : "on" })}
               />
             );
             const empty = (
-              <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-                No gateways match “{search.trim()}”.
+              <div className="px-4 py-8 text-center text-sm text-muted-foreground">{tr("No gateways match “")}{search.trim()}”.
               </div>
             );
             return (
@@ -223,12 +218,12 @@ export function GatewaysList() {
                   <table className="w-full min-w-(--sz-40rem) text-sm">
                     <thead>
                       <tr className="border-b border-border bg-muted/40 text-left text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-                        <th className="whitespace-nowrap px-4 py-2.5">Gateway</th>
-                        <th className="whitespace-nowrap px-4 py-2.5">Scope</th>
-                        <th className="whitespace-nowrap px-4 py-2.5">Apps</th>
-                        <th className="whitespace-nowrap px-4 py-2.5">Tokens</th>
-                        <th className="whitespace-nowrap px-4 py-2.5">Last used</th>
-                        <th className="whitespace-nowrap px-4 py-2.5 text-right">On</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{tr("Gateway")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{tr("Scope")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{tr("Apps")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{tr("Tokens")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5">{tr("Last used")}</th>
+                        <th className="whitespace-nowrap px-4 py-2.5 text-right">{tr("On")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -245,7 +240,7 @@ export function GatewaysList() {
                           <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{scope}</td>
                           <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{appsLabel}</td>
                           <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
-                            {active} active{expiring > 0 ? ` · ${expiring} expiring` : ""}
+                            {active} {tr("active")}{expiring > 0 ? ` · ${expiring} expiring` : ""}
                           </td>
                           <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                             {lastUsed ? <RelativeTime value={lastUsed} /> : "—"}
@@ -287,7 +282,7 @@ export function GatewaysList() {
                           value={`${active} active${expiring > 0 ? ` · ${expiring} expiring` : ""}`}
                         />
                         <MobileField
-                          label="Last used"
+                          label={tr("Last used")}
                           value={lastUsed ? <RelativeTime value={lastUsed} /> : "—"}
                         />
                       </dl>
@@ -302,11 +297,8 @@ export function GatewaysList() {
           })()}
 
           <div className="rounded-lg border border-border bg-muted/30 px-4 py-3">
-            <div className="text-sm font-semibold text-foreground">Why a gateway?</div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              You pick which apps go through it, who can use it, and how. Revoke the token, the whole
-              gateway goes silent — no app-by-app cleanup.
-            </p>
+            <div className="text-sm font-semibold text-foreground">{tr("Why a gateway?")}</div>
+            <p className="mt-1 text-sm text-muted-foreground">{tr("You pick which apps go through it, who can use it, and how. Revoke the token, the whole gateway goes silent — no app-by-app cleanup.")}{" "}</p>
           </div>
         </div>
       )}
@@ -334,15 +326,10 @@ function MobileField({ label, value }: { label: string; value: ReactNode }) {
 function EmptyGateways({ onCreate }: { onCreate: () => void }) {
   return (
     <div className="rounded-2xl border border-dashed border-border p-12 text-center">
-      <h2 className="text-lg font-semibold text-foreground">No gateways yet</h2>
-      <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-        Group your connected apps into one safe endpoint you can hand to a client, then revoke it in one
-        move.
-      </p>
+      <h2 className="text-lg font-semibold text-foreground">{tr("No gateways yet")}</h2>
+      <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">{tr("Group your connected apps into one safe endpoint you can hand to a client, then revoke it in one move.")}{" "}</p>
       <Button className="mt-5" onClick={onCreate}>
-        <Plus className="mr-1.5 h-4 w-4" />
-        New gateway
-      </Button>
+        <Plus className="mr-1.5 h-4 w-4" />{tr("New gateway")}{" "}</Button>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
@@ -122,9 +123,9 @@ function selectionLabel({
   selection: FolderSelection;
   allLabel: string;
 }) {
-  if (selection === "all") return allLabel;
-  if (selection === "unfiled") return "Unfiled";
-  return folders.find((folder) => folder.id === selection)?.name ?? allLabel;
+  if (selection === "all") return tr(allLabel);
+  if (selection === "unfiled") return tr("Unfiled");
+  return folders.find((folder) => folder.id === selection)?.name ?? tr(allLabel);
 }
 
 function selectionCount(result: FolderListResult | null | undefined, selection: FolderSelection) {
@@ -228,15 +229,15 @@ export function FolderRail({
   }
 
   return (
-    <nav aria-label={`${itemLabelPlural} folders`} className="hidden w-(--sz-folder-rail) shrink-0 border-r border-border pr-3 md:block">
+    <nav aria-label={tr("{{v0}} folders", { v0: itemLabelPlural })} className="hidden w-(--sz-folder-rail) shrink-0 border-r border-border pr-3 md:block">
       <div className="mb-2 flex items-center justify-between gap-2 px-2">
-        <div className="text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">Folders</div>
+        <div className="text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">{tr("Folders")}</div>
         <div className="flex items-center gap-0.5">
-          <Button variant="ghost" size="icon-sm" title="New folder" aria-label="New folder" onClick={onCreate}>
+          <Button variant="ghost" size="icon-sm" title={tr("New folder")} aria-label={tr("New folder")} onClick={onCreate}>
             <Plus className="h-3.5 w-3.5" />
           </Button>
           {onCollapse ? (
-            <Button variant="ghost" size="icon-sm" title="Collapse folders" aria-label="Collapse folders" onClick={onCollapse}>
+            <Button variant="ghost" size="icon-sm" title={tr("Collapse folders")} aria-label={tr("Collapse folders")} onClick={onCollapse}>
               <PanelLeftClose className="h-3.5 w-3.5" />
             </Button>
           ) : null}
@@ -267,9 +268,7 @@ export function FolderRail({
               onDelete={() => onDelete(folder)}
             />
           ))}
-          <div className="px-2 pb-1 pt-3 text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">
-            System
-          </div>
+          <div className="px-2 pb-1 pt-3 text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground"> {tr("System")} </div>
           {renderVirtualRow("unfiled", "Unfiled", result?.unfiledCount ?? 0, <FolderSwatch color={null} />)}
         </div>
       )}
@@ -347,19 +346,17 @@ export function FolderRailItem({
             variant="ghost"
             size="icon-sm"
             className="h-6 w-6 opacity-0 group-hover:opacity-100 data-[state=open]:opacity-100"
-            aria-label={`Folder actions for ${folder.name}`}
+            aria-label={tr("Folder actions for {{v0}}", { v0: folder.name })}
           >
             <MoreHorizontal className="h-3.5 w-3.5" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={onStartRename}>Rename</DropdownMenuItem>
-          <DropdownMenuItem onSelect={onEdit}>Edit color</DropdownMenuItem>
+          <DropdownMenuItem onSelect={onStartRename}>{tr("Rename")}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={onEdit}>{tr("Edit color")}</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-            <Trash2 className="h-3.5 w-3.5" />
-            Delete
-          </DropdownMenuItem>
+            <Trash2 className="h-3.5 w-3.5" /> {tr("Delete")} </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -402,12 +399,12 @@ export function AllUnfiledBanner({
     <div className="mb-3 flex flex-wrap items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm">
       <FolderIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 text-muted-foreground">
-        Group these {itemLabelPlural} into folders to keep things tidy.
+        {tr("Group these {{items}} into folders to keep things tidy.", { items: tr(itemLabelPlural) })}
       </span>
       <Button size="sm" variant="outline" onClick={onCreateFolder}>
-        Create your first folder
+        {tr("Create your first folder")}
       </Button>
-      <Button size="icon-sm" variant="ghost" aria-label="Dismiss folder suggestion" onClick={dismiss}>
+      <Button size="icon-sm" variant="ghost" aria-label={tr("Dismiss folder suggestion")} onClick={dismiss}>
         <X className="h-3.5 w-3.5" />
       </Button>
     </div>
@@ -464,12 +461,12 @@ export function MobileFolderSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="max-h-(--sz-folder-sheet-max) rounded-t-lg pb-4">
         <SheetHeader className="border-b border-border px-4 py-3">
-          <SheetTitle>{itemLabelPlural} folders</SheetTitle>
+          <SheetTitle>{itemLabelPlural} {tr("folders")}</SheetTitle>
         </SheetHeader>
         <div className="overflow-y-auto px-3">
           <MobileFolderRow
             id="all"
-            label={allLabel}
+            label={tr(allLabel)}
             count={result?.allCount ?? 0}
             selected={selection === "all"}
             onSelect={select}
@@ -477,20 +474,18 @@ export function MobileFolderSheet({
           />
           {result?.kind === "skill" ? (
             <>
-              {model.my ? renderBranch(model.my, "My Skills") : null}
-              <div className="px-2 pb-0.5 pt-2 text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground">
-                Organization
-              </div>
+              {model.my ? renderBranch(model.my, tr("My Skills")) : null}
+              <div className="px-2 pb-0.5 pt-2 text-(length:--text-micro) font-medium uppercase tracking-wide text-muted-foreground"> {tr("Organization")} </div>
               {model.company.map((node) => renderBranch(node))}
-              {model.projects ? renderBranch(model.projects, "Projects") : null}
-              {model.bundled ? renderBranch(model.bundled, "Bundled") : null}
+              {model.projects ? renderBranch(model.projects, tr("Projects")) : null}
+              {model.bundled ? renderBranch(model.bundled, tr("Bundled")) : null}
             </>
           ) : (
             model.roots.map((node) => renderBranch(node, reservedRootLabel(node.folder)))
           )}
           <MobileFolderRow
             id="unfiled"
-            label="Unfiled"
+            label={tr("Unfiled")}
             count={result?.unfiledCount ?? 0}
             selected={selection === "unfiled"}
             onSelect={select}
@@ -498,9 +493,7 @@ export function MobileFolderSheet({
         </div>
         <div className="border-t border-border px-4 pt-3">
           <Button size="sm" variant="outline" className="w-full" onClick={onCreate}>
-            <Plus className="mr-2 h-3.5 w-3.5" />
-            New folder
-          </Button>
+            <Plus className="mr-2 h-3.5 w-3.5" />{tr("New folder")}{" "}</Button>
         </div>
       </SheetContent>
     </Sheet>
@@ -551,7 +544,7 @@ export function MoveToMenu({
 }) {
   return (
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger>Move to...</DropdownMenuSubTrigger>
+      <DropdownMenuSubTrigger>{tr("Move to...")}</DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-56">
         <MoveToMenuItems
           folders={folders}
@@ -590,15 +583,13 @@ function MoveToMenuItems({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => event.stopPropagation()}
-            placeholder="Search folders"
+            placeholder={tr("Search folders")}
             className="h-7 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => onMove(null)}>
-          <FolderSwatch color={null} />
-          Unfiled
-          {currentFolderId == null ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
+          <FolderSwatch color={null} /> {tr("Unfiled")} {currentFolderId == null ? <Check className="ml-auto h-3.5 w-3.5" /> : null}
         </DropdownMenuItem>
         {visibleFolders.map((folder) => (
           <DropdownMenuItem key={folder.id} onSelect={() => onMove(folder.id)}>
@@ -608,13 +599,11 @@ function MoveToMenuItems({
           </DropdownMenuItem>
         ))}
         {visibleFolders.length === 0 ? (
-          <div className="px-2 py-2 text-xs text-muted-foreground">No folders match.</div>
+          <div className="px-2 py-2 text-xs text-muted-foreground">{tr("No folders match.")}</div>
         ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={onCreateAndMove}>
-          <Plus className="h-3.5 w-3.5" />
-          New folder...
-        </DropdownMenuItem>
+          <Plus className="h-3.5 w-3.5" />{tr("New folder...")}{" "}</DropdownMenuItem>
     </>
   );
 }
@@ -648,14 +637,14 @@ export function FolderFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit folder" : "Create folder"}</DialogTitle>
+          <DialogTitle>{isEdit ? tr("Edit folder") : tr("Create folder")}</DialogTitle>
           <DialogDescription>
-            {kind === "routine" ? "Organize routines in this organization." : "Organize installed organization skills."}
+            {kind === "routine" ? tr("Organize routines in this organization.") : tr("Organize installed organization skills.")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium" htmlFor="folder-name">Name</label>
+            <label className="text-sm font-medium" htmlFor="folder-name">{tr("Name")}</label>
             <Input
               id="folder-name"
               value={name}
@@ -667,14 +656,14 @@ export function FolderFormDialog({
             />
           </div>
           <div className="space-y-2">
-            <div className="text-sm font-medium">Color</div>
+            <div className="text-sm font-medium">{tr("Color")}</div>
             <div className="flex flex-wrap gap-2">
               {FOLDER_COLORS.map((swatch) => (
                 <ColorSwatch
                   variant="folder"
                   key={swatch}
                   color={FOLDER_COLOR_VALUES[swatch]}
-                  label={`Use folder color ${swatch}`}
+                  label={tr("Use folder color {{v0}}", { v0: swatch })}
                   selected={color === swatch}
                   onSelect={() => setColor(swatch)}
                 />
@@ -687,18 +676,14 @@ export function FolderFormDialog({
                 )}
                 aria-pressed={uiRefresh ? color == null : undefined}
                 onClick={() => setColor(null)}
-              >
-                None
-              </button>
+              > {tr("None")} </button>
             </div>
           </div>
         </div>
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={pending}>
-            Cancel
-          </Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={pending}> {tr("Cancel")} </Button>
           <Button onClick={() => onSubmit({ name: name.trim(), color })} disabled={pending || !name.trim()}>
-            {pending ? "Saving..." : isEdit ? "Save" : "Create folder"}
+            {pending ? tr("Saving...") : isEdit ? tr("Save") : tr("Create folder")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -725,13 +710,11 @@ export function DeleteFolderDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete folder</AlertDialogTitle>
-          <AlertDialogDescription>
-            The {folder?.itemCount ?? 0} {itemLabelPlural} in this folder won't be deleted. They'll move to Unfiled.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{tr("Delete folder")}</AlertDialogTitle>
+          <AlertDialogDescription> {tr("The")} {folder?.itemCount ?? 0} {itemLabelPlural}{" "}{tr("in this folder won't be deleted. They'll move to Unfiled.")}{" "}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{tr("Cancel")}</AlertDialogCancel>
           <AlertDialogAction
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             disabled={pending || !folder}
@@ -740,7 +723,7 @@ export function DeleteFolderDialog({
               onConfirm();
             }}
           >
-            {pending ? "Deleting..." : "Delete folder"}
+            {pending ? tr("Deleting...") : tr("Delete folder")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -766,10 +749,10 @@ export function BulkBar({
   if (selectedCount === 0) return null;
   return (
     <div className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border border-border bg-background/95 px-3 py-2 shadow-sm backdrop-blur">
-      <span className="mr-auto text-sm text-muted-foreground">{selectedCount} selected</span>
+      <span className="mr-auto text-sm text-muted-foreground">{selectedCount} {tr("selected")}</span>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size="sm" variant="outline">Move to...</Button>
+          <Button size="sm" variant="outline">{tr("Move to...")}</Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           <MoveToMenuItems
@@ -780,8 +763,8 @@ export function BulkBar({
           />
         </DropdownMenuContent>
       </DropdownMenu>
-      <Button size="sm" variant="ghost" onClick={onClear}>Deselect all</Button>
-      <Button size="sm" onClick={onDone}>Done</Button>
+      <Button size="sm" variant="ghost" onClick={onClear}>{tr("Deselect all")}</Button>
+      <Button size="sm" onClick={onDone}>{tr("Done")}</Button>
     </div>
   );
 }

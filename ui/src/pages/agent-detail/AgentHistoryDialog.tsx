@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -117,21 +118,21 @@ export function AgentHistoryDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-(--agent-detail-dialog-max-h) flex-col gap-5 sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle className="text-base">Agent history</DialogTitle>
-          <DialogDescription>Every saved change to {agent.name}&rsquo;s identity and configuration. Restore any version.</DialogDescription>
+          <DialogTitle className="text-base">{tr("Agent history")}</DialogTitle>
+          <DialogDescription>{tr("Every saved change to")}{" "}{agent.name}{tr("’s identity and configuration. Restore any version.")}</DialogDescription>
         </DialogHeader>
         {error ? (
-          <p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : "Could not load agent history."}</p>
+          <p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : tr("Could not load agent history.")}</p>
         ) : isLoading ? (
-          <p role="status" className="text-sm text-muted-foreground">Loading agent history…</p>
+          <p role="status" className="text-sm text-muted-foreground">{tr("Loading agent history…")}</p>
         ) : (revisions ?? []).length === 0 ? (
-          <p className="text-sm text-muted-foreground">No saved changes yet.</p>
+          <p className="text-sm text-muted-foreground">{tr("No saved changes yet.")}</p>
         ) : (
           <div className="min-h-0 overflow-y-auto rounded-lg border border-border">
             <div className={`${agentTableHeadClass} grid-cols-(--agent-detail-history-cols)`}>
-              <span>Configuration</span>
-              <span>Team member</span>
-              <span>Date configured</span>
+              <span>{tr("Configuration")}</span>
+              <span>{tr("Team member")}</span>
+              <span>{tr("Date configured")}</span>
               <span aria-hidden />
             </div>
             {(revisions ?? []).map((revision) => (
@@ -160,9 +161,7 @@ export function AgentHistoryDialog({
                   }}
                   disabled={rollback.isPending}
                 >
-                  <RotateCcw />
-                  Restore
-                </Button>
+                  <RotateCcw /> {tr("Restore")} </Button>
               </div>
             ))}
           </div>
@@ -174,7 +173,7 @@ export function AgentHistoryDialog({
       <AlertDialog open={pending !== null} onOpenChange={(next) => (next ? undefined : setPending(null))}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Restore this version?</AlertDialogTitle>
+            <AlertDialogTitle>{tr("Restore this version?")}</AlertDialogTitle>
             <AlertDialogDescription>
               {pending
                 ? `Continuing will restore ${agent.name}’s identity and configuration to the version saved on ${formatDate(pending.createdAt)}. Anything changed since then will be replaced. The current version stays in Agent history.`
@@ -184,7 +183,7 @@ export function AgentHistoryDialog({
           {pending ? (
             <div className="flex flex-col gap-2 rounded-lg bg-(--agent-detail-tile) p-4">
               <span className="text-xs text-muted-foreground">
-                {formatDate(pending.createdAt)} · By: {authorOf(pending)}
+                {formatDate(pending.createdAt)}{" "}{tr("· By:")}{" "}{authorOf(pending)}
               </span>
               <span className="text-sm text-foreground">{revisionSummary(pending)}</span>
               {pending.changedKeys.length > 0 ? (
@@ -202,7 +201,7 @@ export function AgentHistoryDialog({
             <p role="alert" className="text-sm text-destructive">{restoreError}</p>
           ) : null}
           <AlertDialogFooter className="sm:justify-between">
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tr("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={rollback.isPending}
               onClick={(event) => {
@@ -211,7 +210,7 @@ export function AgentHistoryDialog({
               }}
             >
               <RotateCcw />
-              {rollback.isPending ? "Restoring…" : "Restore version"}
+              {rollback.isPending ? tr("Restoring…") : tr("Restore version")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

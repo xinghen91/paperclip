@@ -7,6 +7,7 @@ import {
 } from "@paperclipai/shared";
 import { Link } from "@/lib/router";
 
+import { tr } from "@/i18n";
 export type GitHubVerifyBotContext = {
   id: string;
   setup?: {
@@ -272,9 +273,7 @@ export function GitHubVerifyStatus({ view }: { view: GitHubVerifyView }) {
       <Link
         className="text-sm underline underline-offset-4"
         to={view.settingsHref}
-      >
-        Connection settings
-      </Link>
+      >{tr("Connection settings")}{" "}</Link>
     </>
   );
 }

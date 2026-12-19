@@ -8,6 +8,7 @@ import {
 import { ChoosePathButton } from "../../components/PathInstructionsModal";
 import { NativeSelect } from "../../components/ui/select";
 
+import { tr } from "@/i18n";
 const inputClass =
   `w-full rounded-md border ${uiStyle("border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40", "field-outline px-2.5 py-1.5 bg-transparent text-sm font-mono")}`;
 const instructionsFileHint =
@@ -98,7 +99,7 @@ export function KimiLocalConfigFields({
   return configFieldsForSection(section, (
     <>
       {!hideInstructionsFile && (
-        <Field label="Agent instructions file" hint={instructionsFileHint}>
+        <Field label={tr("Agent instructions file")} hint={instructionsFileHint}>
           <div className="flex items-center gap-2">
             <DraftInput
               value={
@@ -124,11 +125,11 @@ export function KimiLocalConfigFields({
         </Field>
       )}
       <Field
-        label="Kimi API model name"
-        hint="Optional. When authenticating with KIMI_MODEL_API_KEY, sets KIMI_MODEL_NAME for the provider endpoint."
+        label={tr("Kimi API model name")}
+        hint={tr("Optional. When authenticating with KIMI_MODEL_API_KEY, sets KIMI_MODEL_NAME for the provider endpoint.")}
       >
         <DraftInput
-          aria-label="Kimi API model name"
+          aria-label={tr("Kimi API model name")}
           value={kimiModel}
           onCommit={(v) => commitKimiApi({ model: v, protocol: kimiProtocol, baseUrl: kimiBaseUrl })}
           immediate
@@ -136,9 +137,9 @@ export function KimiLocalConfigFields({
           placeholder="kimi-for-coding"
         />
       </Field>
-      <Field label="Kimi API protocol">
+      <Field label={tr("Kimi API protocol")}>
         <NativeSelect
-          aria-label="Kimi API protocol"
+          aria-label={tr("Kimi API protocol")}
           value={kimiProtocol}
           onChange={(event) =>
             commitKimiApi({ model: kimiModel, protocol: event.target.value, baseUrl: kimiBaseUrl })
@@ -152,16 +153,16 @@ export function KimiLocalConfigFields({
         </NativeSelect>
       </Field>
       <Field
-        label="Kimi API base URL"
-        hint="Optional override for your provider endpoint (sets KIMI_MODEL_BASE_URL)."
+        label={tr("Kimi API base URL")}
+        hint={tr("Optional override for your provider endpoint (sets KIMI_MODEL_BASE_URL).")}
       >
         <DraftInput
-          aria-label="Kimi API base URL"
+          aria-label={tr("Kimi API base URL")}
           value={kimiBaseUrl}
           onCommit={(v) => commitKimiApi({ model: kimiModel, protocol: kimiProtocol, baseUrl: v })}
           immediate
           className={inputClass}
-          placeholder="Provider default"
+          placeholder={tr("Provider default")}
         />
       </Field>
     </>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { brandChipBadge } from "../lib/status-colors";
 import { AgentAvatar } from "./AgentAvatar";
@@ -106,7 +107,7 @@ function AnimatedToast({
             {actorAvatar}
             <button
               type="button"
-              aria-label="Dismiss notification"
+              aria-label={tr("Dismiss notification")}
               onClick={() => onDismiss(toast.id)}
               className={`shrink-0 rounded p-1 ${uiStyle("opacity-50 hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10", "hover:bg-current/10")}`}
             >
@@ -116,7 +117,7 @@ function AnimatedToast({
         ) : (
           <button
             type="button"
-            aria-label="Dismiss notification"
+            aria-label={tr("Dismiss notification")}
             onClick={() => onDismiss(toast.id)}
             className={`mt-0.5 shrink-0 rounded p-1 ${uiStyle("opacity-50 hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10", "hover:bg-current/10")}`}
           >

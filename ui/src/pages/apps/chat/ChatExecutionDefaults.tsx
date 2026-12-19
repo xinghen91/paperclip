@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Folder, Lock } from "lucide-react";
@@ -139,22 +140,22 @@ export function ChatExecutionDefaults({ companyId, value, resource = false, allo
     finally { setPending(false); }
   }}>
     <div className="space-y-1">
-      <h3 id={`${id}-title`} className="text-sm font-semibold">Task defaults</h3>
+      <h3 id={`${id}-title`} className="text-sm font-semibold">{tr("Task defaults")}</h3>
       <p className="text-sm text-muted-foreground">
         {allowWorkspace
-          ? "Applies to new conversations. Existing tasks keep their files and project."
-          : "Applies to new conversations. Existing tasks keep their project."}
+          ? tr("Applies to new conversations. Existing tasks keep their files and project.")
+          : tr("Applies to new conversations. Existing tasks keep their project.")}
       </p>
     </div>
     {loadError && <p role="alert" className="text-sm text-destructive">
-      {allowWorkspace ? "Couldn’t load available projects or workspaces." : "Couldn’t load available projects."}{" "}
+      {allowWorkspace ? tr("Couldn’t load available projects or workspaces.") : tr("Couldn’t load available projects.")}{" "}
       <button type="button" className="underline" onClick={() => {
         void projects.refetch();
         if (allowWorkspace) void workspaces.refetch();
-      }}>Try again</button>
+      }}>{tr("Try again")}</button>
     </p>}
     <div className="space-y-2">
-      <label htmlFor={`${id}-project`} className="block text-sm font-medium">Project</label>
+      <label htmlFor={`${id}-project`} className="block text-sm font-medium">{tr("Project")}</label>
       <InlineEntitySelector
         id={`${id}-project`}
         value={projectValue}
@@ -165,8 +166,8 @@ export function ChatExecutionDefaults({ companyId, value, resource = false, allo
         noneLabel={noneLabel}
         noneAtTop
         openOnFocus={false}
-        searchPlaceholder="Search projects..."
-        emptyMessage="No projects found."
+        searchPlaceholder={tr("Search projects...")}
+        emptyMessage={tr("No projects found.")}
         disabled={pending || projects.isPending}
         className="h-9 w-full justify-start gap-2 bg-background px-3 font-normal hover:bg-accent/50"
         contentClassName="w-(--radix-popover-trigger-width) min-w-(--sz-calc-6)"
@@ -178,7 +179,7 @@ export function ChatExecutionDefaults({ companyId, value, resource = false, allo
               <>
                 <Folder className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                 <span className="truncate text-muted-foreground">
-                  {loadingSavedProject ? "Loading project…" : noneLabel}
+                  {loadingSavedProject ? tr("Loading project…") : noneLabel}
                 </span>
                 <ChevronDown className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden />
               </>
@@ -203,7 +204,7 @@ export function ChatExecutionDefaults({ companyId, value, resource = false, allo
               />
               <span className={project ? "truncate" : "truncate text-muted-foreground"}>{option.label}</span>
               {project?.visibility === "private" ? (
-                <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label="Private project" />
+                <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label={tr("Private project")} />
               ) : null}
               <ChevronDown className="ml-auto size-4 shrink-0 text-muted-foreground" aria-hidden />
             </>
@@ -230,7 +231,7 @@ export function ChatExecutionDefaults({ companyId, value, resource = false, allo
                 {option.label}
               </span>
               {project?.visibility === "private" ? (
-                <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label="Private project" />
+                <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label={tr("Private project")} />
               ) : null}
             </>
           );
@@ -239,16 +240,16 @@ export function ChatExecutionDefaults({ companyId, value, resource = false, allo
       {!allowWorkspace && (
         <p className="text-xs text-muted-foreground">
           {current.projectId
-            ? "New tasks use the project’s default workspace. Project access is checked for each task."
+            ? tr("New tasks use the project’s default workspace. Project access is checked for each task.")
             : resource && current.projectId === undefined
-              ? "New tasks inherit the connection’s project and its default workspace. Project access is checked for each task."
-              : "New tasks use the default task workspace. Select a project to use its default workspace."}
+              ? tr("New tasks inherit the connection’s project and its default workspace. Project access is checked for each task.")
+              : tr("New tasks use the default task workspace. Select a project to use its default workspace.")}
         </p>
       )}
     </div>
     {allowWorkspace && (
       <div className="space-y-2">
-        <label htmlFor={`${id}-workspace`} className="text-sm font-medium">Workspace</label>
+        <label htmlFor={`${id}-workspace`} className="text-sm font-medium">{tr("Workspace")}</label>
         <NativeSelect id={`${id}-workspace`} value={workspaceValue} disabled={pending || projects.isPending || workspaces.isPending} onChange={(event) => {
           const key = event.target.value;
           const { workspace: _previous, ...rest } = current;
@@ -256,26 +257,26 @@ export function ChatExecutionDefaults({ companyId, value, resource = false, allo
           else if (key === "clear") change({ ...rest, workspace: null });
           else { const workspace = choices.get(key); if (workspace) change({ ...rest, workspace }); }
         }}>
-          <option value="inherit">{resource ? "Use connection defaults" : "Use project or task defaults"}</option>
-          {resource && <option value="clear">Use project or task defaults</option>}
-          {!resource && workspaceValue === "clear" && <option value="clear">Use project or task defaults</option>}
-          <option value="task">Task files — separate folder</option>
-          {current.workspace && !choices.has(workspaceValue) && <option value={workspaceValue}>Saved workspace (unavailable)</option>}
+          <option value="inherit">{resource ? tr("Use connection defaults") : tr("Use project or task defaults")}</option>
+          {resource && <option value="clear">{tr("Use project or task defaults")}</option>}
+          {!resource && workspaceValue === "clear" && <option value="clear">{tr("Use project or task defaults")}</option>}
+          <option value="task">{tr("Task files — separate folder")}</option>
+          {current.workspace && !choices.has(workspaceValue) && <option value={workspaceValue}>{tr("Saved workspace (unavailable)")}</option>}
           {projectList.filter((project) => project.workspaces?.length).map((project) => <optgroup key={project.id} label={project.name}>
             {project.workspaces.flatMap((source) => [
-              <option key={`${source.id}:isolated`} value={`source:${source.id}:managed_isolated`}>{source.name} — isolated checkout</option>,
-              <option key={`${source.id}:shared`} value={`source:${source.id}:shared`}>{source.name} — shared folder</option>,
+              <option key={`${source.id}:isolated`} value={`source:${source.id}:managed_isolated`}>{source.name}{" "}{tr("— isolated checkout")}</option>,
+              <option key={`${source.id}:shared`} value={`source:${source.id}:shared`}>{source.name}{" "}{tr("— shared folder")}</option>,
             ])}
           </optgroup>)}
-          {(workspaces.data?.length ?? 0) > 0 && <optgroup label="Existing workspaces">{workspaces.data!.map((workspace) => <option key={workspace.id} value={`existing:${workspace.id}`}>{workspace.name}</option>)}</optgroup>}
+          {(workspaces.data?.length ?? 0) > 0 && <optgroup label={tr("Existing workspaces")}>{workspaces.data!.map((workspace) => <option key={workspace.id} value={`existing:${workspace.id}`}>{workspace.name}</option>)}</optgroup>}
         </NativeSelect>
-        <p className="text-xs text-muted-foreground">Project and workspace access is checked for each task. A shared folder must also be allowed by the agent’s execution policy.</p>
+        <p className="text-xs text-muted-foreground">{tr("Project and workspace access is checked for each task. A shared folder must also be allowed by the agent’s execution policy.")}</p>
       </div>
     )}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     <div className="flex items-center justify-between gap-3">
-      <div>{dirty ? <Button type="button" variant="ghost" disabled={pending} onClick={() => { setDraft(null); setError(null); }}>Cancel</Button> : saved ? <span role="status" className="text-sm text-muted-foreground">Saved for new tasks.</span> : null}</div>
-      <Button type="submit" disabled={!dirty || pending}>{pending ? "Saving…" : "Save defaults"}</Button>
+      <div>{dirty ? <Button type="button" variant="ghost" disabled={pending} onClick={() => { setDraft(null); setError(null); }}>{tr("Cancel")}</Button> : saved ? <span role="status" className="text-sm text-muted-foreground">{tr("Saved for new tasks.")}</span> : null}</div>
+      <Button type="submit" disabled={!dirty || pending}>{pending ? tr("Saving…") : tr("Save defaults")}</Button>
     </div>
   </form>;
 }

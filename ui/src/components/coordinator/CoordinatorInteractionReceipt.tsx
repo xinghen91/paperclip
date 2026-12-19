@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { ArrowUpRight, Check, MessageSquare, X } from "lucide-react";
 import type { IssueThreadInteraction } from "@/lib/issue-thread-interactions";
 import { Link } from "@/lib/router";
@@ -23,7 +24,7 @@ export function CoordinatorInteractionReceipt({ interaction }: { interaction: Is
     <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
     <span className="min-w-0 flex-1">
       <span className="block truncate text-sm font-medium">{label}{target?.type === "issue_document" && target.revisionNumber ? ` · v${target.revisionNumber}` : ""}</span>
-      <span className="block truncate text-xs text-muted-foreground">{interaction.title ?? target?.label ?? "View decision in task"}</span>
+      <span className="block truncate text-xs text-muted-foreground">{interaction.title ?? target?.label ?? tr("View decision in task")}</span>
     </span>
     {interaction.resolvedAt ? <CoordinatorRelativeTime value={interaction.resolvedAt} className="shrink-0 text-xs text-muted-foreground" /> : null}
     <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Fragment } from "react";
 import { cn } from "@/lib/utils";
 import type { LabArtifact } from "../../kit";
@@ -57,7 +58,7 @@ export function Counts({
       {changes > 0 ? (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
           <StateDot state="changes_requested" />
-          {changes} {changes === 1 ? "change" : "changes"} requested
+          {changes} {changes === 1 ? tr("change") : tr("changes")} requested
         </span>
       ) : null}
     </span>

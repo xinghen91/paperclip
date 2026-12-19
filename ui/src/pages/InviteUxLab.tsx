@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 // token-extraction: allowlisted — intentional one-off decoration (DECISION-SHEET.md B1
 // user ruling). The bg-[...gradient...] / shadow-[...] literals in this demo/UX-lab page
 // are deliberate one-off decoration, reverted from --gradient-extract-*/--shadow-extract-*
@@ -203,29 +204,28 @@ function InviteSummaryPanel({
           className="h-16 w-16 rounded-none border border-zinc-800"
         />
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">You&apos;ve been invited to join Paperclip</p>
+          <p className="text-xs uppercase tracking-(--tracking-caps) text-zinc-500">{tr("You've been invited to join Paperclip")}</p>
           <h3 className="mt-2 text-2xl font-semibold text-zinc-100">{title}</h3>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-300">{description}</p>
         </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <MetaCard label="Organization" value="Acme Robotics" />
-        <MetaCard label="Invited by" value="User" />
-        <MetaCard label="Requested access" value={requestedAccess} />
-        <MetaCard label="Invite expires" value="Mar 7, 2027" />
+        <MetaCard label={tr("Organization")} value="Acme Robotics" />
+        <MetaCard label={tr("Invited by")} value="User" />
+        <MetaCard label={tr("Requested access")} value={requestedAccess} />
+        <MetaCard label={tr("Invite expires")} value="Mar 7, 2027" />
       </div>
 
       {inviteMessage ? (
         <div className="border border-amber-500/40 bg-amber-500/10 p-4">
-          <div className="text-xs uppercase tracking-(--tracking-caps) text-amber-200/80">Message from inviter</div>
+          <div className="text-xs uppercase tracking-(--tracking-caps) text-amber-200/80">{tr("Message from inviter")}</div>
           <p className="mt-2 text-sm leading-6 text-amber-50">{inviteMessage}</p>
         </div>
       ) : null}
 
       {signedInLabel ? (
-        <div className="border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-50">
-          Signed in as <span className="font-medium">{signedInLabel}</span>.
+        <div className="border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-emerald-50">{tr("Signed in as")}{" "}<span className="font-medium">{signedInLabel}</span>.
         </div>
       ) : null}
     </>
@@ -254,12 +254,12 @@ function InlineAuthPreview({
     <div className="space-y-5">
       <div>
         <h3 className="text-lg font-semibold text-zinc-100">
-          {mode === "sign_up" ? "Create your account" : "Sign in to continue"}
+          {mode === "sign_up" ? tr("Create your account") : tr("Sign in to continue")}
         </h3>
         <p className="mt-1 text-sm text-zinc-400">
           {mode === "sign_up"
-            ? "Start with a Paperclip account. After that, you'll come right back here to accept the invite for Acme Robotics."
-            : "Use the Paperclip account that already matches this invite. If you do not have one yet, switch back to create account."}
+            ? tr("Start with a Paperclip account. After that, you'll come right back here to accept the invite for Acme Robotics.")
+            : tr("Use the Paperclip account that already matches this invite. If you do not have one yet, switch back to create account.")}
         </p>
       </div>
 
@@ -272,9 +272,7 @@ function InlineAuthPreview({
               ? "border-zinc-100 bg-zinc-100 text-zinc-950"
               : "border-zinc-800 text-zinc-300 hover:border-zinc-600",
           )}
-        >
-          Create account
-        </button>
+        >{tr("Create account")}{" "}</button>
         <button
           type="button"
           className={cn(
@@ -283,24 +281,22 @@ function InlineAuthPreview({
               ? "border-zinc-100 bg-zinc-100 text-zinc-950"
               : "border-zinc-800 text-zinc-300 hover:border-zinc-600",
           )}
-        >
-          I already have an account
-        </button>
+        >{tr("I already have an account")}{" "}</button>
       </div>
 
       <form className="space-y-4">
         {mode === "sign_up" ? (
           <label className="block text-sm">
-            <span className="mb-1 block text-zinc-400">Name</span>
+            <span className="mb-1 block text-zinc-400">{tr("Name")}</span>
             <input name="name" className={fieldClassName} defaultValue="Jane Example" readOnly />
           </label>
         ) : null}
         <label className="block text-sm">
-          <span className="mb-1 block text-zinc-400">Email</span>
+          <span className="mb-1 block text-zinc-400">{tr("Email")}</span>
           <input name="email" type="email" className={fieldClassName} defaultValue="jane@example.com" readOnly />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block text-zinc-400">Password</span>
+          <span className="mb-1 block text-zinc-400">{tr("Password")}</span>
           <input name="password" type="password" className={fieldClassName} defaultValue="supersecret" readOnly />
         </label>
         {feedback ? (
@@ -309,14 +305,14 @@ function InlineAuthPreview({
           </p>
         ) : null}
         <Button type="button" className="w-full rounded-none" disabled={working}>
-          {working ? "Working..." : mode === "sign_in" ? "Sign in and continue" : "Create account and continue"}
+          {working ? tr("Working...") : mode === "sign_in" ? tr("Sign in and continue") : tr("Create account and continue")}
         </Button>
       </form>
 
       <p className="text-xs leading-5 text-zinc-500">
         {mode === "sign_up"
-          ? "Already signed up before? Use the existing-account option instead so the invite lands on the right Paperclip user."
-          : "No account yet? Switch back to create account so you can accept the invite with a new login."}
+          ? tr("Already signed up before? Use the existing-account option instead so the invite lands on the right Paperclip user.")
+          : tr("No account yet? Switch back to create account so you can accept the invite with a new login.")}
       </p>
     </div>
   );
@@ -326,25 +322,23 @@ function AgentRequestPreview() {
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="text-lg font-semibold text-zinc-100">Submit agent details</h3>
-        <p className="mt-1 text-sm text-zinc-400">
-          This invite will create an approval request for a new agent in Acme Robotics.
-        </p>
+        <h3 className="text-lg font-semibold text-zinc-100">{tr("Submit agent details")}</h3>
+        <p className="mt-1 text-sm text-zinc-400">{tr("This invite will create an approval request for a new agent in Acme Robotics.")}{" "}</p>
       </div>
       <label className="block text-sm">
-        <span className="mb-1 block text-zinc-400">Agent name</span>
+        <span className="mb-1 block text-zinc-400">{tr("Agent name")}</span>
         <input className={fieldClassName} defaultValue="Acme Ops Agent" readOnly />
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-zinc-400">Adapter type</span>
+        <span className="mb-1 block text-zinc-400">{tr("Adapter type")}</span>
         <select className={fieldClassName} defaultValue="codex_local" disabled>
-          <option value="codex_local">Codex</option>
-          <option value="claude_local">Claude Code</option>
-          <option value="cursor">Cursor</option>
+          <option value="codex_local">{tr("Codex")}</option>
+          <option value="claude_local">{tr("Claude Code")}</option>
+          <option value="cursor">{tr("Cursor")}</option>
         </select>
       </label>
       <label className="block text-sm">
-        <span className="mb-1 block text-zinc-400">Capabilities</span>
+        <span className="mb-1 block text-zinc-400">{tr("Capabilities")}</span>
         <textarea
           className={fieldClassName}
           rows={4}
@@ -352,9 +346,7 @@ function AgentRequestPreview() {
           readOnly
         />
       </label>
-      <Button type="button" className="w-full rounded-none">
-        Submit request
-      </Button>
+      <Button type="button" className="w-full rounded-none">{tr("Submit request")}{" "}</Button>
     </div>
   );
 }
@@ -371,22 +363,20 @@ function AcceptInvitePreview({
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="text-lg font-semibold text-zinc-100">Accept organization invite</h3>
+        <h3 className="text-lg font-semibold text-zinc-100">{tr("Accept organization invite")}</h3>
         <p className="mt-1 text-sm text-zinc-400">
           {autoAccept
-            ? "Granting your access to Acme Robotics."
+            ? tr("Granting your access to Acme Robotics.")
             : isCurrentMember
-              ? "This account already belongs to Acme Robotics."
-              : "This will grant or complete your access to Acme Robotics."}
+              ? tr("This account already belongs to Acme Robotics.")
+              : tr("This will grant or complete your access to Acme Robotics.")}
         </p>
       </div>
       {error ? <p className="text-xs text-red-400">{error}</p> : null}
       {autoAccept ? (
-        <div className="text-sm text-zinc-400">Submitting request...</div>
+        <div className="text-sm text-zinc-400">{tr("Submitting request...")}</div>
       ) : (
-        <Button type="button" className="w-full rounded-none" disabled={isCurrentMember}>
-          Accept invite
-        </Button>
+        <Button type="button" className="w-full rounded-none" disabled={isCurrentMember}>{tr("Accept invite")}{" "}</Button>
       )}
     </div>
   );
@@ -418,32 +408,25 @@ function InviteResultPreview({
       <div className="mt-4 space-y-3">
         <p className="text-sm text-zinc-400">{description}</p>
         {joinedNow ? (
-          <Button type="button" className="w-full rounded-none">
-            Open Paperclip
-          </Button>
+          <Button type="button" className="w-full rounded-none">{tr("Open Paperclip")}{" "}</Button>
         ) : (
           <>
             <div className="border border-zinc-800 p-3">
-              <p className="mb-1 text-xs text-zinc-500">Approval page</p>
-              <a className="text-sm text-zinc-200 underline underline-offset-2" href="/company/settings/members">
-                Settings → Members
-              </a>
+              <p className="mb-1 text-xs text-zinc-500">{tr("Approval page")}</p>
+              <a className="text-sm text-zinc-200 underline underline-offset-2" href="/company/settings/members">{tr("Settings → Members")}{" "}</a>
             </div>
-            <p className="text-xs text-zinc-500">
-              Refresh this page after you&apos;ve been approved — you&apos;ll be redirected automatically.
-            </p>
+            <p className="text-xs text-zinc-500">{tr("Refresh this page after you've been approved — you'll be redirected automatically.")}{" "}</p>
           </>
         )}
         {claimSecret ? (
           <div className="space-y-1 border border-zinc-800 p-3 text-xs text-zinc-400">
-            <div className="text-zinc-200">Claim secret</div>
+            <div className="text-zinc-200">{tr("Claim secret")}</div>
             <div className="font-mono break-all">{claimSecret}</div>
-            <div className="font-mono break-all">POST /api/agents/claim-api-key</div>
+            <div className="font-mono break-all">{tr("POST /api/agents/claim-api-key")}</div>
           </div>
         ) : null}
         {onboardingTextUrl ? (
-          <div className="text-xs text-zinc-400">
-            Onboarding: <span className="font-mono break-all">{onboardingTextUrl}</span>
+          <div className="text-xs text-zinc-400">{tr("Onboarding:")}{" "}<span className="font-mono break-all">{onboardingTextUrl}</span>
           </div>
         ) : null}
       </div>
@@ -459,20 +442,20 @@ function AuthScreenPreview({ mode, error }: { mode: "sign_in" | "sign_up"; error
           <div className="mx-auto w-full max-w-md">
             <div className="mb-8 flex items-center gap-2">
               <FlaskConical className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm font-medium">Paperclip</span>
+              <span className="text-sm font-medium">{tr("Paperclip")}</span>
             </div>
             <h3 className="text-xl font-semibold">
-              {mode === "sign_in" ? "Sign in to Paperclip" : "Create your Paperclip account"}
+              {mode === "sign_in" ? tr("Sign in to Paperclip") : tr("Create your Paperclip account")}
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
               {mode === "sign_in"
-                ? "Use your email and password to access this instance."
-                : "Create an account for this instance. Email confirmation is not required in v1."}
+                ? tr("Use your email and password to access this instance.")
+                : tr("Create an account for this instance. Email confirmation is not required in v1.")}
             </p>
             <div className="mt-6 space-y-4">
               {mode === "sign_up" ? (
                 <label className="block">
-                  <span className="mb-1 block text-xs text-muted-foreground">Name</span>
+                  <span className="mb-1 block text-xs text-muted-foreground">{tr("Name")}</span>
                   <input
                     className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm"
                     defaultValue="Jane Example"
@@ -481,7 +464,7 @@ function AuthScreenPreview({ mode, error }: { mode: "sign_in" | "sign_up"; error
                 </label>
               ) : null}
               <label className="block">
-                <span className="mb-1 block text-xs text-muted-foreground">Email</span>
+                <span className="mb-1 block text-xs text-muted-foreground">{tr("Email")}</span>
                 <input
                   className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm"
                   defaultValue="jane@example.com"
@@ -489,7 +472,7 @@ function AuthScreenPreview({ mode, error }: { mode: "sign_in" | "sign_up"; error
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs text-muted-foreground">Password</span>
+                <span className="mb-1 block text-xs text-muted-foreground">{tr("Password")}</span>
                 <input
                   className="w-full rounded-md border border-border bg-transparent px-3 py-2 text-sm"
                   defaultValue="supersecret"
@@ -498,26 +481,22 @@ function AuthScreenPreview({ mode, error }: { mode: "sign_in" | "sign_up"; error
               </label>
               {error ? <p className="text-xs text-destructive">{error}</p> : null}
               <Button type="button" className="w-full">
-                {mode === "sign_in" ? "Sign In" : "Create Account"}
+                {mode === "sign_in" ? tr("Sign In") : tr("Create Account")}
               </Button>
             </div>
             <div className="mt-5 text-sm text-muted-foreground">
-              {mode === "sign_in" ? "Need an account?" : "Already have an account?"}{" "}
+              {mode === "sign_in" ? tr("Need an account?") : tr("Already have an account?")}{" "}
               <span className="font-medium text-foreground underline underline-offset-2">
-                {mode === "sign_in" ? "Create one" : "Sign in"}
+                {mode === "sign_in" ? tr("Create one") : tr("Sign in")}
               </span>
             </div>
           </div>
         </div>
         <div className="hidden min-h-(--sz-420px) items-center justify-center bg-[radial-gradient(circle_at_top,rgba(8,145,178,0.18),transparent_48%),linear-gradient(180deg,rgba(15,23,42,0.96),rgba(2,6,23,1))] px-8 py-10 md:flex">
           <div className="max-w-sm space-y-4 text-zinc-200">
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/[0.08] px-3 py-1 text-(length:--text-nano) uppercase tracking-(--tracking-caps) text-cyan-200">
-              Auth preview
-            </div>
-            <div className="text-2xl font-semibold">Side-by-side signup styling review</div>
-            <p className="text-sm leading-6 text-zinc-400">
-              This frame mirrors the production auth surface so spacing, label density, button treatments, and desktop composition are easy to compare.
-            </p>
+            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/[0.08] px-3 py-1 text-(length:--text-nano) uppercase tracking-(--tracking-caps) text-cyan-200">{tr("Auth preview")}{" "}</div>
+            <div className="text-2xl font-semibold">{tr("Side-by-side signup styling review")}</div>
+            <p className="text-sm leading-6 text-zinc-400">{tr("This frame mirrors the production auth surface so spacing, label density, button treatments, and desktop composition are easy to compare.")}{" "}</p>
           </div>
         </div>
       </div>
@@ -531,19 +510,15 @@ function CompanyInvitesPreview() {
       <Card className="rounded-(--rad-28) shadow-none">
         <CardHeader className="space-y-3">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <MailPlus className="h-4 w-4" />
-            Organization Invites
-          </div>
+            <MailPlus className="h-4 w-4" />{tr("Organization Invites")}{" "}</div>
           <div>
-            <CardTitle>Create invite</CardTitle>
-            <CardDescription className="mt-2">
-              Generate a human invite link and choose the default access it should request.
-            </CardDescription>
+            <CardTitle>{tr("Create invite")}</CardTitle>
+            <CardDescription className="mt-2">{tr("Generate a human invite link and choose the default access it should request.")}{" "}</CardDescription>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <fieldset className="space-y-3">
-            <legend className="text-sm font-medium">Choose a role</legend>
+            <legend className="text-sm font-medium">{tr("Choose a role")}</legend>
             <div className="rounded-2xl border border-border">
               {inviteRoleOptions.map((option, index) => (
                 <label
@@ -560,9 +535,7 @@ function CompanyInvitesPreview() {
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium">{option.label}</span>
                       {option.value === "operator" ? (
-                        <Badge variant="outline" className="border-border text-muted-foreground">
-                          Default
-                        </Badge>
+                        <Badge variant="outline" className="border-border text-muted-foreground"> {tr("Default")} </Badge>
                       ) : null}
                     </span>
                     <span className="block max-w-2xl text-sm text-muted-foreground">{option.description}</span>
@@ -573,39 +546,29 @@ function CompanyInvitesPreview() {
             </div>
           </fieldset>
 
-          <div className="rounded-xl border border-border px-4 py-3 text-sm text-muted-foreground">
-            Each invite link is single-use. Human invitees get the selected role immediately after sign-in; agent invites still create a join request for approval.
-          </div>
+          <div className="rounded-xl border border-border px-4 py-3 text-sm text-muted-foreground">{tr("Each invite link is single-use. Human invitees get the selected role immediately after sign-in; agent invites still create a join request for approval.")}{" "}</div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="button">Create invite</Button>
-            <span className="text-sm text-muted-foreground">Invite history below keeps the audit trail.</span>
+            <Button type="button">{tr("Create invite")}</Button>
+            <span className="text-sm text-muted-foreground">{tr("Invite history below keeps the audit trail.")}</span>
           </div>
 
           <div className="space-y-3 rounded-2xl border border-border px-4 py-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <div className="text-sm font-medium">Latest invite link</div>
-                <div className="text-sm text-muted-foreground">
-                  This URL includes the current Paperclip domain returned by the server.
-                </div>
+                <div className="text-sm font-medium">{tr("Latest invite link")}</div>
+                <div className="text-sm text-muted-foreground">{tr("This URL includes the current Paperclip domain returned by the server.")}{" "}</div>
               </div>
               <div className="inline-flex items-center gap-1 text-xs font-medium text-foreground">
-                <Check className="h-3.5 w-3.5" />
-                Copied
-              </div>
+                <Check className="h-3.5 w-3.5" /> {tr("Copied")} </div>
             </div>
             <button
               type="button"
               className="w-full rounded-md border border-border bg-muted/60 px-3 py-2 text-left text-sm break-all"
-            >
-              https://paperclip.local/invite/new-token
-            </button>
+            > {tr("https://paperclip.local/invite/new-token")} </button>
             <div className="flex flex-wrap gap-2">
               <Button type="button" size="sm" variant="outline">
-                <ExternalLink className="h-4 w-4" />
-                Open invite
-              </Button>
+                <ExternalLink className="h-4 w-4" />{tr("Open invite")}{" "}</Button>
             </div>
           </div>
         </CardContent>
@@ -615,14 +578,10 @@ function CompanyInvitesPreview() {
         <CardHeader className="space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <CardTitle>Invite history</CardTitle>
-              <CardDescription className="mt-2">
-                Review invite status, role, inviter, and any linked join request.
-              </CardDescription>
+              <CardTitle>{tr("Invite history")}</CardTitle>
+              <CardDescription className="mt-2">{tr("Review invite status, role, inviter, and any linked join request.")}{" "}</CardDescription>
             </div>
-            <a href="/inbox/requests" className="text-sm underline underline-offset-4">
-              Open join request queue
-            </a>
+            <a href="/inbox/requests" className="text-sm underline underline-offset-4">{tr("Open join request queue")}{" "}</a>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -630,12 +589,12 @@ function CompanyInvitesPreview() {
             <table className="min-w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="px-5 py-3 font-medium text-muted-foreground">State</th>
-                  <th className="px-5 py-3 font-medium text-muted-foreground">Role</th>
-                  <th className="px-5 py-3 font-medium text-muted-foreground">Invited by</th>
-                  <th className="px-5 py-3 font-medium text-muted-foreground">Created</th>
-                  <th className="px-5 py-3 font-medium text-muted-foreground">Join request</th>
-                  <th className="px-5 py-3 text-right font-medium text-muted-foreground">Action</th>
+                  <th className="px-5 py-3 font-medium text-muted-foreground">{tr("State")}</th>
+                  <th className="px-5 py-3 font-medium text-muted-foreground">{tr("Role")}</th>
+                  <th className="px-5 py-3 font-medium text-muted-foreground">{tr("Invited by")}</th>
+                  <th className="px-5 py-3 font-medium text-muted-foreground">{tr("Created")}</th>
+                  <th className="px-5 py-3 font-medium text-muted-foreground">{tr("Join request")}</th>
+                  <th className="px-5 py-3 text-right font-medium text-muted-foreground">{tr("Action")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -663,11 +622,9 @@ function CompanyInvitesPreview() {
                     </td>
                     <td className="px-5 py-3 text-right align-top">
                       {invite.action === "Revoke" ? (
-                        <Button type="button" size="sm" variant="outline">
-                          Revoke
-                        </Button>
+                        <Button type="button" size="sm" variant="outline"> {tr("Revoke")} </Button>
                       ) : (
-                        <span className="text-xs text-muted-foreground">Inactive</span>
+                        <span className="text-xs text-muted-foreground">{tr("Inactive")}</span>
                       )}
                     </td>
                   </tr>
@@ -678,16 +635,12 @@ function CompanyInvitesPreview() {
 
           <div className="grid gap-3 md:grid-cols-2">
             <div className="rounded-2xl border border-border p-4">
-              <div className="text-sm font-medium">Empty history state</div>
-              <div className="mt-2 text-sm text-muted-foreground">
-                No invites have been created for this organization yet.
-              </div>
+              <div className="text-sm font-medium">{tr("Empty history state")}</div>
+              <div className="mt-2 text-sm text-muted-foreground">{tr("No invites have been created for this organization yet.")}{" "}</div>
             </div>
             <div className="rounded-2xl border border-rose-400/40 bg-rose-500/[0.07] p-4">
-              <div className="text-sm font-medium text-foreground">Permission error</div>
-              <div className="mt-2 text-sm text-muted-foreground">
-                You do not have permission to manage organization invites.
-              </div>
+              <div className="text-sm font-medium text-foreground">{tr("Permission error")}</div>
+              <div className="mt-2 text-sm text-muted-foreground">{tr("You do not have permission to manage organization invites.")}{" "}</div>
             </div>
           </div>
         </CardContent>
@@ -703,31 +656,19 @@ export function InviteUxLab() {
         <div className="grid gap-6 lg:grid-cols-(--gtc-39)">
           <div className="p-6 sm:p-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/25 bg-cyan-500/[0.08] px-3 py-1 text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-caps) text-cyan-700 dark:text-cyan-300">
-              <FlaskConical className="h-3.5 w-3.5" />
-              Invite UX Lab
-            </div>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight">Invite and signup UX review surface</h1>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
-              This page collects the current invite landing, signup, approval-result, and organization invite-management states in one place so styling changes can be reviewed without recreating each backend condition by hand.
-            </p>
+              <FlaskConical className="h-3.5 w-3.5" />{tr("Invite UX Lab")}{" "}</div>
+            <h1 className="mt-4 text-3xl font-semibold tracking-tight">{tr("Invite and signup UX review surface")}</h1>
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">{tr("This page collects the current invite landing, signup, approval-result, and organization invite-management states in one place so styling changes can be reviewed without recreating each backend condition by hand.")}{" "}</p>
 
             <div className="mt-5 flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="rounded-full px-3 py-1 text-(length:--text-nano) uppercase tracking-(--tracking-caps)">
-                /tests/ux/invites
-              </Badge>
-              <Badge variant="outline" className="rounded-full px-3 py-1 text-(length:--text-nano) uppercase tracking-(--tracking-caps)">
-                signup + invite states
-              </Badge>
-              <Badge variant="outline" className="rounded-full px-3 py-1 text-(length:--text-nano) uppercase tracking-(--tracking-caps)">
-                fixture-backed preview
-              </Badge>
+              <Badge variant="outline" className="rounded-full px-3 py-1 text-(length:--text-nano) uppercase tracking-(--tracking-caps)"> {tr("/tests/ux/invites")} </Badge>
+              <Badge variant="outline" className="rounded-full px-3 py-1 text-(length:--text-nano) uppercase tracking-(--tracking-caps)">{tr("signup + invite states")}{" "}</Badge>
+              <Badge variant="outline" className="rounded-full px-3 py-1 text-(length:--text-nano) uppercase tracking-(--tracking-caps)">{tr("fixture-backed preview")}{" "}</Badge>
             </div>
           </div>
 
           <aside className="border-t border-border/60 bg-background/70 p-6 lg:border-l lg:border-t-0">
-            <div className="mb-4 text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-              Covered states
-            </div>
+            <div className="mb-4 text-(length:--text-micro) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">{tr("Covered states")}{" "}</div>
             <div className="space-y-3">
               {[
                 "Invite loading, access-check, missing-token, and unavailable states",
@@ -750,52 +691,52 @@ export function InviteUxLab() {
 
       <LabSection
         eyebrow="Top-level states"
-        title="Landing state coverage"
-        description="Small cards for the fast-return invite states that do not render the full split-screen layout."
+        title={tr("Landing state coverage")}
+        description={tr("Small cards for the fast-return invite states that do not render the full split-screen layout.")}
         accentClassName="bg-[linear-gradient(180deg,rgba(59,130,246,0.05),transparent_30%),var(--background)]"
       >
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <StatusCard
             icon={<Loader2 className="h-4 w-4 animate-spin" />}
-            title="Loading invite"
+            title={tr("Loading invite")}
             body="Shown while invite summary, deployment mode, or auth session data is still loading."
           />
           <StatusCard
             icon={<Clock3 className="h-4 w-4" />}
-            title="Checking your access"
+            title={tr("Checking your access")}
             body="Shown after sign-in while the app verifies whether the current user already belongs to the invited organization."
           />
           <StatusCard
             icon={<KeyRound className="h-4 w-4" />}
-            title="Invalid invite token"
+            title={tr("Invalid invite token")}
             body="The token is missing entirely, so the page short-circuits before any invite lookup."
             tone="error"
           />
           <StatusCard
             icon={<Link2 className="h-4 w-4" />}
-            title="Invite not available"
+            title={tr("Invite not available")}
             body="Used for expired, revoked, already-consumed, or otherwise missing invites."
             tone="warn"
           />
           <StatusCard
             icon={<ShieldCheck className="h-4 w-4" />}
-            title="Bootstrap complete"
+            title={tr("Bootstrap complete")}
             body="Result screen for bootstrap CEO invites after setup has been accepted successfully."
             tone="success"
           />
           <StatusCard
             icon={<ArrowRight className="h-4 w-4" />}
-            title="Auto-accept in progress"
+            title={tr("Auto-accept in progress")}
             body="Signed-in human users skip the extra button click and move straight into join submission."
           />
           <StatusCard
             icon={<Users className="h-4 w-4" />}
-            title="Already a member"
+            title={tr("Already a member")}
             body="Acceptance stays disabled and the page redirects into the organization once membership is confirmed."
           />
           <StatusCard
             icon={<UserPlus className="h-4 w-4" />}
-            title="Invite result surfaces"
+            title={tr("Invite result surfaces")}
             body="Both pending-approval and joined-now confirmations are included below with claim and onboarding extras."
             tone="success"
           />
@@ -804,16 +745,16 @@ export function InviteUxLab() {
 
       <LabSection
         eyebrow="Invite landing"
-        title="Split-screen invite flows"
-        description="These frames mirror the production invite surface closely enough to review spacing, hierarchy, and control states while keeping data fixture-driven."
+        title={tr("Split-screen invite flows")}
+        description={tr("These frames mirror the production invite surface closely enough to review spacing, hierarchy, and control states while keeping data fixture-driven.")}
         accentClassName="bg-[linear-gradient(180deg,rgba(234,179,8,0.06),transparent_28%),var(--background)]"
       >
         <div className="space-y-5">
           <InviteLandingShell
             left={
               <InviteSummaryPanel
-                title="Join Acme Robotics"
-                description="Create your Paperclip account first. If you already have one, switch to sign in and continue the invite with the same email."
+                title={tr("Join Acme Robotics")}
+                description={tr("Create your Paperclip account first. If you already have one, switch to sign in and continue the invite with the same email.")}
                 inviteMessage="Welcome aboard."
                 requestedAccess="Operator"
               />
@@ -824,8 +765,8 @@ export function InviteUxLab() {
           <InviteLandingShell
             left={
               <InviteSummaryPanel
-                title="Join Acme Robotics"
-                description="Create your Paperclip account first. If you already have one, switch to sign in and continue the invite with the same email."
+                title={tr("Join Acme Robotics")}
+                description={tr("Create your Paperclip account first. If you already have one, switch to sign in and continue the invite with the same email.")}
                 inviteMessage="Welcome aboard."
                 requestedAccess="Operator"
               />
@@ -844,8 +785,8 @@ export function InviteUxLab() {
           <InviteLandingShell
             left={
               <InviteSummaryPanel
-                title="Join Acme Robotics"
-                description="Your account is ready. Review the invite details, then accept it to continue."
+                title={tr("Join Acme Robotics")}
+                description={tr("Your account is ready. Review the invite details, then accept it to continue.")}
                 inviteMessage="Welcome aboard."
                 requestedAccess="Operator"
                 signedInLabel="Jane Example"
@@ -857,8 +798,8 @@ export function InviteUxLab() {
           <InviteLandingShell
             left={
               <InviteSummaryPanel
-                title="Join Acme Robotics"
-                description="Review the invite details, then submit the agent information below to start the join request."
+                title={tr("Join Acme Robotics")}
+                description={tr("Review the invite details, then submit the agent information below to start the join request.")}
                 requestedAccess="Agent join request"
               />
             }
@@ -868,8 +809,8 @@ export function InviteUxLab() {
           <InviteLandingShell
             left={
               <InviteSummaryPanel
-                title="Join Acme Robotics"
-                description="Your account is ready. Review the invite details, then accept it to continue."
+                title={tr("Join Acme Robotics")}
+                description={tr("Your account is ready. Review the invite details, then accept it to continue.")}
                 requestedAccess="Operator"
                 signedInLabel="Jane Example"
               />
@@ -881,33 +822,33 @@ export function InviteUxLab() {
 
       <LabSection
         eyebrow="Result states"
-        title="Approval and completion screens"
-        description="These are the post-submit states returned from invite acceptance, including optional claim and onboarding metadata."
+        title={tr("Approval and completion screens")}
+        description={tr("These are the post-submit states returned from invite acceptance, including optional claim and onboarding metadata.")}
         accentClassName="bg-[linear-gradient(180deg,rgba(16,185,129,0.06),transparent_30%),var(--background)]"
       >
         <div className="grid gap-5 xl:grid-cols-3">
           <InviteResultPreview
-            title="Request to join Acme Robotics"
-            description="Your request is awaiting approval."
+            title={tr("Request to join Acme Robotics")}
+            description={tr("Your request is awaiting approval.")}
             claimSecret="pcp_claim_secret_demo"
             onboardingTextUrl="/api/invites/pcp_invite_test/onboarding.txt"
           />
           <InviteResultPreview
-            title="You joined the organization"
-            description="Your account already matched the approved invite, so Paperclip can be opened immediately."
+            title={tr("You joined the organization")}
+            description={tr("Your account already matched the approved invite, so Paperclip can be opened immediately.")}
             joinedNow
           />
           <InviteResultPreview
-            title="Request to join Acme Robotics"
-            description="Ask them to visit Settings → Members to approve your request."
+            title={tr("Request to join Acme Robotics")}
+            description={tr("Ask them to visit Settings → Members to approve your request.")}
           />
         </div>
       </LabSection>
 
       <LabSection
         eyebrow="Standalone auth"
-        title="Auth page states"
-        description="The general `/auth` page uses a different composition from invite landing. These previews keep both sign-in and sign-up variants visible."
+        title={tr("Auth page states")}
+        description={tr("The general `/auth` page uses a different composition from invite landing. These previews keep both sign-in and sign-up variants visible.")}
         accentClassName="bg-[linear-gradient(180deg,rgba(168,85,247,0.06),transparent_28%),var(--background)]"
       >
         <div className="space-y-5">
@@ -918,8 +859,8 @@ export function InviteUxLab() {
 
       <LabSection
         eyebrow="Settings"
-        title="Organization invite management"
-        description="This section captures invite creation, copied-link state, audit table, and the edge states that are otherwise tedious to stage."
+        title={tr("Organization invite management")}
+        description={tr("This section captures invite creation, copied-link state, audit table, and the edge states that are otherwise tedious to stage.")}
         accentClassName="bg-[linear-gradient(180deg,rgba(244,114,182,0.06),transparent_28%),var(--background)]"
       >
         <CompanyInvitesPreview />

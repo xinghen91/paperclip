@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { chatEndpointsApi } from "@/api/chatEndpoints";
@@ -47,7 +48,7 @@ export function ChatDetailSidebar({
   return (
     <aside className="flex h-full min-h-0 w-full flex-col border-r border-border bg-background">
       <nav
-        aria-label="Chat connection"
+        aria-label={tr("Chat connection")}
         data-slot="contextual-sidebar-nav"
         className={contextualSidebarStyles.nav}
       >
@@ -76,7 +77,7 @@ export function ChatDetailMobileNav({ endpointId }: { endpointId: string }) {
   return (
     <MobileContextualNav
       surface="chat-detail"
-      ariaLabel="Chat connection"
+      ariaLabel={tr("Chat connection")}
       groups={[{ key: "chat-detail", items }]}
     />
   );

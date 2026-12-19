@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { describeError } from "../api/errors";
 import { AgentIdentity } from "@/components/AgentIdentity";
@@ -161,23 +162,23 @@ export function ApprovalDetail() {
     onError: (err) => setError(err instanceof Error ? err.message : "Delete failed"),
   });
 
-  if (!approvalId) return <p className="text-sm text-muted-foreground">Approval not found.</p>;
+  if (!approvalId) return <p className="text-sm text-muted-foreground">{tr("Approval not found.")}</p>;
   if (!isQueryViewSettled(approvalView.kind)) return <PageSkeleton variant="detail" />;
   if (approvalView.kind === "error") {
     if (approvalView.errorKind === "not_found") {
-      return <p className="text-sm text-muted-foreground">Approval not found.</p>;
+      return <p className="text-sm text-muted-foreground">{tr("Approval not found.")}</p>;
     }
     return (
       <QueryErrorState
         size="page"
         error={approvalView.error}
-        action="load this approval"
+        action={tr("load this approval")}
         onRetry={approvalView.retry}
         retrying={approvalView.isFetching}
       />
     );
   }
-  if (!approval) return <p className="text-sm text-muted-foreground">Approval not found.</p>;
+  if (!approval) return <p className="text-sm text-muted-foreground">{tr("Approval not found.")}</p>;
 
   const payload = approval.payload as Record<string, unknown>;
   const linkedAgentId = typeof payload.agentId === "string" ? payload.agentId : null;
@@ -216,10 +217,8 @@ export function ApprovalDetail() {
                 <Sparkles className={`h-3 w-3 ${uiStyle("text-green-500 dark:text-green-200", "text-success")} absolute -right-2 -top-1 animate-pulse`} />
               </div>
               <div>
-                <p className={uiStyle("text-sm text-green-800 dark:text-green-100 font-medium", "text-sm text-success font-medium")}>Approval confirmed</p>
-                <p className={uiStyle("text-xs text-green-700 dark:text-green-200/90", "text-xs text-success")}>
-                  Requesting agent was notified to review this approval and linked tasks.
-                </p>
+                <p className={uiStyle("text-sm text-green-800 dark:text-green-100 font-medium", "text-sm text-success font-medium")}>{tr("Approval confirmed")}</p>
+                <p className={uiStyle("text-xs text-green-700 dark:text-green-200/90", "text-xs text-success")}>{tr("Requesting agent was notified to review this approval and linked tasks.")}{" "}</p>
               </div>
             </div>
             <Button
@@ -247,7 +246,7 @@ export function ApprovalDetail() {
         <div className="text-sm space-y-1">
           {approval.requestedByAgentId && (
             <div className="flex items-center gap-2">
-              <span className="text-muted-foreground text-xs">Requested by</span>
+              <span className="text-muted-foreground text-xs">{tr("Requested by")}</span>
               <AgentIdentity
                 agent={agents?.find((agent) => agent.id === approval.requestedByAgentId) ?? { id: approval.requestedByAgentId, name: "Agent" }}
                 size="sm"
@@ -260,22 +259,20 @@ export function ApprovalDetail() {
             className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mt-2"
             onClick={() => setShowRawPayload((v) => !v)}
           >
-            <ChevronRight className={`h-3 w-3 transition-transform ${showRawPayload ? "rotate-90" : ""}`} />
-            See full request
-          </button>
+            <ChevronRight className={`h-3 w-3 transition-transform ${showRawPayload ? "rotate-90" : ""}`} />{tr("See full request")}{" "}</button>
           {showRawPayload && (
             <pre className={cn("text-xs bg-muted/40 rounded-md p-3 overflow-x-auto", ANALYTICS_MASK_CLASS)}>
               {JSON.stringify(payload, null, 2)}
             </pre>
           )}
           {approval.decisionNote && (
-            <p className="text-xs text-muted-foreground">Decision note: {approval.decisionNote}</p>
+            <p className="text-xs text-muted-foreground">{tr("Decision note:")}{" "}{approval.decisionNote}</p>
           )}
         </div>
         {error && <p className="text-sm text-destructive">{error}</p>}
         {linkedIssues && linkedIssues.length > 0 && (
           <div className="pt-2 border-t border-border/60">
-            <p className="text-xs text-muted-foreground mb-1.5">Linked Tasks</p>
+            <p className="text-xs text-muted-foreground mb-1.5">{tr("Linked Tasks")}</p>
             <div className="space-y-1.5">
               {linkedIssues.map((issue) => (
                 <Link
@@ -290,9 +287,7 @@ export function ApprovalDetail() {
                 </Link>
               ))}
             </div>
-            <p className="text-(length:--text-micro) text-muted-foreground mt-2">
-              Linked tasks remain open until the requesting agent follows up and closes them.
-            </p>
+            <p className="text-(length:--text-micro) text-muted-foreground mt-2">{tr("Linked tasks remain open until the requesting agent follows up and closes them.")}{" "}</p>
           </div>
         )}
         <div className="flex flex-wrap items-center gap-2">
@@ -304,22 +299,17 @@ export function ApprovalDetail() {
                 className={uiRefresh ? undefined : "bg-green-700 hover:bg-green-600 text-white"}
                 onClick={() => approveMutation.mutate()}
                 disabled={approveMutation.isPending}
-              >
-                Approve
-              </Button>
+              > {tr("Approve")} </Button>
               <Button
                 variant="destructive"
                 size="sm"
                 onClick={() => rejectMutation.mutate()}
                 disabled={rejectMutation.isPending}
-              >
-                Reject
-              </Button>
+              > {tr("Reject")} </Button>
             </>
           )}
           {isBudgetApproval && approval.status === "pending" && (
-            <p className="text-sm text-muted-foreground">
-              Resolve this budget stop from the budget controls on <Link to="/costs" className="underline underline-offset-2">/costs</Link>.
+            <p className="text-sm text-muted-foreground">{tr("Resolve this budget stop from the budget controls on")}{" "}<Link to="/costs" className="underline underline-offset-2">{tr("/costs")}</Link>.
             </p>
           )}
           {approval.status === "pending" && (
@@ -328,9 +318,7 @@ export function ApprovalDetail() {
               variant="outline"
               onClick={() => revisionMutation.mutate()}
               disabled={revisionMutation.isPending}
-            >
-              Request revision
-            </Button>
+            >{tr("Request revision")}{" "}</Button>
           )}
           {approval.status === "revision_requested" && (
             <Button
@@ -338,9 +326,7 @@ export function ApprovalDetail() {
               variant="outline"
               onClick={() => resubmitMutation.mutate()}
               disabled={resubmitMutation.isPending}
-            >
-              Mark resubmitted
-            </Button>
+            >{tr("Mark resubmitted")}{" "}</Button>
           )}
           {approval.status === "rejected" && approval.type === "hire_agent" && linkedAgentId && (
             <Button
@@ -348,19 +334,17 @@ export function ApprovalDetail() {
               variant="outline"
               className="text-destructive border-destructive/40"
               onClick={() => {
-                if (!window.confirm("Delete this disapproved agent? This cannot be undone.")) return;
+                if (!window.confirm(tr("Delete this disapproved agent? This cannot be undone."))) return;
                 deleteAgentMutation.mutate(linkedAgentId);
               }}
               disabled={deleteAgentMutation.isPending}
-            >
-              Delete disapproved agent
-            </Button>
+            >{tr("Delete disapproved agent")}{" "}</Button>
           )}
         </div>
       </div>
 
       <div className="border border-border rounded-lg p-4 space-y-3">
-        <h3 className="text-sm font-medium">Comments ({comments?.length ?? 0})</h3>
+        <h3 className="text-sm font-medium">{tr("Comments (")}{comments?.length ?? 0})</h3>
         <div className="space-y-2">
           {(comments ?? []).map((comment: ApprovalComment) => (
             <div key={comment.id} className="border border-border/60 rounded-md p-3">
@@ -386,7 +370,7 @@ export function ApprovalDetail() {
         <Textarea
           value={commentBody}
           onChange={(e) => setCommentBody(e.target.value)}
-          placeholder="Add a comment..."
+          placeholder={tr("Add a comment...")}
           rows={3}
         />
         <div className="flex justify-end">
@@ -395,7 +379,7 @@ export function ApprovalDetail() {
             onClick={() => addCommentMutation.mutate()}
             disabled={!commentBody.trim() || addCommentMutation.isPending}
           >
-            {addCommentMutation.isPending ? "Posting…" : "Post comment"}
+            {addCommentMutation.isPending ? tr("Posting…") : tr("Post comment")}
           </Button>
         </div>
       </div>

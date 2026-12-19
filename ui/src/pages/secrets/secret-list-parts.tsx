@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ReactNode } from "react";
 import type { Agent } from "@paperclipai/shared";
 import { Building2, ChevronRight, CircleHelp, Users } from "lucide-react";
@@ -11,7 +12,7 @@ export function SecretUsedBy({ agents, otherUseCount = 0 }: { agents: readonly A
   if (agents.length === 0) {
     return (
       <span className="truncate text-sm text-muted-foreground">
-        {otherUseCount > 0 ? `Set in ${otherUseCount} ${otherUseCount === 1 ? "place" : "places"}` : "Not used yet"}
+        {otherUseCount > 0 ? `Set in ${otherUseCount} ${otherUseCount === 1 ? "place" : "places"}` : tr("Not used yet")}
       </span>
     );
   }
@@ -36,7 +37,7 @@ export function SecretProvidedBy({ perUser, coverage }: { perUser: boolean; cove
     <span className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
       <span className="truncate">
-        {perUser ? "Each user" : "Organization"}
+        {perUser ? tr("Each user") : tr("Organization")}
         {perUser && coverage ? <> · {coverage}</> : null}
       </span>
     </span>
@@ -49,16 +50,15 @@ export function HowSecretsWork() {
       <PopoverTrigger asChild>
         <button type="button" className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground">
           <CircleHelp className="h-3.5 w-3.5" aria-hidden />
-          How secrets work
+          {tr("How secrets work")}
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 text-sm">
         <ol className="flex list-decimal flex-col gap-2 pl-4 text-muted-foreground">
-          <li>Add a secret once. The organization provides one shared value, or each user adds their own.</li>
-          <li>Choose which agents can use it, here or in an agent&apos;s settings. A project can set it for every task in that project.</li>
+          <li>{tr("Add a secret once. The organization provides one shared value, or each user adds their own.")}</li>
+          <li>{tr("Choose which agents can use it, here or in an agent's settings. A project can set it for every task in that project.")}</li>
           <li>
-            When a run starts, the agent finds it as an environment variable, such as{" "}
-            <code className="font-mono text-foreground">GITHUB_TOKEN</code>. The value is never shown again.
+            {tr("When a run starts, the agent finds it as an environment variable, such as {{name}}. The value is never shown again.", { name: "GITHUB_TOKEN" })}
           </li>
         </ol>
       </PopoverContent>
@@ -97,7 +97,7 @@ export function ManagedSecretGroup({
         <span className="shrink-0 text-sm font-medium">{group.label}</span>
         <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground @min-[40rem]:inline">{group.detail}</span>
         <span className="ml-auto shrink-0 text-sm tabular-nums text-muted-foreground">
-          {count} {count === 1 ? "secret" : "secrets"}
+          {tr(count === 1 ? "{{count}} secret" : "{{count}} secrets", { count })}
         </span>
       </button>
       {open ? children : null}

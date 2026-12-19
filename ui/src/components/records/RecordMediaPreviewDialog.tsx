@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
@@ -196,8 +197,8 @@ export function RecordMediaPreviewDialog({
               variant="outline"
               size="icon"
               onClick={goPrev}
-              aria-label="Previous file"
-              title="Previous file (←)"
+              aria-label={tr("Previous file")}
+              title={tr("Previous file (←)")}
               className="shrink-0 rounded-full bg-background/80"
             >
               <ChevronLeft className="size-4" />
@@ -228,7 +229,7 @@ export function RecordMediaPreviewDialog({
                     // Ignore seek errors on synthetic test streams.
                   }
                 }}
-                aria-label={`Video player for ${current.filename}`}
+                aria-label={tr("Video player for {{v0}}", { v0: current.filename })}
                 className="max-h-full w-full rounded-md bg-muted/40"
               />
             ) : current.mediaKind === "audio" ? (
@@ -236,7 +237,7 @@ export function RecordMediaPreviewDialog({
                 key={current.assetId}
                 src={current.contentPath}
                 controls
-                aria-label={`Audio player for ${current.filename}`}
+                aria-label={tr("Audio player for {{v0}}", { v0: current.filename })}
                 className="w-full"
               />
             ) : (
@@ -262,8 +263,8 @@ export function RecordMediaPreviewDialog({
               variant="outline"
               size="icon"
               onClick={goNext}
-              aria-label="Next file"
-              title="Next file (→)"
+              aria-label={tr("Next file")}
+              title={tr("Next file (→)")}
               className="shrink-0 rounded-full bg-background/80"
             >
               <ChevronRight className="size-4" />
@@ -273,7 +274,7 @@ export function RecordMediaPreviewDialog({
 
         {hasMultiple ? (
           <div
-            aria-label="Gallery files"
+            aria-label={tr("Gallery files")}
             className="shrink-0 overflow-x-auto px-1 py-1"
           >
             <div className="mx-auto flex w-max items-center gap-2">
@@ -284,7 +285,7 @@ export function RecordMediaPreviewDialog({
                     key={`${item.assetId}-${idx}`}
                     type="button"
                     onClick={() => setCurrentIndex(idx)}
-                    aria-label={`View ${item.filename}`}
+                    aria-label={tr("View {{v0}}", { v0: item.filename })}
                     aria-current={isActive ? "true" : undefined}
                     title={item.filename}
                     className={cn(
@@ -323,9 +324,7 @@ export function RecordMediaPreviewDialog({
               variant="ghost"
               size="sm"
               onClick={() => onOpenChange(false)}
-            >
-              Close
-            </Button>
+            > {tr("Close")} </Button>
             {onRemove && !removeDisabled ? (
               <Button
                 type="button"
@@ -339,9 +338,7 @@ export function RecordMediaPreviewDialog({
                 }}
                 className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
-                <Trash2 className="size-3.5" />
-                Remove
-              </Button>
+                <Trash2 className="size-3.5" /> {tr("Remove")} </Button>
             ) : null}
           </div>
 
@@ -352,9 +349,7 @@ export function RecordMediaPreviewDialog({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <ExternalLink className="size-3.5" />
-                Open
-              </a>
+                <ExternalLink className="size-3.5" /> {tr("Open")} </a>
             </Button>
             <Button asChild size="sm">
               <a
@@ -363,9 +358,7 @@ export function RecordMediaPreviewDialog({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Download className="size-3.5" />
-                Download
-              </a>
+                <Download className="size-3.5" /> {tr("Download")} </a>
             </Button>
           </div>
         </DialogFooter>

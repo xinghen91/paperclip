@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { mentionPoolIndexQuery } from "@/lib/mention-pool-query";
@@ -665,14 +666,14 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
         : undefined;
       if (failures.length > 0) {
         pushToast({
-          title: `Created ${issueRef} with upload warnings`,
-          body: `${failures.length} staged ${failures.length === 1 ? "file" : "files"} could not be added.`,
+          title: tr("Created {{v0}} with upload warnings", { v0: issueRef }),
+          body: tr("{{v0}} staged {{v1}} could not be added.", { v0: failures.length, v1: failures.length === 1 ? "file" : "files" }),
           tone: "warn",
           action: openIssueAction,
         });
       } else {
         pushToast({
-          title: `Created ${issueRef}`,
+          title: tr("Created {{v0}}", { v0: issueRef }),
           tone: "success",
           action: openIssueAction,
         });
@@ -719,7 +720,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
     const hasOtherDraft = differentLaunch || (!sameDraft && (titleRef.current.trim() || descriptionRef.current.trim()
       || savedDraft?.title.trim() || savedDraft?.description.trim()));
     if (pending.payload.data.companyId !== effectiveCompanyId || hasOtherDraft) {
-      pushToast({ title: "A task could not be saved", body: "Open New task to recover the saved request.", tone: "warn" });
+      pushToast({ title: tr("A task could not be saved"), body: tr("Open New task to recover the saved request."), tone: "warn" });
       return;
     }
     if (pending.payload.draft) {
@@ -1522,7 +1523,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
           }
         }}
       >
-        <DialogTitle className="sr-only">{isSubIssueMode ? "New sub-task" : "New task"}</DialogTitle>
+        <DialogTitle className="sr-only">{isSubIssueMode ? tr("New sub-task") : tr("New task")}</DialogTitle>
         <div
           ref={dialogBodyRef}
           className="min-h-0 overflow-y-auto overscroll-contain"
@@ -1533,7 +1534,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
               workMode={workMode}
               onWorkModeChange={setWorkMode}
               disabled={Boolean(visiblePending) || !effectiveCompanyId}
-              placeholder="Describe a task…"
+              placeholder={tr("Describe a task…")}
               mobile={isMobile}
               mentions={mentionOptions}
               companyId={effectiveCompanyId}
@@ -1587,7 +1588,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                             if (!titleRef.current.trim() && !descriptionRef.current.trim()) restoreBackgroundCreate(item, item.rejection ?? null);
                             else if (item.idempotencyKey === durableCreate.pending?.idempotencyKey) durableCreate.resendNow();
                             else durableCreate.enqueue(item.payload, item.idempotencyKey);
-                          }}>Retry saved task: {String(item.payload.data.title ?? item.payload.data.description ?? "New task").slice(0, 80)}</Button>
+                          }}>{tr("Retry saved task:")}{" "}{String(item.payload.data.title ?? item.payload.data.description ?? "New task").slice(0, 80)}</Button>
                         </div>
                       ))}
                       {visiblePending && durableCreate.status !== "sending" ? (
@@ -1618,12 +1619,12 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                             if (awaitingFilesKey && key) clearPendingSend(awaitingFilesKey, key);
                             if (key) discardCreate(key, createRequestRef.current?.payload);
                             createRequestRef.current = null; visibleRequestKey.current = null; setRecoveredCreate(null); setRestoredLaunch(null); setResendError(null);
-                          }}>Cancel saved request</Button> : null}
+                          }}>{tr("Cancel saved request")}</Button> : null}
                         </div>
                       ) : null}
                       {hasTitle ? (
                         <input
-                          aria-label="Task title"
+                          aria-label={tr("Task title")}
                           value={title}
                           // The waiting request is what gets created; later edits would be lost.
                           disabled={submittingRecoveredCreate || Boolean(visiblePending)}
@@ -1640,7 +1641,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                           <div className="max-w-full rounded-md border border-border bg-muted/30 px-2.5 py-1.5 text-xs text-muted-foreground">
                             <div className="flex items-center gap-1.5">
                               <ListTree className="h-3.5 w-3.5 shrink-0" />
-                              <span className="shrink-0">Sub-task of</span>
+                              <span className="shrink-0">{tr("Sub-task of")}</span>
                               <span className="font-medium text-foreground">{parentIssueLabel}</span>
                             </div>
                             {newIssueDefaults.parentTitle ? (
@@ -1655,21 +1656,21 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                   <>
                     {parentPrivacyUnresolved ? (
                       <div role={parentPrivacyError ? "alert" : "status"} className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
-                        <span>{parentPrivacyError ? "Couldn't check parent access." : "Checking parent access…"}</span>
-                        {parentPrivacyError ? <Button variant="ghost" size="sm" onClick={() => void refetchParentPrivacy()}>Retry</Button> : null}
+                        <span>{parentPrivacyError ? tr("Couldn't check parent access.") : tr("Checking parent access…")}</span>
+                        {parentPrivacyError ? <Button variant="ghost" size="sm" onClick={() => void refetchParentPrivacy()}>{tr("Retry")}</Button> : null}
                       </div>
                     ) : null}
                     {worktreeSelectionIncomplete && !worktreesLoading ? (
                       <p role="alert" className="mb-2 text-xs text-destructive">
-                        {worktreesError ? "Couldn't check the selected worktree. Retry in Worktrees or choose New worktree."
-                          : "The selected worktree is no longer available. Choose another worktree or start a new one."}
+                        {worktreesError ? tr("Couldn't check the selected worktree. Retry in Worktrees or choose New worktree.")
+                          : tr("The selected worktree is no longer available. Choose another worktree or start a new one.")}
                       </p>
                     ) : null}
                     {stagedDocuments.length > 0 || stagedAttachments.length > 0 ? (
                       <div className="mt-4 space-y-3 rounded-lg border border-border/70 p-3">
                         {stagedDocuments.length > 0 ? (
                           <div className="space-y-2">
-                            <div className="text-xs font-medium text-muted-foreground">Documents</div>
+                            <div className="text-xs font-medium text-muted-foreground">{tr("Documents")}</div>
                             <div className="space-y-2">
                               {stagedDocuments.map((file) => (
                                 <div
@@ -1699,7 +1700,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                                     className="shrink-0 text-muted-foreground"
                                     onClick={() => removeStagedFile(file.id)}
                                     disabled={submittingRecoveredCreate}
-                                    title="Remove document"
+                                    title={tr("Remove document")}
                                   >
                                     <X className="h-3.5 w-3.5" />
                                   </Button>
@@ -1711,7 +1712,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
 
                         {stagedAttachments.length > 0 ? (
                           <div className="space-y-2">
-                            <div className="text-xs font-medium text-muted-foreground">Attachments</div>
+                            <div className="text-xs font-medium text-muted-foreground">{tr("Attachments")}</div>
                             <div className="space-y-2">
                               {stagedAttachments.map((file) => (
                                 <div
@@ -1733,7 +1734,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                                     className="shrink-0 text-muted-foreground"
                                     onClick={() => removeStagedFile(file.id)}
                                     disabled={submittingRecoveredCreate}
-                                    title="Remove attachment"
+                                    title={tr("Remove attachment")}
                                   >
                                     <X className="h-3.5 w-3.5" />
                                   </Button>
@@ -1750,11 +1751,9 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                         className={`mx-4 mb-2 flex items-start gap-2 rounded-md border ${uiStyle("border-amber-300/70 bg-amber-50/90 px-3 py-2 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100", "border-warning/50 bg-warning-surface px-3 py-2 text-xs text-warning")}`}
                       >
                         <Flag className={uiStyle("mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300", "mt-0.5 h-3.5 w-3.5 shrink-0 text-warning")} />
-                        <span className="leading-snug">
-                          Assigning implies executable intent - leave status as{" "}
-                          <span className="font-medium">Backlog</span> only to deliberately park this. The assignee will
-                          not be woken until status moves to <span className="font-medium">Todo</span> or{" "}
-                          <span className="font-medium">In Progress</span>.
+                        <span className="leading-snug">{tr("Assigning implies executable intent - leave status as")}{" "}
+                          <span className="font-medium">{tr("Backlog")}</span>{" "}{tr("only to deliberately park this. The assignee will not be woken until status moves to")}{" "}<span className="font-medium">{tr("Todo")}</span>{" "}{tr("or")}{" "}
+                          <span className="font-medium">{tr("In Progress")}</span>.
                         </span>
                       </div>
                     ) : null}
@@ -1762,13 +1761,9 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                     {selectedAssigneeAgent?.status === "paused" ? (
                       <div data-testid="new-issue-paused-assignee-note" className="mx-4 mb-2">
                         <InlineBanner tone="warning" icon={PauseCircle} compact>
-                          <span className="font-medium">{selectedAssigneeAgent.name}</span> is paused and will not start
-                          work on this task until it is resumed
-                          {selectedAssigneeAgent.pauseReason === "import"
-                            ? " — it arrived paused from an organization import"
-                            : ""}
-                          . You can resume it from the task page after creating the task.
-                        </InlineBanner>
+                          <span className="font-medium">{selectedAssigneeAgent.name}</span>{" "}{tr("is paused and will not start work on this task until it is resumed")}{selectedAssigneeAgent.pauseReason === "import"
+                            ? tr(" — it arrived paused from an organization import")
+                            : ""}{tr(". You can resume it from the task page after creating the task.")}</InlineBanner>
                       </div>
                     ) : null}
 
@@ -1778,10 +1773,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                         className={`mx-4 mb-2 flex items-start gap-2 rounded-md border ${uiStyle("border-amber-300/70 bg-amber-50/90 px-3 py-2 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100", "border-warning/50 bg-warning-surface px-3 py-2 text-xs text-warning")}`}
                       >
                         <ShieldAlert className={uiStyle("mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300", "mt-0.5 h-3.5 w-3.5 shrink-0 text-warning")} />
-                        <span className="leading-snug">
-                          Low-trust review agent. It can only act inside its assigned review boundary; task, project, or
-                          run policy defines the concrete scope.
-                        </span>
+                        <span className="leading-snug">{tr("Low-trust review agent. It can only act inside its assigned review boundary; task, project, or run policy defines the concrete scope.")}</span>
                       </div>
                     ) : null}
 
@@ -1798,7 +1790,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                       value={projectId}
                       options={projectOptions}
                       recentOptionIds={recentProjectIds}
-                      placeholder="Project"
+                      placeholder={tr("Project")}
                       mobileTitle="Select project"
                       modal
                       className="h-8 min-w-0 flex-1 gap-1.5 border-0 bg-transparent px-2 text-xs shadow-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-0 sm:max-w-64 sm:flex-none"
@@ -1807,21 +1799,21 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                       contentStyle={entityPickerViewportStyle}
                       noneLabel="No project"
                       noneAtTop
-                      searchPlaceholder="Search projects..."
-                      emptyMessage="No projects found."
+                      searchPlaceholder={tr("Search projects...")}
+                      emptyMessage={tr("No projects found.")}
                       onChange={handleProjectChange}
                       renderTriggerValue={(option) =>
                         option && currentProject ? (
                           <>
                             <Folder className="size-3.5 shrink-0" style={{ color: currentProject.color ?? "var(--project-seed)" }} aria-hidden />
                             <span className="truncate">{option.label}</span>
-                            {currentProject.visibility === "private" ? <Lock className="size-3 shrink-0 text-muted-foreground" aria-label="Private project" /> : null}
+                            {currentProject.visibility === "private" ? <Lock className="size-3 shrink-0 text-muted-foreground" aria-label={tr("Private project")} /> : null}
                             <ChevronDown className="size-3 shrink-0 text-muted-foreground" aria-hidden />
                           </>
                         ) : (
                           <>
                             <Folder className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                            <span className="truncate text-muted-foreground">Project</span>
+                            <span className="truncate text-muted-foreground">{tr("Project")}</span>
                             <ChevronDown className="size-3 shrink-0 text-muted-foreground" aria-hidden />
                           </>
                         )
@@ -1833,7 +1825,7 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
                           <>
                             <Folder className="size-4 shrink-0" style={{ color: project?.color ?? "var(--project-seed)" }} aria-hidden />
                             <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                            {project?.visibility === "private" ? <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label="Private project" /> : null}
+                            {project?.visibility === "private" ? <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label={tr("Private project")} /> : null}
                           </>
                         );
                       }}

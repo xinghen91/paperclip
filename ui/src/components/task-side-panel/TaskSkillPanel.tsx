@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, FileText, Loader2, Wrench } from "lucide-react";
 import { companySkillsApi } from "@/api/companySkills";
@@ -20,26 +21,24 @@ export function TaskSkillPanel({ companyId, skillId }: { companyId: string; skil
   if (query.isLoading || view.kind === "reconnecting") {
     return (
       <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground" role="status">
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-        Loading skill…
-      </div>
+        <Loader2 className="size-4 animate-spin" aria-hidden />{tr("Loading skill…")}{" "}</div>
     );
   }
   if (view.kind === "error") {
     if (view.errorKind === "not_found") {
-      return <div className="py-8 text-sm text-muted-foreground" role="status">Skill no longer available.</div>;
+      return <div className="py-8 text-sm text-muted-foreground" role="status">{tr("Skill no longer available.")}</div>;
     }
     if (view.errorKind === "forbidden") {
-      return <div className="py-8 text-sm text-muted-foreground" role="alert">You do not have access to this skill.</div>;
+      return <div className="py-8 text-sm text-muted-foreground" role="alert">{tr("You do not have access to this skill.")}</div>;
     }
     return (
       <div className="py-6">
-        <QueryErrorState error={query.error} action="load the skill" onRetry={view.retry} retrying={view.isFetching} />
+        <QueryErrorState error={query.error} action={tr("load the skill")} onRetry={view.retry} retrying={view.isFetching} />
       </div>
     );
   }
   if (!query.data) {
-    return <div className="py-8 text-sm text-muted-foreground" role="status">Skill no longer available.</div>;
+    return <div className="py-8 text-sm text-muted-foreground" role="status">{tr("Skill no longer available.")}</div>;
   }
   const skill = query.data;
   const previewMarkdown = parseFrontmatterMarkdown(skill.markdown).body;
@@ -56,21 +55,17 @@ export function TaskSkillPanel({ companyId, skillId }: { companyId: string; skil
             size="sm"
             onClick={() => navigate(`/skills/studio/${encodeURIComponent(skill.id)}`)}
           >
-            <ExternalLink className="mr-1.5 size-3.5" aria-hidden />
-            Open in Skill Studio
-          </Button>
+            <ExternalLink className="mr-1.5 size-3.5" aria-hidden />{tr("Open in Skill Studio")}{" "}</Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          {skill.slug} · {skill.currentVersion ? `Revision ${skill.currentVersion.revisionNumber}` : "Current version"}
+          {skill.slug} · {skill.currentVersion ? `Revision ${skill.currentVersion.revisionNumber}` : tr("Current version")}
         </p>
       </header>
       {skill.description ? <p className="text-sm text-muted-foreground">{skill.description}</p> : null}
       <section className="space-y-2">
         <h3 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-          <FileText className="size-3.5" aria-hidden />
-          Skill instructions
-        </h3>
-        <MarkdownBody>{previewMarkdown || "Skill instructions are empty."}</MarkdownBody>
+          <FileText className="size-3.5" aria-hidden />{tr("Skill instructions")}{" "}</h3>
+        <MarkdownBody>{previewMarkdown || tr("Skill instructions are empty.")}</MarkdownBody>
       </section>
     </article>
   );

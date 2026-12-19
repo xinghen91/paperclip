@@ -18,6 +18,7 @@ import {
   type ParsedRecordLink,
 } from "@/lib/record-link";
 
+import { tr } from "@/i18n";
 export interface RecordLinkPreviewCardProps {
   record?: CompanyRecordDetail | null;
   loading?: boolean;
@@ -63,11 +64,9 @@ export function RecordLinkPreviewCard({
       >
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <Lock aria-hidden="true" className="size-3.5 shrink-0" />
-          <span className="font-medium text-foreground">Record unavailable</span>
+          <span className="font-medium text-foreground">{tr("Record unavailable")}</span>
         </div>
-        <p className="m-0 text-xs leading-relaxed text-muted-foreground">
-          This record does not exist or you do not have permission to view it.
-        </p>
+        <p className="m-0 text-xs leading-relaxed text-muted-foreground">{tr("This record does not exist or you do not have permission to view it.")}{" "}</p>
       </div>
     );
   }
@@ -108,8 +107,7 @@ export function RecordLinkPreviewCard({
                 </span>
               ))}
               {updated ? (
-                <span className="text-(length:--text-micro) text-muted-foreground">
-                  Updated{" "}
+                <span className="text-(length:--text-micro) text-muted-foreground"> {tr("Updated")}{" "}
                   <time
                     className="font-mono"
                     dateTime={updated}
@@ -140,9 +138,7 @@ export function RecordLinkPreviewCard({
           ) : null}
         </>
       ) : loading ? (
-        <p className="m-0 text-xs text-muted-foreground" role="status">
-          Loading record…
-        </p>
+        <p className="m-0 text-xs text-muted-foreground" role="status">{tr("Loading record…")}{" "}</p>
       ) : href ? (
         <span className="break-all font-mono text-xs text-muted-foreground">{href}</span>
       ) : null}

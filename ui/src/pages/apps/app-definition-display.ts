@@ -1,5 +1,6 @@
 import { aiConnectionSourceSlug, type AppDefinition, type ToolApplication, type ToolConnection } from "@paperclipai/shared";
 import { aiConnectionRouterSlug, aiConnectionRouterPluginKey } from "@paperclipai/shared";
+import { tr } from "@/i18n";
 
 export { aiConnectionSourceSlug };
 
@@ -19,7 +20,8 @@ export function appDefinitionName(entry: AppGalleryDisplayEntry | null | undefin
 }
 
 export function appDefinitionDescription(entry: AppGalleryDisplayEntry | null | undefined): string {
-  return entry?.description ?? entry?.tagline ?? "";
+  const source = entry?.description ?? entry?.tagline ?? "";
+  return source ? tr(source) : "";
 }
 
 export function appDefinitionLogoUrl(entry: AppGalleryDisplayEntry | null | undefined): string | undefined {

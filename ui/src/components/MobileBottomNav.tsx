@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useCoordinatorWorkspaceEnabled } from "@/hooks/useCoordinatorWorkspaceEnabled";
 import { useMemo } from "react";
@@ -112,6 +113,12 @@ export function MobileBottomNav({ visible }: MobileBottomNavProps) {
     [unreadChats, openNewIssue, inboxBadge.inbox, agentChatEnabled, combinedInboxTasksEnabled, coordinatorWorkspaceEnabled, attentionCount, homePath, responsibilitiesHome],
   );
 
+  const translatedItems = items.map((item) => ({
+    ...item,
+    label: tr(item.label),
+    ariaLabel: item.type === "link" && item.ariaLabel ? tr(item.ariaLabel) : undefined,
+  }));
+
   return (
     <nav
       className={cn(
@@ -119,13 +126,13 @@ export function MobileBottomNav({ visible }: MobileBottomNavProps) {
       )}
       data-visible={visible}
       inert={!visible}
-      aria-label="Mobile navigation"
+      aria-label={tr("Mobile navigation")}
     >
       <div
         className="grid h-16 px-1"
-        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${translatedItems.length}, minmax(0, 1fr))` }}
       >
-        {items.map((item) => {
+        {translatedItems.map((item) => {
           if (item.type === "action") {
             const Icon = item.icon;
             const active = /\/issues\/new(?:\/|$)/.test(location.pathname);

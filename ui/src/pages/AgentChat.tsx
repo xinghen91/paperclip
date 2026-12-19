@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { agentChatsApi } from "@/api/agentChats";
@@ -279,15 +280,13 @@ export function AgentChat() {
     || chatView.kind === "reconnecting" || (!rosterAgent && historyView.kind === "reconnecting");
   if (!loaded || agents.isPending || session.isPending || historyAgent.isFetching && !agent || reconnecting)
     return (
-      <p className="text-sm text-muted-foreground">Loading conversation…</p>
+      <p className="text-sm text-muted-foreground">{tr("Loading conversation…")}</p>
     );
   if (!enabled && !chat.data)
     return (
-      <p className="text-sm text-muted-foreground">
-        Agent Chat is disabled for this instance. An administrator can enable it in{" "}
-        <Link className="underline underline-offset-4" to="/company/settings/instance/experimental#experimental-enableAgentChat">Experimental settings</Link>.
-        {" "}Your workspace preference does not change Chat availability. Existing history remains available through task links.
-      </p>
+      <p className="text-sm text-muted-foreground">{tr("Agent Chat is disabled for this instance. An administrator can enable it in")}{" "}
+        <Link className="underline underline-offset-4" to="/company/settings/instance/experimental#experimental-enableAgentChat">{tr("Experimental settings")}</Link>.
+        {" "}{tr("Your workspace preference does not change Chat availability. Existing history remains available through task links.")}{" "}</p>
     );
   const failed = [agentsView, chatView, ...(rosterAgent ? [] : [historyView])].find((view) => view.kind === "error");
   if (failed)
@@ -295,22 +294,22 @@ export function AgentChat() {
       <QueryErrorState
         size="page"
         error={failed.error}
-        action="load this conversation"
+        action={tr("load this conversation")}
         onRetry={failed.retry}
         retrying={failed.isFetching}
       />
     );
   if (!agent)
-    return <p className="text-sm text-destructive">Agent not found.</p>;
+    return <p className="text-sm text-destructive">{tr("Agent not found.")}</p>;
   if (chat.isPending)
     return (
-      <p className="text-sm text-muted-foreground">Loading conversation…</p>
+      <p className="text-sm text-muted-foreground">{tr("Loading conversation…")}</p>
     );
   return (
     <>
       {greetingError && <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
         <span>{greetingError}</span>
-        <Button variant="outline" size="sm" onClick={() => setGreetingAttempt(attempt => attempt + 1)}>Retry welcome</Button>
+        <Button variant="outline" size="sm" onClick={() => setGreetingAttempt(attempt => attempt + 1)}>{tr("Retry welcome")}</Button>
       </div>}
       <OnboardingWelcomeContext.Provider value={welcomeIssueId ? {
         runId: welcomeRun?.issueId === welcomeIssueId ? welcomeRun.runId : null,

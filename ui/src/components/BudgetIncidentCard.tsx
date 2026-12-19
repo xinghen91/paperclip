@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useState } from "react";
 import type { BudgetIncident, BudgetPolicySummary } from "@paperclipai/shared";
@@ -85,7 +86,7 @@ export function BudgetIncidentCard({
               <div className={isWarning
                 ? `text-(length:--text-micro) uppercase tracking-(--tracking-caps) ${uiStyle("text-amber-700 dark:text-amber-200", "text-warning")}`
                 : `text-(length:--text-micro) uppercase tracking-(--tracking-caps) ${uiStyle("text-red-700/90 dark:text-red-200/80", "text-destructive")}`}>
-                {incident.scopeType} {isWarning ? "budget warning" : "hard stop"}
+                {incident.scopeType} {isWarning ? tr("budget warning") : tr("hard stop")}
               </div>
               <Badge variant={incident.status === "resolved" ? "outline" : "secondary"}>
                 {stateLabel}
@@ -119,7 +120,7 @@ export function BudgetIncidentCard({
         {isIncompleteAccountingHardStop ? null : (
           <div className="rounded-xl border border-border/60 bg-background/60 p-3">
             <label className="text-(length:--text-micro) uppercase tracking-(--tracking-caps) text-muted-foreground">
-              {isRunCap ? "New run cap (attempted runs)" : "New budget (USD)"}
+              {isRunCap ? tr("New run cap (attempted runs)") : tr("New budget (USD)")}
             </label>
             <div className="mt-2 flex flex-col gap-3 sm:flex-row">
               <Input
@@ -137,42 +138,36 @@ export function BudgetIncidentCard({
               >
                 <ArrowUpRight className="h-4 w-4" />
                 {isMutating
-                  ? "Applying..."
+                  ? tr("Applying...")
                   : isRunCap
                     ? isWarning
-                      ? "Raise run cap"
-                      : "Raise cap & resume"
+                      ? tr("Raise run cap")
+                      : tr("Raise cap & resume")
                     : isWarning
-                      ? "Raise budget"
-                      : "Raise budget & resume"}
+                      ? tr("Raise budget")
+                      : tr("Raise budget & resume")}
               </Button>
             </div>
             {parsed !== null && parsed <= effectiveObserved ? (
-              <p className={uiStyle("mt-2 text-xs text-red-700 dark:text-red-200/80", "mt-2 text-xs text-destructive")}>
-                Must exceed current spend.
-              </p>
+              <p className={uiStyle("mt-2 text-xs text-red-700 dark:text-red-200/80", "mt-2 text-xs text-destructive")}>{tr("Must exceed current spend.")}{" "}</p>
             ) : null}
           </div>
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           {isIncompleteAccountingHardStop && !onAllowUnpricedUsage ? (
-            <p className="text-xs text-muted-foreground">
-              Allow unpriced usage in the budget policy to resume.
-            </p>
+            <p className="text-xs text-muted-foreground">{tr("Allow unpriced usage in the budget policy to resume.")}{" "}</p>
           ) : (
             <Button variant="ghost" size="sm" className="text-muted-foreground" disabled={isMutating} onClick={onKeepPaused}>
-              {isWarning ? "Dismiss warning" : "Keep paused"}
+              {isWarning ? tr("Dismiss warning") : tr("Keep paused")}
             </Button>
           )}
           {isIncompleteAccountingHardStop && onAllowUnpricedUsage ? (
             <Button size="sm" disabled={isMutating} onClick={onAllowUnpricedUsage}>
-              {isMutating ? "Applying..." : "Allow unpriced usage"}
+              {isMutating ? tr("Applying...") : tr("Allow unpriced usage")}
             </Button>
           ) : isIncompleteAccountingHardStop ? (
-            <Button variant="ghost" size="sm" className="text-muted-foreground" disabled={isMutating} onClick={onKeepPaused}>
-              Keep paused
-            </Button>
+            <Button variant="ghost" size="sm" className="text-muted-foreground" disabled={isMutating} onClick={onKeepPaused}>{tr("Keep paused")}{" "}</Button>
           ) : null}
         </div>
       </CardContent>

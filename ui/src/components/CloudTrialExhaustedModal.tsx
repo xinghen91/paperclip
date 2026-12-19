@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -208,9 +209,7 @@ export function CloudTrialExhaustedModal({
               </DialogDescription>
               {phase !== "done" && isWorkRequiresModel && heldIssues.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-2">
-                  <span className="text-xs text-muted-foreground mr-1">
-                    Waiting to run:
-                  </span>
+                  <span className="text-xs text-muted-foreground mr-1">{tr("Waiting to run:")}{" "}</span>
                   {heldIssues.map((issue) => (
                     <span
                       key={issue.id}
@@ -227,7 +226,7 @@ export function CloudTrialExhaustedModal({
               {phase !== "done" && status.trialAgents.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 pt-2">
                   <span className="text-xs text-muted-foreground mr-1">
-                    {canMigrate ? "Will update:" : "Waiting on provider:"}
+                    {canMigrate ? tr("Will update:") : tr("Waiting on provider:")}
                   </span>
                   {status.trialAgents.map((agent) => (
                     <span
@@ -251,13 +250,9 @@ export function CloudTrialExhaustedModal({
         <div className="px-6 py-4">
           {phase === "connect" && !canMigrate && (
             <div className="space-y-4 py-2">
-              <p className="text-sm text-muted-foreground">
-                You have read-only access to agent model settings in this company. Ask an administrator to connect a model provider so paused agent work can resume.
-              </p>
+              <p className="text-sm text-muted-foreground">{tr("You have read-only access to agent model settings in this company. Ask an administrator to connect a model provider so paused agent work can resume.")}{" "}</p>
               <div className="flex justify-end">
-                <Button variant="outline" onClick={() => onOpenChange?.(false)}>
-                  Dismiss
-                </Button>
+                <Button variant="outline" onClick={() => onOpenChange?.(false)}> {tr("Dismiss")} </Button>
               </div>
             </div>
           )}
@@ -281,12 +276,8 @@ export function CloudTrialExhaustedModal({
             <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
               <Loader2 className="size-6 animate-spin text-primary" />
               <div className="space-y-1">
-                <p className="text-sm font-medium text-foreground">
-                  Updating your agents to your model provider…
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Switching harnesses and resuming paused work.
-                </p>
+                <p className="text-sm font-medium text-foreground">{tr("Updating your agents to your model provider…")}{" "}</p>
+                <p className="text-xs text-muted-foreground">{tr("Switching harnesses and resuming paused work.")}{" "}</p>
               </div>
             </div>
           )}
@@ -297,9 +288,9 @@ export function CloudTrialExhaustedModal({
                 role="alert"
                 className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
               >
-                <p className="font-medium">Could not finish updating your agents</p>
+                <p className="font-medium">{tr("Could not finish updating your agents")}</p>
                 <p className="mt-1 text-xs opacity-90">
-                  {errorMessage ?? "An unexpected error occurred while updating your agents."}
+                  {errorMessage ?? tr("An unexpected error occurred while updating your agents.")}
                 </p>
               </div>
               <div className="flex items-center justify-between gap-2">
@@ -309,14 +300,10 @@ export function CloudTrialExhaustedModal({
                     setErrorMessage(null);
                     setPhase("connect");
                   }}
-                >
-                  Choose another provider
-                </Button>
+                >{tr("Choose another provider")}{" "}</Button>
                 {lastBinding && (
                   <Button onClick={() => migrateMutation.mutate(lastBinding)}>
-                    <RotateCcw className="size-3.5 mr-1.5" />
-                    Retry update
-                  </Button>
+                    <RotateCcw className="size-3.5 mr-1.5" />{tr("Retry update")}{" "}</Button>
                 )}
               </div>
             </div>
@@ -351,8 +338,8 @@ export function CloudTrialExhaustedModal({
                     {isWorkRequiresModel
                       ? resumedTaskCount > 1
                         ? `Your ${resumedTaskCount} held tasks have been automatically started.`
-                        : "Your held task has been automatically started."
-                      : "Your paused work has been automatically resumed."}
+                        : tr("Your held task has been automatically started.")
+                      : tr("Your paused work has been automatically resumed.")}
                   </span>
                 </div>
               )}
@@ -360,16 +347,12 @@ export function CloudTrialExhaustedModal({
               {migrationResult && !hasResumedWork && isWorkRequiresModel && heldCount > 0 && (
                 <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3.5 py-2.5 text-xs text-muted-foreground">
                   <Sparkles className="size-3.5 shrink-0" />
-                  <span>
-                    Your model provider is connected, but waiting tasks could not be started automatically. Open your tasks to start them.
-                  </span>
+                  <span>{tr("Your model provider is connected, but waiting tasks could not be started automatically. Open your tasks to start them.")}{" "}</span>
                 </div>
               )}
 
               <div className="flex justify-end">
-                <Button onClick={() => onOpenChange?.(false)}>
-                  Continue to workspace
-                  <ArrowRight className="size-3.5 ml-1.5" />
+                <Button onClick={() => onOpenChange?.(false)}>{tr("Continue to workspace")}{" "}<ArrowRight className="size-3.5 ml-1.5" />
                 </Button>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronRight, Palette, Plus, Search, Tag, X } from "lucide-react";
@@ -492,7 +493,7 @@ export function IssueUnifiedLabelsRow({
     : null;
 
   return (
-    <PropertyRow label="Labels" wrap={entries.length > 0}>
+    <PropertyRow label={tr("Labels")} wrap={entries.length > 0}>
       <div
         className="flex w-full min-w-0 flex-col items-start gap-1.5"
         data-testid="issue-unified-labels-row"
@@ -542,22 +543,22 @@ export function IssueUnifiedLabelsRow({
                 {entries.length === 0 ? (
                   <button
                     type="button"
-                    aria-label="Add labels"
+                    aria-label={tr("Add labels")}
                     data-testid="issue-unified-labels-empty-trigger"
                     className="inline-flex items-center gap-1.5 rounded-sm px-1 py-0.5 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
                   >
-                    <span>None</span>
+                    <span>{tr("None")}</span>
                     <Plus className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
                   </button>
                 ) : (
                   <button
                     type="button"
-                    aria-label="Add or edit labels"
+                    aria-label={tr("Add or edit labels")}
                     data-testid="issue-unified-labels-add-trigger"
                     className="inline-flex h-6 items-center gap-0.5 rounded-sm border border-dashed border-border px-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
                   >
                     <Plus className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span>Add</span>
+                    <span>{tr("Add")}</span>
                   </button>
                 )}
               </PopoverTrigger>
@@ -577,9 +578,7 @@ export function IssueUnifiedLabelsRow({
                           setErrorMessage(null);
                         }}
                         className="text-xs text-muted-foreground hover:text-foreground"
-                      >
-                        ← Back to labels
-                      </button>
+                      >{tr("← Back to labels")}{" "}</button>
                       <UnifiedLabelPill
                         labelKey={colorTarget.key}
                         value={colorTarget.value ?? ""}
@@ -618,8 +617,8 @@ export function IssueUnifiedLabelsRow({
                       />
                       <input
                         type="text"
-                        aria-label="Search labels or type key=value"
-                        placeholder="Tag or key=value (e.g. stage=verified)"
+                        aria-label={tr("Search labels or type key=value")}
+                        placeholder={tr("Tag or key=value (e.g. stage=verified)")}
                         value={query}
                         onChange={(e) => {
                           setQuery(e.target.value);
@@ -637,7 +636,7 @@ export function IssueUnifiedLabelsRow({
                       {query ? (
                         <button
                           type="button"
-                          aria-label="Clear label search"
+                          aria-label={tr("Clear label search")}
                           onClick={() => setQuery("")}
                           className="rounded p-0.5 text-muted-foreground hover:text-foreground"
                         >
@@ -649,9 +648,7 @@ export function IssueUnifiedLabelsRow({
                     <div className="max-h-60 space-y-2 overflow-y-auto overscroll-contain p-1.5">
                       {filteredTags.length > 0 ? (
                         <div className="space-y-0.5">
-                          <div className="px-1.5 py-0.5 text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">
-                            Tags
-                          </div>
+                          <div className="px-1.5 py-0.5 text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground"> {tr("Tags")} </div>
                           {filteredTags.map((tag) => {
                             const tagKey = effectiveLabelCatalogKey(tag);
                             const selected =
@@ -679,8 +676,8 @@ export function IssueUnifiedLabelsRow({
                               >
                                 <button
                                   type="button"
-                                  aria-label={`Color for ${visual.displayName}`}
-                                  title="Change color"
+                                  aria-label={tr("Color for {{v0}}", { v0: visual.displayName })}
+                                  title={tr("Change color")}
                                   data-label-swatch={visual.swatch?.id}
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -728,9 +725,7 @@ export function IssueUnifiedLabelsRow({
 
                       {filteredKvGroups.length > 0 ? (
                         <div className="space-y-1.5">
-                          <div className="px-1.5 py-0.5 text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">
-                            Structured key-values
-                          </div>
+                          <div className="px-1.5 py-0.5 text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">{tr("Structured key-values")}{" "}</div>
                           {filteredKvGroups.map(([key, options]) => {
                             const currentVal = labelsState[key];
                             return (
@@ -744,9 +739,7 @@ export function IssueUnifiedLabelsRow({
                                       type="button"
                                       onClick={() => void removeSingleLabel(key)}
                                       className="text-(length:--text-nano) text-muted-foreground hover:text-foreground"
-                                    >
-                                      Clear
-                                    </button>
+                                    > {tr("Clear")} </button>
                                   ) : null}
                                 </div>
                                 <div className="flex flex-wrap gap-1 px-1.5 py-0.5">
@@ -796,8 +789,8 @@ export function IssueUnifiedLabelsRow({
                                         </button>
                                         <button
                                           type="button"
-                                          aria-label={`Recolor ${key}=${optVal}`}
-                                          title={`Color for ${key}=${optVal}`}
+                                          aria-label={tr("Recolor {{v0}}={{v1}}", { v0: key, v1: optVal })}
+                                          title={tr("Color for {{v0}}={{v1}}", { v0: key, v1: optVal })}
                                           onClick={() =>
                                             setColorTarget({ key, value: optVal })
                                           }
@@ -823,8 +816,8 @@ export function IssueUnifiedLabelsRow({
                           {parsedInput.mode === "key_prefix"
                             ? `Type a value after "${parsedInput.normalizedKey}=" and press Enter.`
                             : query.trim()
-                              ? "Press Enter below to apply this label."
-                              : "Type a tag (e.g. urgent) or key=value (e.g. stage=verified)."}
+                              ? tr("Press Enter below to apply this label.")
+                              : tr("Type a tag (e.g. urgent) or key=value (e.g. stage=verified).")}
                         </p>
                       ) : null}
                     </div>
@@ -851,7 +844,7 @@ export function IssueUnifiedLabelsRow({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            aria-label="Pick swatch color"
+                            aria-label={tr("Pick swatch color")}
                             aria-expanded={draftPaletteOpen}
                             onClick={() => setDraftPaletteOpen((v) => !v)}
                             className="h-7 px-2"
@@ -897,7 +890,7 @@ export function IssueUnifiedLabelsRow({
               </PopoverContent>
             </Popover>
           ) : entries.length === 0 ? (
-            <span className="text-sm text-muted-foreground">None</span>
+            <span className="text-sm text-muted-foreground">{tr("None")}</span>
           ) : null}
         </div>
         {!open && errorMessage ? (

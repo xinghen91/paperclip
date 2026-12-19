@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { FolderListItem } from "@paperclipai/shared";
 import { Button } from "@/components/ui/button";
 
+import { tr } from "@/i18n";
 export const INITIAL_VISIBLE_CARDS = 48;
 
 export function useStableCallback<Args extends unknown[], Result>(
@@ -132,9 +133,7 @@ export function DiscoveryLoadMoreFooter({
         variant="outline"
         size="sm"
         onClick={onShowMore}
-      >
-        Show more ({remainingCount} remaining)
-      </Button>
+      >{tr("Show more (")}{remainingCount}{" "}{tr("remaining)")}{" "}</Button>
     </div>
   );
 }

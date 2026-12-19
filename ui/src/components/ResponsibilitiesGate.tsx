@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Navigate, Outlet } from "@/lib/router";
 import { QueryErrorState } from "@/components/QueryView";
 import { useResponsibilitiesEnabled } from "@/hooks/useResponsibilitiesEnabled";
@@ -13,7 +14,7 @@ import { DASHBOARD_HOME_PATH } from "@/lib/company-home";
  */
 export function ResponsibilitiesGate() {
   const { enabled, loaded, error, retry } = useResponsibilitiesEnabled();
-  if (error) return <QueryErrorState error={error} size="page" action="load your settings" onRetry={retry} />;
+  if (error) return <QueryErrorState error={error} size="page" action={tr("load your settings")} onRetry={retry} />;
   if (!loaded) return null;
   if (!enabled) return <Navigate to={DASHBOARD_HOME_PATH} replace />;
   return <Outlet />;

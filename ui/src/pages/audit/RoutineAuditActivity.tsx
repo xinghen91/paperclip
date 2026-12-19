@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Activity } from "lucide-react";
 import { routinesApi } from "@/api/routines";
@@ -34,9 +35,7 @@ export function RoutineAuditActivity({
   // the first load reads as loading, and only a real failure shows copy.
   if (activityView.kind === "loading" || activityView.kind === "reconnecting") {
     return (
-      <div className="border-y border-border py-14 text-center text-sm text-muted-foreground">
-        Loading routine activity…
-      </div>
+      <div className="border-y border-border py-14 text-center text-sm text-muted-foreground">{tr("Loading routine activity…")}{" "}</div>
     );
   }
 
@@ -44,7 +43,7 @@ export function RoutineAuditActivity({
     return (
       <QueryErrorState
         error={activityView.error}
-        action="load routine activity"
+        action={tr("load routine activity")}
         onRetry={activityView.retry}
         retrying={activityView.isFetching}
       />
@@ -53,11 +52,11 @@ export function RoutineAuditActivity({
 
   const events = activityView.data ?? [];
   if (events.length === 0) {
-    return <EmptyState icon={Activity} message="No routine activity yet." />;
+    return <EmptyState icon={Activity} message={tr("No routine activity yet.")} />;
   }
 
   return (
-    <div className="border-y border-border" aria-label="Routine activity">
+    <div className="border-y border-border" aria-label={tr("Routine activity")}>
       {events.map((event) => (
         <RoutineActivityRow key={event.id} event={event} />
       ))}

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { AgentIdentity } from "@/components/AgentIdentity";
 import { AgentQueueWaitChip } from "./AgentQueueWait";
@@ -119,18 +120,16 @@ export function IssueColumnPicker({
           variant={iconOnly ? "outline" : "ghost"}
           size={iconOnly ? "icon" : "sm"}
           className={iconOnly ? "h-8 w-8 shrink-0" : "hidden h-8 shrink-0 px-2 text-xs sm:inline-flex"}
-          title="Columns"
+          title={tr("Columns")}
         >
           <Columns3 className={iconOnly ? "h-3.5 w-3.5" : "mr-1 h-3.5 w-3.5"} />
-          {!iconOnly && "Columns"}
+          {!iconOnly && tr("Columns")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-(--sz-300px) rounded-xl border-border/70 p-1.5 shadow-xl shadow-black/10">
         <DropdownMenuLabel className="px-2 pb-1 pt-1.5">
           <div className="space-y-1">
-            <div className="text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-              Desktop task rows
-            </div>
+            <div className="text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">{tr("Desktop task rows")}{" "}</div>
             <div className="text-sm font-medium text-foreground">
               {title}
             </div>
@@ -163,12 +162,8 @@ export function IssueColumnPicker({
             className="items-start rounded-lg px-3 py-2.5 pl-8"
           >
             <span className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium text-foreground">
-                Date group separators
-              </span>
-              <span className="text-xs leading-relaxed text-muted-foreground">
-                Show Today, Yesterday, and Earlier rules on newest-first task lists.
-              </span>
+              <span className="text-sm font-medium text-foreground">{tr("Date group separators")}{" "}</span>
+              <span className="text-xs leading-relaxed text-muted-foreground">{tr("Show Today, Yesterday, and Earlier rules on newest-first task lists.")}{" "}</span>
             </span>
           </DropdownMenuCheckboxItem>
         ) : null}
@@ -176,9 +171,7 @@ export function IssueColumnPicker({
         <DropdownMenuItem
           onSelect={onResetColumns}
           className="rounded-lg px-3 py-2 text-sm"
-        >
-          Reset defaults
-          <span className="ml-auto text-xs text-muted-foreground">status, id, updated</span>
+        >{tr("Reset defaults")}{" "}<span className="ml-auto text-xs text-muted-foreground">{tr("status, id, updated")}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -247,9 +240,7 @@ export function InboxIssueMetaLeading({
               "hidden text-(length:--text-micro) font-medium sm:inline",
               uiStyle("text-blue-600 dark:text-blue-400", "text-info"),
             )}
-          >
-            Live
-          </span>
+          > {tr("Live")} </span>
         </Badge>
       )}
       {showSubtreeLiveChip && !isLive && subtreeLiveCount > 0 && (
@@ -258,7 +249,7 @@ export function InboxIssueMetaLeading({
             "px-1.5 sm:gap-1.5 sm:px-2",
             "border-border bg-transparent",
           )}
-          title={`${subtreeLiveCount} sub-task${subtreeLiveCount === 1 ? "" : "s"} running below`}
+          title={tr("{{v0}} sub-task{{v1}} running below", { v0: subtreeLiveCount, v1: subtreeLiveCount === 1 ? "" : "s" })}
         >
           <span
             className={cn(
@@ -268,8 +259,7 @@ export function InboxIssueMetaLeading({
             aria-hidden="true"
           />
           <span className="hidden text-(length:--text-micro) font-medium text-muted-foreground sm:inline">
-            {subtreeLiveCount} live below
-          </span>
+            {subtreeLiveCount}{" "}{tr("live below")}{" "}</span>
         </Badge>
       )}
     </>
@@ -362,9 +352,7 @@ export const InboxIssueTrailingColumns = memo(function InboxIssueTrailingColumns
           }
 
           return (
-            <span key={column} className="min-w-0 truncate text-xs text-muted-foreground">
-              Unassigned
-            </span>
+            <span key={column} className="min-w-0 truncate text-xs text-muted-foreground"> {tr("Unassigned")} </span>
           );
         }
 
@@ -401,9 +389,7 @@ export const InboxIssueTrailingColumns = memo(function InboxIssueTrailingColumns
           }
 
           return (
-            <span key={column} className="min-w-0 truncate text-xs text-muted-foreground">
-              Unknown
-            </span>
+            <span key={column} className="min-w-0 truncate text-xs text-muted-foreground"> {tr("Unknown")} </span>
           );
         }
 
@@ -427,9 +413,7 @@ export const InboxIssueTrailingColumns = memo(function InboxIssueTrailingColumns
           }
 
           return (
-            <span key={column} className="min-w-0 truncate text-xs text-muted-foreground">
-              No project
-            </span>
+            <span key={column} className="min-w-0 truncate text-xs text-muted-foreground">{tr("No project")}{" "}</span>
           );
         }
 
@@ -486,7 +470,7 @@ export const InboxIssueTrailingColumns = memo(function InboxIssueTrailingColumns
               {parentIdentifier ? (
                 <span className="font-mono">{parentIdentifier}</span>
               ) : (
-                <span className="italic">Sub-task</span>
+                <span className="italic">{tr("Sub-task")}</span>
               )}
             </span>
           );

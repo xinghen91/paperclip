@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -121,16 +122,14 @@ export function Companies() {
       <div className="flex items-center justify-end">
         {isCloud ? null : (
           <Button size="sm" onClick={() => openOnboarding()}>
-            <Plus className="h-3.5 w-3.5 mr-1.5" />
-            New Organization
-          </Button>
+            <Plus className="h-3.5 w-3.5 mr-1.5" />{tr("New Organization")}{" "}</Button>
         )}
       </div>
 
       <div className="min-h-6">
-        {loading && <p className="text-sm text-muted-foreground">Loading organizations...</p>}
+        {loading && <p className="text-sm text-muted-foreground">{tr("Loading organizations...")}</p>}
         {error ? (
-          <QueryErrorState size="inline" error={error} action="load organizations" onRetry={() => void retryCompanies()} />
+          <QueryErrorState size="inline" error={error} action={tr("load organizations")} onRetry={() => void retryCompanies()} />
         ) : null}
       </div>
 
@@ -250,17 +249,13 @@ export function Companies() {
                       <DropdownMenuItem
                         onClick={() => startEdit(company.id, company.name)}
                       >
-                        <Pencil className="h-3.5 w-3.5" />
-                        Rename
-                      </DropdownMenuItem>
+                        <Pencil className="h-3.5 w-3.5" /> {tr("Rename")} </DropdownMenuItem>
                       {company.status === "archived" && canArchive && (
                         <DropdownMenuItem
                           disabled={unarchiveMutation.isPending}
                           onClick={() => unarchiveMutation.mutate(company.id)}
                         >
-                          <ArchiveRestore className="h-3.5 w-3.5" />
-                          Unarchive
-                        </DropdownMenuItem>
+                          <ArchiveRestore className="h-3.5 w-3.5" /> {tr("Unarchive")} </DropdownMenuItem>
                       )}
                       {canDelete && (
                         <>
@@ -269,9 +264,7 @@ export function Companies() {
                             variant="destructive"
                             onClick={() => setConfirmDeleteId(company.id)}
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Delete Organization
-                          </DropdownMenuItem>
+                            <Trash2 className="h-3.5 w-3.5" />{tr("Delete Organization")}{" "}</DropdownMenuItem>
                         </>
                       )}
                     </DropdownMenuContent>
@@ -299,12 +292,12 @@ export function Companies() {
                     {formatCents(company.spentMonthlyCents)}
                     {company.budgetMonthlyCents > 0
                       ? <> / {formatCents(company.budgetMonthlyCents)} <span className="text-xs">({budgetPct}%)</span></>
-                      : <span className="text-xs ml-1">Unlimited budget</span>}
+                      : <span className="text-xs ml-1">{tr("Unlimited budget")}</span>}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 ml-auto">
                   <Calendar className="h-3.5 w-3.5" />
-                  <span>Created {relativeTime(company.createdAt)}</span>
+                  <span>{tr("Created")} {relativeTime(company.createdAt)}</span>
                 </div>
               </div>
 
@@ -314,18 +307,14 @@ export function Companies() {
                   className="mt-4 flex items-center justify-between bg-destructive/5 border border-destructive/20 rounded-md px-4 py-3"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <p className="text-sm text-destructive font-medium">
-                    Delete this organization and all its data? This cannot be undone.
-                  </p>
+                  <p className="text-sm text-destructive font-medium">{tr("Delete this organization and all its data? This cannot be undone.")}{" "}</p>
                   <div className="flex items-center gap-2 ml-4 shrink-0">
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => setConfirmDeleteId(null)}
                       disabled={deleteMutation.isPending}
-                    >
-                      Cancel
-                    </Button>
+                    > {tr("Cancel")} </Button>
                     <Button
                       variant="destructive"
                       size="sm"

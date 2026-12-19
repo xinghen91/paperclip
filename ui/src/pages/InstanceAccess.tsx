@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,9 +24,9 @@ export function InstanceAccess() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Settings", href: "/company/settings" },
-      { label: "Instance settings", href: "/company/settings/instance/general" },
-      { label: "Access" },
+      { label: tr("Settings"), href: "/company/settings" },
+      { label: tr("Instance settings"), href: "/company/settings/instance/general" },
+      { label: tr("Access") },
     ]);
   }, [setBreadcrumbs]);
 
@@ -77,7 +78,7 @@ export function InstanceAccess() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.access.userCompanyAccess(selectedUserId!) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.access.adminUsers(search) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.companies.all });
-      pushToast({ title: "Organization access updated", tone: "success" });
+      pushToast({ title: tr("Organization access updated"), tone: "success" });
     },
   });
 
@@ -92,7 +93,7 @@ export function InstanceAccess() {
       if (selectedUserId) {
         await queryClient.invalidateQueries({ queryKey: queryKeys.access.userCompanyAccess(selectedUserId) });
       }
-      pushToast({ title: "Instance role updated", tone: "success" });
+      pushToast({ title: tr("Instance role updated"), tone: "success" });
     },
   });
 
@@ -102,18 +103,18 @@ export function InstanceAccess() {
     !accountSettled ||
     (usersQuery.isSuccess && (companiesQuery.isPending || companiesView.kind === "reconnecting"))
   ) {
-    return <div className="text-sm text-muted-foreground">Loading instance access…</div>;
+    return <div className="text-sm text-muted-foreground">{tr("Loading instance access…")}</div>;
   }
 
   if (usersView.kind === "error") {
     if (usersView.errorKind === "forbidden") {
-      return <div className="text-sm text-destructive">Instance admin access is required to manage users.</div>;
+      return <div className="text-sm text-destructive">{tr("Instance admin access is required to manage users.")}</div>;
     }
     return (
       <QueryErrorState
         size="page"
         error={usersQuery.error}
-        action="load users"
+        action={tr("load users")}
         onRetry={usersView.retry}
         retrying={usersView.isFetching}
       />
@@ -125,7 +126,7 @@ export function InstanceAccess() {
       <QueryErrorState
         size="page"
         error={companiesQuery.error}
-        action="load organizations"
+        action={tr("load organizations")}
         onRetry={companiesView.retry}
         retrying={companiesView.isFetching}
       />
@@ -137,22 +138,22 @@ export function InstanceAccess() {
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <Shield className="h-5 w-5 text-muted-foreground" />
-          <h1 className="text-lg font-semibold">Instance Access</h1>
+          <h1 className="text-lg font-semibold">{tr("Instance Access")}</h1>
         </div>
         <p className="max-w-3xl text-sm text-muted-foreground">
-          Search users, manage instance-admin status, and control which organizations they can access.
+          {tr("Search users, manage instance-admin status, and control which organizations they can access.")}
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-(--gtc-34)">
         <Card className="block space-y-4 p-4">
           <label className="block space-y-2 text-sm">
-            <span className="font-medium">Search users</span>
+            <span className="font-medium">{tr("Search users")}</span>
             <input
               className={`w-full rounded-md border ${uiStyle("border-border", "field-outline")} bg-background px-3 py-2`}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by name or email"
+              placeholder={tr("Search by name or email")}
             />
           </label>
           <div className="space-y-2">
@@ -177,7 +178,7 @@ export function InstanceAccess() {
                   ) : null}
                 </div>
                 <div className="mt-2 text-xs text-muted-foreground">
-                  {user.activeCompanyMembershipCount} active organization memberships
+                  {user.activeCompanyMembershipCount} {tr("active organization memberships")}
                 </div>
               </button>
             ))}
@@ -186,13 +187,13 @@ export function InstanceAccess() {
 
         <Card className="block space-y-4 p-5">
           {!selectedUserId ? (
-            <div className="text-sm text-muted-foreground">Select a user to inspect instance access.</div>
+            <div className="text-sm text-muted-foreground">{tr("Select a user to inspect instance access.")}</div>
           ) : userAccessQuery.isLoading || userAccessView.kind === "reconnecting" ? (
-            <div className="text-sm text-muted-foreground">Loading user access…</div>
+            <div className="text-sm text-muted-foreground">{tr("Loading user access…")}</div>
           ) : userAccessView.kind === "error" ? (
             <QueryErrorState
               error={userAccessQuery.error}
-              action="load user access"
+              action={tr("load user access")}
               onRetry={userAccessView.retry}
               retrying={userAccessView.isFetching}
             />
@@ -212,15 +213,15 @@ export function InstanceAccess() {
                   onClick={() => setAdminMutation.mutate(!(selectedUser?.isInstanceAdmin ?? false))}
                   disabled={setAdminMutation.isPending}
                 >
-                  {selectedUser?.isInstanceAdmin ? "Remove instance admin" : "Promote to instance admin"}
+                  {selectedUser?.isInstanceAdmin ? tr("Remove instance admin") : tr("Promote to instance admin")}
                 </Button>
               </div>
 
               <div className="space-y-3">
                 <div>
-                  <h2 className="text-sm font-semibold">Organization access</h2>
+                  <h2 className="text-sm font-semibold">{tr("Organization access")}</h2>
                   <p className="text-sm text-muted-foreground">
-                    Toggle organization membership for this user. New access defaults to an active operator membership.
+                    {tr("Toggle organization membership for this user. New access defaults to an active operator membership.")}
                   </p>
                 </div>
                 <div className="grid gap-3 md:grid-cols-2">
@@ -252,13 +253,13 @@ export function InstanceAccess() {
                     onClick={() => updateCompanyAccessMutation.mutate()}
                     disabled={updateCompanyAccessMutation.isPending}
                   >
-                    {updateCompanyAccessMutation.isPending ? "Saving…" : "Save organization access"}
+                    {updateCompanyAccessMutation.isPending ? tr("Saving…") : tr("Save organization access")}
                   </Button>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <h2 className="text-sm font-semibold">Current memberships</h2>
+                <h2 className="text-sm font-semibold">{tr("Current memberships")}</h2>
                 <div className="space-y-2">
                   {(userAccessQuery.data?.companyAccess ?? []).map((membership) => (
                     <div
@@ -268,7 +269,7 @@ export function InstanceAccess() {
                       <div>
                         <div className="font-medium">{membership.companyName || membership.companyId}</div>
                         <div className="text-muted-foreground">
-                          {membership.membershipRole || "unset"} • {membership.status}
+                          {tr(membership.membershipRole ? ({ owner: "Owner", admin: "Admin", operator: "Operator", viewer: "Viewer" } as Record<string, string>)[membership.membershipRole] ?? membership.membershipRole : "unset")} • {tr(membership.status === "active" ? "Active" : membership.status === "pending" ? "Pending" : membership.status === "suspended" ? "Suspended" : membership.status === "archived" ? "Archived" : membership.status)}
                         </div>
                       </div>
                       <div className="text-xs text-muted-foreground">

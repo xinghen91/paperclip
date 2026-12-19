@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Ban, Check } from "lucide-react";
 import { ASANA_LABEL_SWATCHES, type AsanaLabelSwatchId } from "@paperclipai/shared";
 import { cn } from "../../lib/utils";
@@ -17,8 +18,7 @@ export function AsanaLabelSwatchPicker({
     <div className="flex flex-col gap-2" data-testid="asana-swatch-picker">
       {targetLabel ? (
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-xs font-medium text-foreground">
-            Color for <span className="font-mono">{targetLabel}</span>
+          <span className="truncate text-xs font-medium text-foreground">{tr("Color for")}{" "}<span className="font-mono">{targetLabel}</span>
           </span>
           {scopeHint ? (
             <span className="shrink-0 text-xs text-muted-foreground">{scopeHint}</span>
@@ -28,7 +28,7 @@ export function AsanaLabelSwatchPicker({
 
       <div
         role="radiogroup"
-        aria-label={targetLabel ? `Color for ${targetLabel}` : "Label color"}
+        aria-label={targetLabel ? `Color for ${targetLabel}` : tr("Label color")}
         className="grid grid-cols-8 gap-1.5"
       >
         {ASANA_LABEL_SWATCHES.map((swatch) => {
@@ -69,7 +69,7 @@ export function AsanaLabelSwatchPicker({
         )}
       >
         <Ban className="h-3 w-3 shrink-0" aria-hidden="true" />
-        <span>No color (neutral)</span>
+        <span>{tr("No color (neutral)")}</span>
         {value === "none" ? (
           <Check className="ml-auto h-3 w-3 shrink-0" aria-hidden="true" />
         ) : null}

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import {
   memo,
   useCallback,
@@ -173,7 +174,7 @@ function FindingCardBody({ data }: { data: Record<string, unknown> }) {
 
       {recommendation ? (
         <div className="rounded-sm border-l-2 border-border bg-muted/40 px-2.5 py-1.5 text-xs">
-          <span className="font-medium text-foreground">Recommendation: </span>
+          <span className="font-medium text-foreground">{tr("Recommendation:")}{" "}</span>
           <span className="text-muted-foreground">{recommendation}</span>
         </div>
       ) : null}
@@ -246,7 +247,7 @@ function TestReportCardBody({ data }: { data: Record<string, unknown> }) {
             ) : (
               <XCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
             )}
-            {isPassed ? "Passed" : "Failed"}
+            {isPassed ? tr("Passed") : tr("Failed")}
           </Badge>
           {command ? (
             <span className="truncate rounded-sm border border-border bg-muted/40 px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
@@ -265,13 +266,13 @@ function TestReportCardBody({ data }: { data: Record<string, unknown> }) {
       {passedCount !== null || failedCount !== null || skippedCount !== null || computedTotal !== null ? (
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
           <div className="rounded-sm border border-border bg-muted/30 px-2.5 py-1.5">
-            <div className="text-xs text-muted-foreground">Passed</div>
+            <div className="text-xs text-muted-foreground">{tr("Passed")}</div>
             <div className="font-mono text-sm font-semibold text-(--diff-add-fg)">
               {passedCount ?? 0}
             </div>
           </div>
           <div className="rounded-sm border border-border bg-muted/30 px-2.5 py-1.5">
-            <div className="text-xs text-muted-foreground">Failed</div>
+            <div className="text-xs text-muted-foreground">{tr("Failed")}</div>
             <div
               className={cn(
                 "font-mono text-sm font-semibold",
@@ -282,13 +283,13 @@ function TestReportCardBody({ data }: { data: Record<string, unknown> }) {
             </div>
           </div>
           <div className="rounded-sm border border-border bg-muted/30 px-2.5 py-1.5">
-            <div className="text-xs text-muted-foreground">Skipped</div>
+            <div className="text-xs text-muted-foreground">{tr("Skipped")}</div>
             <div className="font-mono text-sm font-semibold text-muted-foreground">
               {skippedCount ?? 0}
             </div>
           </div>
           <div className="rounded-sm border border-border bg-muted/30 px-2.5 py-1.5">
-            <div className="text-xs text-muted-foreground">Total</div>
+            <div className="text-xs text-muted-foreground">{tr("Total")}</div>
             <div className="font-mono text-sm font-semibold text-foreground">
               {computedTotal ?? 0}
             </div>
@@ -300,8 +301,7 @@ function TestReportCardBody({ data }: { data: Record<string, unknown> }) {
 
       {failures.length > 0 ? (
         <div className="space-y-1.5 rounded-sm border border-destructive/30 bg-destructive/5 p-2">
-          <div className="text-xs font-medium text-destructive">
-            Failing tests ({failures.length})
+          <div className="text-xs font-medium text-destructive">{tr("Failing tests (")}{failures.length})
           </div>
           <ul className="space-y-1">
             {failures.map((failure, idx) => (
@@ -361,8 +361,7 @@ function GitCommitCardBody({ data }: { data: Record<string, unknown> }) {
         <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
           {filesChanged !== null ? (
             <span>
-              {filesChanged} {filesChanged === 1 ? "file" : "files"} changed
-            </span>
+              {filesChanged} {filesChanged === 1 ? tr("file") : tr("files")} {tr("changed")} </span>
           ) : null}
           {insertions !== null ? (
             <span className="text-(--diff-add-fg)">+{insertions}</span>
@@ -442,9 +441,7 @@ function PullRequestCardBody({ data }: { data: Record<string, unknown> }) {
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 font-mono text-xs text-primary hover:underline"
-          >
-            Open PR
-            <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+          >{tr("Open PR")}{" "}<ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
           </a>
         ) : null}
       </div>
@@ -469,12 +466,12 @@ function PullRequestCardBody({ data }: { data: Record<string, unknown> }) {
 
 function CustomValueView({ value, depth = 0 }: { value: unknown; depth?: number }) {
   if (value === null || value === undefined) {
-    return <span className="font-mono text-xs text-muted-foreground">null</span>;
+    return <span className="font-mono text-xs text-muted-foreground">{tr("null")}</span>;
   }
   if (typeof value === "boolean") {
     return (
       <Badge variant="outline" className="font-mono text-xs font-normal">
-        {value ? "true" : "false"}
+        {value ? tr("true") : tr("false")}
       </Badge>
     );
   }
@@ -666,7 +663,7 @@ export const SchemaBlockCard = memo(function SchemaBlockCard({
         <div className="flex items-center gap-1">
           <div
             role="group"
-            aria-label={`View mode for ${schemaRefLabel}`}
+            aria-label={tr("View mode for {{v0}}", { v0: schemaRefLabel })}
             className="inline-flex items-center rounded-sm border border-border bg-background p-0.5"
           >
             <button
@@ -679,9 +676,7 @@ export const SchemaBlockCard = memo(function SchemaBlockCard({
                   ? "bg-accent text-accent-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
-            >
-              Structured
-            </button>
+            > {tr("Structured")} </button>
             <button
               type="button"
               aria-pressed={viewMode === "json"}
@@ -700,7 +695,7 @@ export const SchemaBlockCard = memo(function SchemaBlockCard({
             <button
               type="button"
               onClick={() => void handleCopyJson()}
-              aria-label={`Copy ${schemaRefLabel} JSON`}
+              aria-label={tr("Copy {{v0}} JSON", { v0: schemaRefLabel })}
               title={copied ? "Copied" : "Copy JSON"}
               className="inline-flex items-center gap-1 rounded-sm border border-border bg-background px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
             >

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -1169,7 +1170,7 @@ export function ProviderAuthStep({
       {showProviderHeader && (
         <ModelSourceTiles
           animateLayout={false}
-          label="Connect your model provider"
+          label={tr("Connect your model provider")}
           sources={[
             { id: adapterType, label: provider, icon: signInMark },
             ...(managedAccount?.onOtherModels ? [otherModelsTile] : []),
@@ -1251,8 +1252,8 @@ export function ProviderAuthStep({
                       value={apiKey}
                       placeholder={
                         storedApiConnection
-                          ? "Key entered. Retry the connection."
-                          : "Enter API key here"
+                          ? tr("Key entered. Retry the connection.")
+                          : tr("Enter API key here")
                       }
                       rejected={apiKeyRejected || externalApiKeyRejected}
                       disabled={busy || externalBusy || disabled}
@@ -1282,11 +1283,11 @@ export function ProviderAuthStep({
               )}
             </OnboardingLoginCard>
           ) : savedSubscription && !needsLogin ? null : savedKeys.loading ? (
-            <p role="status" className="text-sm text-muted-foreground">Checking saved subscriptions…</p>
+            <p role="status" className="text-sm text-muted-foreground">{tr("Checking saved subscriptions…")}</p>
           ) : needsLogin && loginComputerError ? (
             <div className="space-y-2">
               <p role="alert" className="text-sm text-destructive">
-                {loginComputerError}
+                {tr(loginComputerError)}
               </p>
               {onRetryLoginComputer && (
                 <Button
@@ -1294,16 +1295,12 @@ export function ProviderAuthStep({
                   variant="outline"
                   disabled={retryingLoginComputer}
                   onClick={onRetryLoginComputer}
-                >
-                  Retry preparation
-                </Button>
+                >{tr("Retry preparation")}{" "}</Button>
               )}
             </div>
           ) : needsLogin && loginHostPending ? (
             <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
-              Sign-in starts when your agent&rsquo;s computer is ready.
-            </p>
+              <Loader2 className="size-4 animate-spin" />{tr("Sign-in starts when your agent’s computer is ready.")}{" "}</p>
           ) : preparingEnvironment ||
             (needsHealth && health.isPending && !needsLogin) ||
             (canUseLocalLogin &&
@@ -1333,9 +1330,7 @@ export function ProviderAuthStep({
                 className="w-fit gap-1 rounded-full py-0 pl-3 pr-6"
                 onClick={() => setLoginRequested(true)}
               >
-                <span className="size-(--sz-30px) shrink-0">{signInMark}</span>
-                Prepare sign-in
-              </Button>
+                <span className="size-(--sz-30px) shrink-0">{signInMark}</span>{tr("Prepare sign-in")}{" "}</Button>
             </OnboardingLoginCard>
           ) : needsLogin ? (
             <AdapterLoginPanel
@@ -1452,8 +1447,8 @@ export function ProviderAuthStep({
           ) : localReady ? (
             <p role="status" className="text-sm text-muted-foreground">
               {combinedError
-                ? "Retry saving your connected account."
-                : "Saving your connected account…"}
+                ? tr("Retry saving your connected account.")
+                : tr("Saving your connected account…")}
             </p>
           ) : canUseLocalLogin && !storedLogin.data ? (
             <LocalProviderLoginInstructions
@@ -1488,17 +1483,11 @@ export function ProviderAuthStep({
               }}
             />
           ) : browserSignInUnavailable ? (
-            <p role="status" className="text-sm text-muted-foreground">
-              This environment does not support browser sign-in. Switch to an API key below instead.
-            </p>
+            <p role="status" className="text-sm text-muted-foreground">{tr("This environment does not support browser sign-in. Switch to an API key below instead.")}{" "}</p>
           ) : storedLogin.data ? (
-            <p className="text-sm text-muted-foreground">
-              Use your saved Claude subscription for this agent.
-            </p>
+            <p className="text-sm text-muted-foreground">{tr("Use your saved Claude subscription for this agent.")}{" "}</p>
           ) : auth.data?.status === "present" ? (
-            <p className="text-sm text-muted-foreground">
-              Use the existing provider connection for this environment.
-            </p>
+            <p className="text-sm text-muted-foreground">{tr("Use the existing provider connection for this environment.")}{" "}</p>
           ) : null}
         </div>
       </OnboardingSignInRetry.Provider>
@@ -1510,9 +1499,7 @@ export function ProviderAuthStep({
       )}
 
       {allowSavedCredentials && method === "subscription" && storedLoginView.kind === "error" && (
-        <p role="alert" className="mt-4 text-sm text-destructive">
-          Could not check your saved Claude subscription. Try again.
-        </p>
+        <p role="alert" className="mt-4 text-sm text-destructive">{tr("Could not check your saved Claude subscription. Try again.")}{" "}</p>
       )}
       {combinedError && (
         <p role="alert" className="mt-4 text-sm text-destructive">
@@ -1520,9 +1507,7 @@ export function ProviderAuthStep({
         </p>
       )}
       {needsHealth && healthView.kind === "error" && (
-        <p role="alert" className="mt-4 text-sm text-destructive">
-          Could not prepare sign-in. Reload this page to try again.
-        </p>
+        <p role="alert" className="mt-4 text-sm text-destructive">{tr("Could not prepare sign-in. Reload this page to try again.")}{" "}</p>
       )}
 
       {diagnosticsSlot && <div className="mt-4">{diagnosticsSlot}</div>}

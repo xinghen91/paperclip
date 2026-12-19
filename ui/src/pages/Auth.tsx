@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -105,7 +106,7 @@ export function AuthPage() {
         size="panel"
         className="p-6"
         error={bootError}
-        action="check sign-in"
+        action={tr("check sign-in")}
         onRetry={() => {
           void healthQuery.refetch();
           void sessionQuery.refetch();
@@ -132,18 +133,18 @@ export function AuthPage() {
           </div>
 
           <h1 className="text-xl font-semibold">
-            {mode === "sign_in" ? "Sign in to Paperclip" : "Create your Paperclip account"}
+            {mode === "sign_in" ? tr("Sign in to Paperclip") : tr("Create your Paperclip account")}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {mode === "sign_in"
-              ? "Use your email and password to access this instance."
-              : "Create an account for this instance. Email confirmation is not required in v1."}
+              ? tr("Use your email and password to access this instance.")
+              : tr("Create an account for this instance. Email confirmation is not required in v1.")}
           </p>
 
           <form
             className="mt-6 space-y-4"
             method="post"
-            action={mode === "sign_up" ? "/api/auth/sign-up/email" : "/api/auth/sign-in/email"}
+            action={mode === "sign_up" ? tr("/api/auth/sign-up/email") : tr("/api/auth/sign-in/email")}
             onSubmit={(event) => {
               event.preventDefault();
               if (mutation.isPending) return;
@@ -156,7 +157,7 @@ export function AuthPage() {
           >
             {mode === "sign_up" && (
               <div>
-                <label htmlFor="name" className="text-xs text-muted-foreground mb-1 block">Name</label>
+                <label htmlFor="name" className="text-xs text-muted-foreground mb-1 block">{tr("Name")}</label>
                 <input
                   id="name"
                   name="name"
@@ -173,7 +174,7 @@ export function AuthPage() {
               </div>
             )}
             <div>
-              <label htmlFor="email" className="text-xs text-muted-foreground mb-1 block">Email</label>
+              <label htmlFor="email" className="text-xs text-muted-foreground mb-1 block">{tr("Email")}</label>
               <input
                 id="email"
                 name="email"
@@ -190,7 +191,7 @@ export function AuthPage() {
               />
             </div>
             <div>
-              <label htmlFor="password" className="text-xs text-muted-foreground mb-1 block">Password</label>
+              <label htmlFor="password" className="text-xs text-muted-foreground mb-1 block">{tr("Password")}</label>
               <input
                 id="password"
                 name="password"
@@ -217,15 +218,15 @@ export function AuthPage() {
               className={`w-full ${!canSubmit && !mutation.isPending ? "opacity-50" : ""}`}
             >
               {mutation.isPending
-                ? "Working…"
+                ? tr("Working…")
                 : mode === "sign_in"
-                  ? "Sign In"
-                  : "Create Account"}
+                  ? tr("Sign In")
+                  : tr("Create Account")}
             </Button>
           </form>
 
           <div className="mt-5 text-sm text-muted-foreground">
-            {mode === "sign_in" ? "Need an account?" : "Already have an account?"}{" "}
+            {mode === "sign_in" ? tr("Need an account?") : tr("Already have an account?")}{" "}
             <button
               type="button"
               className="font-medium text-foreground underline underline-offset-2"
@@ -234,7 +235,7 @@ export function AuthPage() {
                 setMode(mode === "sign_in" ? "sign_up" : "sign_in");
               }}
             >
-              {mode === "sign_in" ? "Create one" : "Sign in"}
+              {mode === "sign_in" ? tr("Create one") : tr("Sign in")}
             </button>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { AgentAvatar } from "./AgentAvatar";
 import { DashboardListRow } from "./DashboardListRow";
 import { Link } from "@/lib/router";
@@ -11,6 +12,31 @@ import { deriveProjectUrlKey, type ActivityEvent, type Agent } from "@paperclipa
 import type { CompanyUserProfile } from "../lib/company-members";
 import { useState, type ReactNode } from "react";
 import { CellMarquee, HoveredCellContext, useCellMarqueeHover } from "./CellMarquee";
+
+/** System-generated activity records identify their entity with an English
+ * type label. Localize only that presentation label; the entity id, names and
+ * titles always come from stored record content. */
+function activityEntityLabel(entityType: string): string {
+  const labels: Record<string, string> = {
+    issue: "任务",
+    agent: "Agent",
+    project: "项目",
+    goal: "目标",
+    company: "组织",
+    instance_settings: "实例设置",
+    environment: "环境",
+    environment_lease: "环境租约",
+    approval: "审批",
+    routine: "例行任务",
+    heartbeat_run: "运行",
+    tool_connection: "连接",
+    tool_application: "应用",
+    company_skill: "组织技能",
+    plugin: "插件",
+    user: "用户",
+  };
+  return labels[entityType] ?? tr(entityType.replace(/[._]/g, " "));
+}
 
 function entityLink(entityType: string, entityId: string, name?: string | null): string | null {
   switch (entityType) {
@@ -55,7 +81,7 @@ export function ActivityRow({ event, agentMap, userProfileMap, entityNameMap, en
 
   const actor = event.actorType === "agent" ? agentMap.get(event.actorId) : null;
   const userProfile = event.actorType === "user" ? userProfileMap?.get(event.actorId) : null;
-  const actorName = actor?.name ?? (event.actorType === "system" ? "System" : userProfile?.label ?? (event.actorType === "user" ? "User" : event.actorId || "Unknown"));
+  const actorName = actor?.name ?? (event.actorType === "system" ? tr("System") : userProfile?.label ?? (event.actorType === "user" ? tr("User") : event.actorId || tr("Unknown")));
   const actorAvatarUrl = userProfile?.image ?? null;
   const avatar = event.actorType === "agent" ? (
     <AgentAvatar agent={actor} name={actorName} size={24} className="@xl:self-center" />
@@ -68,7 +94,7 @@ export function ActivityRow({ event, agentMap, userProfileMap, entityNameMap, en
 
   if (appearance === "dashboard") {
     const isTask = event.entityType === "issue";
-    const subject = isTask ? entityTitle || (name ? "" : "a task") : [name, entityTitle].filter(Boolean).join(" — ");
+    const subject = isTask ? entityTitle || (name ? "" : tr("a task")) : [name ?? activityEntityLabel(event.entityType), entityTitle].filter(Boolean).join(" — ");
     return (
       <DashboardListRow
         leading={avatar}
@@ -78,13 +104,13 @@ export function ActivityRow({ event, agentMap, userProfileMap, entityNameMap, en
         timestamp={event.createdAt}
         metadata={<IssueReferenceActivitySummary event={event} compact />}
       >
-        {actorName} <span className="text-muted-foreground">{verb}</span>{subject && ` ${subject}`}
+        {actorName} <span className="text-muted-foreground">{verb}</span>{subject ? ` ${subject}` : !isTask && event.entityType !== "heartbeat_run" ? ` ${activityEntityLabel(event.entityType)}` : ""}
       </DashboardListRow>
     );
   }
 
   if (appearance === "refreshed") {
-    const subject = event.entityType === "issue" ? entityTitle || name || "Task" : [name, entityTitle].filter(Boolean).join(" — ");
+    const subject = event.entityType === "issue" ? entityTitle || name || tr("Task") : [name, entityTitle].filter(Boolean).join(" — ");
     return <RefreshedActivityRow event={event} avatar={avatar} actorName={actorName} verb={verb} subject={subject} identifier={event.entityType === "issue" ? name ?? undefined : undefined} link={link} density={density} className={className} />;
   }
 
@@ -103,7 +129,9 @@ export function ActivityRow({ event, agentMap, userProfileMap, entityNameMap, en
                 <span className="min-w-0 flex-1 truncate" title={entityTitle}>{entityTitle}</span>
               ) : (
                 <span className="min-w-0 flex-1 truncate">
-                  {name && <span className="font-medium">{name}</span>}
+                  {(name ?? (event.entityType !== "heartbeat_run" ? activityEntityLabel(event.entityType) : null)) && (
+                    <span className="font-medium">{name ?? activityEntityLabel(event.entityType)}</span>
+                  )}
                   {entityTitle && <span className="text-muted-foreground"> — {entityTitle}</span>}
                 </span>
               )}

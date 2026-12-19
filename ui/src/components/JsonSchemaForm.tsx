@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { SecretBindingPicker, type SecretBindingValue } from "./SecretBindingPicker";
 
+import { tr } from "@/i18n";
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -129,7 +130,7 @@ export function resolveType(schema: JsonSchemaNode): string {
 
 /** Human-readable label from schema title or property key. */
 export function labelFromKey(key: string, schema: JsonSchemaNode): string {
-  if (schema.title) return schema.title;
+  if (schema.title) return tr(schema.title);
   // Convert camelCase / snake_case to Title Case
   return key
     .replace(/([a-z])([A-Z])/g, "$1 $2")
@@ -393,7 +394,7 @@ const FieldWrapper = React.memo(({
       <div className="flex items-center justify-between">
         {label && (
           <Label className="text-sm font-medium">
-            {label}
+            {tr(label)}
             {required && <span className="ml-1 text-destructive">*</span>}
           </Label>
         )}
@@ -401,7 +402,7 @@ const FieldWrapper = React.memo(({
       {children}
       {description && (
         <p className="text-xs text-muted-foreground leading-relaxed">
-          {description}
+          {tr(description)}
         </p>
       )}
       {error && (
@@ -460,12 +461,12 @@ const BooleanField = React.memo(({
           htmlFor={id}
           className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
         >
-          {label}
+          {tr(label)}
           {isRequired && <span className="ml-1 text-destructive">*</span>}
         </Label>
       )}
       {description && (
-        <p className="text-xs text-muted-foreground">{description}</p>
+        <p className="text-xs text-muted-foreground">{tr(description)}</p>
       )}
       {error && (
         <p className="text-xs font-medium text-destructive">{error}</p>
@@ -553,12 +554,12 @@ const EnumField = React.memo(({
         disabled={disabled}
       >
         <SelectTrigger className="w-full" aria-label={label} aria-required={isRequired}>
-          <SelectValue placeholder="Select an option" />
+          <SelectValue placeholder={tr("Select an option")} />
         </SelectTrigger>
         <SelectContent>
           {showUnsetOption && (
             <SelectItem value={ENUM_UNSET_VALUE} textValue="None">
-              <span className="text-muted-foreground">None</span>
+              <span className="text-muted-foreground">{tr("None")}</span>
             </SelectItem>
           )}
           {options.map((option) => (
@@ -744,7 +745,7 @@ const SecretField = React.memo(({
           value={bindingValue}
           onChange={handlePickerChange}
           label=""
-          placeholder="Select an existing secret"
+          placeholder={tr("Select an existing secret")}
           allowVersionSelector={false}
           emptyHint="No active secrets yet. Create one or paste a raw value below."
           disabled={disabled}
@@ -762,9 +763,7 @@ const SecretField = React.memo(({
                     setIsVisible(false);
                   }}
                   disabled={disabled}
-                >
-                  Hide raw value input
-                </button>
+                >{tr("Hide raw value input")}{" "}</button>
               ) : null}
             </div>
           ) : (
@@ -773,9 +772,7 @@ const SecretField = React.memo(({
               className="text-(length:--text-micro) text-muted-foreground hover:text-foreground"
               onClick={() => setShowRawInput(true)}
               disabled={disabled}
-            >
-              Or paste a raw value
-            </button>
+            >{tr("Or paste a raw value")}{" "}</button>
           )
         ) : null}
       </div>
@@ -953,10 +950,10 @@ const ArrayField = React.memo(({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <Label className="text-sm font-medium">{label}</Label>
+          <Label className="text-sm font-medium">{tr(label)}</Label>
           {propSchema.description && (
             <p className="text-xs text-muted-foreground">
-              {propSchema.description}
+              {tr(propSchema.description)}
             </p>
           )}
         </div>
@@ -975,7 +972,7 @@ const ArrayField = React.memo(({
           }}
         >
           <Plus className="mr-2 h-4 w-4" />
-          {isComplex ? "Add item" : "Add"}
+          {isComplex ? tr("Add item") : tr("Add")}
         </Button>
       </div>
 
@@ -986,8 +983,7 @@ const ArrayField = React.memo(({
             className="group relative flex items-start space-x-2 rounded-lg border p-3"
           >
             <div className="flex-1">
-              <div className="mb-2 text-xs font-medium text-muted-foreground">
-                Item {index + 1}
+              <div className="mb-2 text-xs font-medium text-muted-foreground"> {tr("Item")} {index + 1}
               </div>
               <FormField
                 propSchema={itemSchema}
@@ -1020,14 +1016,12 @@ const ArrayField = React.memo(({
               }}
             >
               <Trash2 className="h-4 w-4" />
-              <span className="sr-only">Remove item</span>
+              <span className="sr-only">{tr("Remove item")}</span>
             </Button>
           </div>
         ))}
         {items.length === 0 && (
-          <div className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">
-            No items added yet.
-          </div>
+          <div className="rounded-lg border border-dashed p-4 text-center text-xs text-muted-foreground">{tr("No items added yet.")}{" "}</div>
         )}
       </div>
       {error && (
@@ -1061,8 +1055,8 @@ function JsonObjectField({ value, onChange, disabled, label, error }: {
     onChange(next);
   };
   return <div className="space-y-2">
-    <Textarea aria-label={`${label} JSON`} aria-invalid={!!error} value={text} onChange={(event) => change(event.target.value)} disabled={disabled} rows={5} className="font-mono text-sm" />
-    <p className="text-xs text-muted-foreground">Enter a JSON object using the action's argument names.</p>
+    <Textarea aria-label={tr("{{v0}} JSON", { v0: label })} aria-invalid={!!error} value={text} onChange={(event) => change(event.target.value)} disabled={disabled} rows={5} className="font-mono text-sm" />
+    <p className="text-xs text-muted-foreground">{tr("Enter a JSON object using the action's argument names.")}</p>
     {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
   </div>;
 }
@@ -1101,11 +1095,11 @@ const ObjectField = React.memo(({
       >
         <div className="text-left">
           <Label className="cursor-pointer text-sm font-semibold">
-            {label}
+            {tr(label)}
           </Label>
           {propSchema.description && (
             <p className="text-xs text-muted-foreground">
-              {propSchema.description}
+              {tr(propSchema.description)}
             </p>
           )}
         </div>
@@ -1166,7 +1160,7 @@ const FormField = React.memo(({
           disabled={isReadOnly}
           label={label}
           isRequired={isRequired}
-          description={propSchema.description}
+          description={propSchema.description ? tr(propSchema.description) : undefined}
           error={error}
         />
       );
@@ -1179,7 +1173,7 @@ const FormField = React.memo(({
           disabled={isReadOnly}
           label={label}
           isRequired={isRequired}
-          description={propSchema.description}
+          description={propSchema.description ? tr(propSchema.description) : undefined}
           error={error}
           options={propSchema.enum ?? []}
         />
@@ -1193,7 +1187,7 @@ const FormField = React.memo(({
           disabled={isReadOnly}
           label={label}
           isRequired={isRequired}
-          description={propSchema.description}
+          description={propSchema.description ? tr(propSchema.description) : undefined}
           error={error}
           defaultValue={propSchema.default}
           maxLength={typeof propSchema.maxLength === "number" ? propSchema.maxLength : undefined}
@@ -1210,7 +1204,7 @@ const FormField = React.memo(({
           disabled={isReadOnly}
           label={label}
           isRequired={isRequired}
-          description={propSchema.description}
+          description={propSchema.description ? tr(propSchema.description) : undefined}
           error={error}
           defaultValue={propSchema.default}
           type={type as "number" | "integer"}
@@ -1255,7 +1249,7 @@ const FormField = React.memo(({
           disabled={isReadOnly}
           label={label}
           isRequired={isRequired}
-          description={propSchema.description}
+          description={propSchema.description ? tr(propSchema.description) : undefined}
           error={error}
           defaultValue={propSchema.default}
           format={propSchema.format}
@@ -1283,7 +1277,7 @@ export function JsonSchemaForm({
   errors = {},
   disabled,
   className,
-  advancedLabel = "Advanced options",
+  advancedLabel = tr("Advanced options"),
 }: JsonSchemaFormProps) {
   const type = resolveType(schema);
 
@@ -1388,9 +1382,7 @@ export function JsonSchemaForm({
           "py-4 text-center text-sm text-muted-foreground",
           className,
         )}
-      >
-        No configuration options available.
-      </div>
+      >{tr("No configuration options available.")}{" "}</div>
     );
   }
 
@@ -1442,7 +1434,7 @@ export function JsonSchemaForm({
               {advancedGroups.map(({ group, fields }) => (
                 <div key={group} className="space-y-4">
                   <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    {group}
+                    {tr(group)}
                   </div>
                   <div className="space-y-6">
                     {fields.map(renderField)}

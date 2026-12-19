@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Network, Monitor, Sparkles } from "lucide-react";
@@ -39,37 +40,37 @@ const providers = [
   {
     id: "openai",
     name: "OpenAI",
-    description: "ChatGPT subscription or API key",
+    description: "ChatGPT 订阅或 API Key",
   },
   {
     id: "anthropic",
     name: "Anthropic",
-    description: "Claude subscription or API key",
+    description: "Claude 订阅或 API Key",
   },
-  { id: "google", name: "Antigravity", description: "Antigravity sign-in or Gemini API key" },
-  { id: "xai", name: "xAI", description: "Grok subscription or API key" },
+  { id: "google", name: "Antigravity", description: "Antigravity 登录或 Gemini API Key" },
+  { id: "xai", name: "xAI", description: "Grok 订阅或 API Key" },
   {
     id: "openrouter",
     name: "OpenRouter",
-    description: "Models through one API key",
+    description: "通过一个 API Key 使用多个模型",
     advanced: true,
   },
   {
     id: "bedrock",
     name: "Amazon Bedrock",
-    description: "Bedrock API key and AWS region",
+    description: "Bedrock API Key 与 AWS 区域",
     advanced: true,
   },
   {
     id: "gateway",
     name: "Custom gateway",
-    description: "Emissary or another compatible endpoint",
+    description: "Emissary 或其他兼容端点",
     advanced: true,
   },
   {
     id: "local",
     name: "Local endpoint",
-    description: "A model server in the agent’s environment",
+    description: "Agent 环境中的模型服务器",
     advanced: true,
   },
 ] as const;
@@ -273,8 +274,8 @@ export function AiProviderSetup({
           .filter((p) => p.available && !isHiddenManagedPluginProvider(p))
           .map((p) => ({
             id: `plugin:${p.pluginKey}`,
-            name: p.name,
-            description: p.description,
+            name: tr(p.name),
+            description: p.description ? tr(p.description) : p.description,
             icon: p.logoUrl ? (
               <AppLogo
                 name={p.name}
@@ -302,7 +303,7 @@ export function AiProviderSetup({
         })),
     ];
     if (providerGrid) return (
-      <div role="list" aria-label="Model providers" className="grid gap-2 sm:grid-cols-2">
+      <div role="list" aria-label={tr("Model providers")} className="grid gap-2 sm:grid-cols-2">
         {options.map(p => <PluginTile key={p.id} slug={p.id} name={p.name}
           description={p.description} brandKey={p.id} icon={p.icon}
           state="available" statusLabel="" action={null} onOpen={() => selectProvider(p.id)} />)}
@@ -311,18 +312,13 @@ export function AiProviderSetup({
     return <ConnectionChoiceList choices={options} onSelect={selectProvider} />;
   }
   const modelSettings = (
-    <label className="block space-y-2 text-xs text-muted-foreground">
-      Model IDs (comma separated)
-      <Input
-        aria-label="Model IDs"
+    <label className="block space-y-2 text-xs text-muted-foreground">{tr("Model IDs (comma separated)")}{" "}<Input
+        aria-label={tr("Model IDs")}
         value={models}
         onChange={(e) => setModels(e.target.value)}
         disabled={Boolean(reconnect)}
       />
-      <span className="block">
-        Use the provider’s model ID or your gateway’s alias. You can
-        also enter one on the agent.
-      </span>
+      <span className="block">{tr("Use the provider’s model ID or your gateway’s alias. You can also enter one on the agent.")}{" "}</span>
     </label>
   );
   const accessDefaults = !reconnect ? (
@@ -346,35 +342,31 @@ export function AiProviderSetup({
     />
   ) : undefined;
   const cancel = () => reconnect || initialProvider || initialPluginKey ? onCancel() : setStep("provider");
-  if (!reconnect && (accounts.isPending || accountsView.kind === "reconnecting")) return <p role="status">Loading connection permissions…</p>;
-  if (!reconnect && accountsView.kind === "error") return <QueryErrorState error={accounts.error} action="load connection permissions" onRetry={accountsView.retry} retrying={accountsView.isFetching} />;
+  if (!reconnect && (accounts.isPending || accountsView.kind === "reconnecting")) return <p role="status">{tr("Loading connection permissions…")}</p>;
+  if (!reconnect && accountsView.kind === "error") return <QueryErrorState error={accounts.error} action={tr("load connection permissions")} onRetry={accountsView.retry} retrying={accountsView.isFetching} />;
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6" onSubmit={(event) => event.stopPropagation()}>
       {!(hideProviderHeading && (providerGrid || step === "provider")) && (
         <div className="space-y-2">
           <h2 className="text-xl font-semibold">
             {step === "provider"
-              ? "Connect a model provider"
+              ? tr("Connect a model provider")
               : `${reconnect ? "Reconnect" : "Connect"} ${label}`}
           </h2>
         </div>
       )}
-      {agentsView.kind === "error" && <QueryErrorState size="inline" error={agents.error} action="load agents" onRetry={agentsView.retry} retrying={agentsView.isFetching} />}
+      {agentsView.kind === "error" && <QueryErrorState size="inline" error={agents.error} action={tr("load agents")} onRetry={agentsView.retry} retrying={agentsView.isFetching} />}
       {step === "provider" ? (
         <>
           {providerGrid ? choices(advancedOnly || undefined) : advancedOnly ? choices(true) : <>
           {choices(false)}
           <details>
-            <summary className="cursor-pointer text-sm text-muted-foreground">
-              Advanced providers
-            </summary>
+            <summary className="cursor-pointer text-sm text-muted-foreground">{tr("Advanced providers")}{" "}</summary>
             <div className="pt-4">{choices(true)}</div>
           </details>
           </>}
           {!hideCancel && (
-            <Button type="button" variant="ghost" onClick={onCancel}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={onCancel}> {tr("Cancel")} </Button>
           )}
         </>
       ) : !advanced ? (
@@ -436,16 +428,16 @@ export function AiProviderSetup({
           {isPluginProvider && (
             <div className="space-y-3 rounded-lg border border-border/70 bg-muted/30 p-4 text-sm">
               <p className="text-muted-foreground">
-                {selectedPlugin?.description || "Managed credentials are supplied automatically by this AI provider plugin."}
+                {selectedPlugin?.description || tr("Managed credentials are supplied automatically by this AI provider plugin.")}
               </p>
               {selectedPlugin && !selectedPlugin.available && (
                 <p role="alert" className="text-destructive">
-                  {selectedPlugin.reason || "This provider is currently unavailable."}
+                  {selectedPlugin.reason || tr("This provider is currently unavailable.")}
                 </p>
               )}
               {(selectedPlugin?.models ?? reconnect?.routing?.models ?? []).length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-xs font-medium text-muted-foreground">Available models</p>
+                  <p className="text-xs font-medium text-muted-foreground">{tr("Available models")}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {(selectedPlugin?.models ?? reconnect?.routing?.models ?? []).map((model) => (
                       <span key={model.id} className="rounded-md border border-border bg-background px-2 py-0.5 text-xs">
@@ -459,23 +451,19 @@ export function AiProviderSetup({
           )}
           {(provider === "gateway" || provider === "local") && (
             <>
-              <label className="block space-y-2 text-xs text-muted-foreground">
-                Provider URL
-                <Input
-                  aria-label="Provider URL"
+              <label className="block space-y-2 text-xs text-muted-foreground">{tr("Provider URL")}{" "}<Input
+                  aria-label={tr("Provider URL")}
                   placeholder={
                     provider === "local"
-                      ? "http://localhost:11434/v1"
-                      : "https://gateway.example.com/v1"
+                      ? tr("http://localhost:11434/v1")
+                      : tr("https://gateway.example.com/v1")
                   }
                   value={baseUrl}
                   onChange={(e) => setBaseUrl(e.target.value)}
                   disabled={Boolean(reconnect)}
                 />
               </label>
-              <label className="block space-y-2 text-xs text-muted-foreground">
-                API format
-                <Select
+              <label className="block space-y-2 text-xs text-muted-foreground">{tr("API format")}{" "}<Select
                   value={protocol}
                   onValueChange={(v) => {
                     setProtocol(v as typeof protocol);
@@ -484,29 +472,21 @@ export function AiProviderSetup({
                   }}
                   disabled={Boolean(reconnect) || Boolean(initialProtocol)}
                 >
-                  <SelectTrigger aria-label="API format" className={cn("w-full", ANALYTICS_MASK_CLASS)}>
+                  <SelectTrigger aria-label={tr("API format")} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className={ANALYTICS_MASK_CLASS}>
-                    <SelectItem value="responses">
-                      OpenAI Responses · Codex
-                    </SelectItem>
-                    <SelectItem value="messages">
-                      Anthropic Messages · Claude
-                    </SelectItem>
-                    <SelectItem value="chat">
-                      Chat Completions · OpenCode, Hermes
-                    </SelectItem>
+                    <SelectItem value="responses">{tr("OpenAI Responses · Codex")}{" "}</SelectItem>
+                    <SelectItem value="messages">{tr("Anthropic Messages · Claude")}{" "}</SelectItem>
+                    <SelectItem value="chat">{tr("Chat Completions · OpenCode, Hermes")}{" "}</SelectItem>
                   </SelectContent>
                 </Select>
               </label>
             </>
           )}
           {provider === "bedrock" && (
-            <label className="block space-y-2 text-xs text-muted-foreground">
-              AWS region
-              <Input
-                aria-label="AWS region"
+            <label className="block space-y-2 text-xs text-muted-foreground">{tr("AWS region")}{" "}<Input
+                aria-label={tr("AWS region")}
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
                 disabled={Boolean(reconnect)}
@@ -514,30 +494,26 @@ export function AiProviderSetup({
             </label>
           )}
           {!isPluginProvider && provider !== "openrouter" && (
-            <label className="block space-y-2 text-xs text-muted-foreground">
-              Authentication
-              <Select
+            <label className="block space-y-2 text-xs text-muted-foreground"> {tr("Authentication")} <Select
                 value={auth}
                 onValueChange={(v) => setAuth(v as typeof auth)}
                 disabled={Boolean(reconnect)}
               >
-                <SelectTrigger aria-label="Authentication" className={cn("w-full", ANALYTICS_MASK_CLASS)}>
+                <SelectTrigger aria-label={tr("Authentication")} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className={ANALYTICS_MASK_CLASS}>
                   <SelectItem value="bearer">
                     {provider === "bedrock"
-                      ? "Bedrock API key"
-                      : "Bearer token"}
+                      ? tr("Bedrock API key")
+                      : tr("Bearer token")}
                   </SelectItem>
                   {provider !== "bedrock" && (
                     <>
                       {protocol === "messages" && (
-                        <SelectItem value="api_key">
-                          API key · x-api-key
-                        </SelectItem>
+                        <SelectItem value="api_key">{tr("API key · x-api-key")}{" "}</SelectItem>
                       )}
-                      <SelectItem value="none">No authentication</SelectItem>
+                      <SelectItem value="none">{tr("No authentication")}</SelectItem>
                     </>
                   )}
                 </SelectContent>
@@ -546,10 +522,8 @@ export function AiProviderSetup({
           )}
           {
             !isPluginProvider && auth !== "none" && (
-              <label className="block space-y-2 text-xs text-muted-foreground">
-                API key
-                <Input
-                  aria-label="API key"
+              <label className="block space-y-2 text-xs text-muted-foreground">{tr("API key")}{" "}<Input
+                  aria-label={tr("API key")}
                   type="password"
                   autoComplete="new-password"
                   value={apiKey}
@@ -558,15 +532,12 @@ export function AiProviderSetup({
               </label>
             )
           }
-          {reconnect && !isPluginProvider && <details><summary className="cursor-pointer text-sm text-muted-foreground">Model settings</summary>{modelSettings}</details>}
-          <p className="text-xs text-muted-foreground">
-            Test the connection with your chosen model in the agent’s execution
-            environment after connecting.
-          </p>
+          {reconnect && !isPluginProvider && <details><summary className="cursor-pointer text-sm text-muted-foreground">{tr("Model settings")}</summary>{modelSettings}</details>}
+          <p className="text-xs text-muted-foreground">{tr("Test the connection with your chosen model in the agent’s execution environment after connecting.")}{" "}</p>
           {save.error && (
             <p role="alert" className="text-sm text-destructive">
               {save.error instanceof Error && save.error.name === "ZodError"
-                ? "Check the URL, API format, and authentication fields."
+                ? tr("Check the URL, API format, and authentication fields.")
                 : describeError(save.error).body}
             </p>
           )}
@@ -577,9 +548,7 @@ export function AiProviderSetup({
               variant="ghost"
               onClick={cancel}
               disabled={save.isPending}
-            >
-              Back
-            </Button>}
+            > {tr("Back")} </Button>}
             <Button
               type="submit"
               disabled={
@@ -589,10 +558,10 @@ export function AiProviderSetup({
               }
             >
               {save.isPending
-                ? submitLabel ? "Saving…" : "Connecting…"
+                ? submitLabel ? tr("Saving…") : tr("Connecting…")
                 : reconnect
-                  ? "Reconnect"
-                  : submitLabel ?? "Connect"}
+                  ? tr("Reconnect")
+                  : submitLabel ?? tr("Connect")}
             </Button>
           </div>
         </form>

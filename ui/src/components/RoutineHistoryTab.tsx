@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -122,7 +123,7 @@ export function RoutineHistoryTab({
       const restoredFromNumber = data.restoredFromRevisionNumber;
       const newNumber = data.revision.revisionNumber;
       pushToast({
-        title: `Restored revision ${restoredFromNumber} as revision ${newNumber}`,
+        title: tr("Restored revision {{v0}} as revision {{v1}}", { v0: restoredFromNumber, v1: newNumber }),
         body: data.secretMaterials.length > 0
           ? "Trigger enabled state was restored from the snapshot. New webhook secrets are available in the banner above."
           : "Trigger enabled state was restored from the snapshot.",
@@ -151,7 +152,7 @@ export function RoutineHistoryTab({
     },
     onError: (error) => {
       pushToast({
-        title: "Failed to restore revision",
+        title: tr("Failed to restore revision"),
         body: describeError(error, { action: "restore the revision" }).body,
         tone: "error",
       });
@@ -200,7 +201,7 @@ export function RoutineHistoryTab({
     return (
       <QueryErrorState
         error={revisionsView.error}
-        action="load revisions"
+        action={tr("load revisions")}
         onRetry={revisionsView.retry}
         retrying={revisionsView.isFetching}
       />
@@ -234,12 +235,9 @@ export function RoutineHistoryTab({
           <div className="space-y-2">
             <EmptyState
               icon={HistoryIcon}
-              message="No edits yet"
+              message={tr("No edits yet")}
             />
-            <p className="text-center text-xs text-muted-foreground">
-              Revision 1 is the only history this routine has. Saving an edit creates the first
-              additional revision.
-            </p>
+            <p className="text-center text-xs text-muted-foreground">{tr("Revision 1 is the only history this routine has. Saving an edit creates the first additional revision.")}{" "}</p>
           </div>
         ) : (
           selectedRevision && (
@@ -329,22 +327,13 @@ function HistoricalPreviewBanner({
     <div className={`rounded-md border ${uiStyle("border-amber-500/30 bg-amber-500/5", "border-warning/30 bg-warning-surface")} px-4 py-3`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <p className={uiStyle("text-sm font-medium text-amber-800 dark:text-amber-200", "text-sm font-medium text-warning")}>
-            Viewing revision {revisionNumber} (read-only)
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Restoring this revision creates a new revision {nextRevisionNumber} with the same content.
-            History stays append-only.
-          </p>
+          <p className={uiStyle("text-sm font-medium text-amber-800 dark:text-amber-200", "text-sm font-medium text-warning")}>{tr("Viewing revision")}{" "}{revisionNumber}{" "}{tr("(read-only)")}{" "}</p>
+          <p className="text-xs text-muted-foreground">{tr("Restoring this revision creates a new revision")}{" "}{nextRevisionNumber}{" "}{tr("with the same content. History stays append-only.")}{" "}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={onReturn} disabled={pending}>
-            Return to current
-          </Button>
+          <Button variant="outline" size="sm" onClick={onReturn} disabled={pending}>{tr("Return to current")}{" "}</Button>
           <Button size="sm" onClick={onRestore} disabled={pending}>
-            <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-            Restore as new revision
-          </Button>
+            <RotateCcw className="mr-1.5 h-3.5 w-3.5" />{tr("Restore as new revision")}{" "}</Button>
         </div>
       </div>
     </div>
@@ -368,19 +357,12 @@ function ConflictBanner({
     <div className={`rounded-md border ${uiStyle("border-amber-500/30 bg-amber-500/5", "border-warning/30 bg-warning-surface")} px-4 py-3`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <p className={uiStyle("text-sm font-medium text-amber-800 dark:text-amber-200", "text-sm font-medium text-warning")}>Unsaved routine edits</p>
-          <p className="text-xs text-muted-foreground">
-            You changed {fieldsText} but haven&apos;t saved yet. Save or discard before previewing or
-            restoring an older revision.
-          </p>
+          <p className={uiStyle("text-sm font-medium text-amber-800 dark:text-amber-200", "text-sm font-medium text-warning")}>{tr("Unsaved routine edits")}</p>
+          <p className="text-xs text-muted-foreground">{tr("You changed")}{" "}{fieldsText}{" "}{tr("but haven't saved yet. Save or discard before previewing or restoring an older revision.")}{" "}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={onDiscard}>
-            Discard changes
-          </Button>
-          <Button size="sm" onClick={onSave}>
-            Save and continue
-          </Button>
+          <Button variant="outline" size="sm" onClick={onDiscard}>{tr("Discard changes")}{" "}</Button>
+          <Button size="sm" onClick={onSave}>{tr("Save and continue")}{" "}</Button>
         </div>
       </div>
       {dirtyFields.length > 0 && (
@@ -421,10 +403,8 @@ function RevisionList({
   return (
     <aside className="space-y-1">
       <header className="flex items-center justify-between pb-2">
-        <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-          Revisions
-        </p>
-        <span className="text-(length:--text-micro) text-muted-foreground">{totalRevisions} total</span>
+        <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground"> {tr("Revisions")} </p>
+        <span className="text-(length:--text-micro) text-muted-foreground">{totalRevisions} {tr("total")}</span>
       </header>
       {revisions.map((revision) => {
         const isSelected = revision.id === selectedRevisionId;
@@ -452,16 +432,12 @@ function RevisionList({
             data-testid={`revision-row-${revision.revisionNumber}`}
           >
             <div className="flex items-center gap-2 text-sm font-medium">
-              <span>rev {revision.revisionNumber}</span>
+              <span>{tr("rev")} {revision.revisionNumber}</span>
               {isCurrent && (
-                <Badge variant="outline" className="border-border px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-                  Current
-                </Badge>
+                <Badge variant="outline" className="border-border px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-muted-foreground"> {tr("Current")} </Badge>
               )}
               {revision.restoredFromRevisionId && (
-                <Badge variant="outline" className={uiStyle("border-amber-500/40 bg-amber-500/10 px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-amber-800 dark:text-amber-200", "border-warning/30 bg-warning-surface px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-warning")}>
-                  Restored
-                </Badge>
+                <Badge variant="outline" className={uiStyle("border-amber-500/40 bg-amber-500/10 px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-amber-800 dark:text-amber-200", "border-warning/30 bg-warning-surface px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-warning")}> {tr("Restored")} </Badge>
               )}
             </div>
             <div className="text-xs text-muted-foreground truncate">
@@ -472,9 +448,7 @@ function RevisionList({
         );
       })}
       {totalRevisions > revisions.length && !showOlder && (
-        <Button variant="ghost" size="sm" className="w-full" onClick={onShowOlder}>
-          Show {totalRevisions - revisions.length} older…
-        </Button>
+        <Button variant="ghost" size="sm" className="w-full" onClick={onShowOlder}> {tr("Show")} {totalRevisions - revisions.length}{" "}{tr("older…")}{" "}</Button>
       )}
     </aside>
   );
@@ -569,17 +543,14 @@ function RevisionPreview({
       <header className={`${cardWrapper} p-4 space-y-2`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
-            <p className="text-sm font-medium">rev {revision.revisionNumber}</p>
-            <p className="text-xs text-muted-foreground truncate">
-              Saved {relativeTime(revision.createdAt)} by {getActorLabel(revision)}
+            <p className="text-sm font-medium">{tr("rev")} {revision.revisionNumber}</p>
+            <p className="text-xs text-muted-foreground truncate"> {tr("Saved")} {relativeTime(revision.createdAt)} {tr("by")} {getActorLabel(revision)}
               {revision.changeSummary ? ` · ${revision.changeSummary}` : ""}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" size="sm" onClick={onCompare}>
-              <Search className="mr-1.5 h-3.5 w-3.5" />
-              Compare with current
-            </Button>
+              <Search className="mr-1.5 h-3.5 w-3.5" />{tr("Compare with current")}{" "}</Button>
             <Button
               size="sm"
               onClick={onRestore}
@@ -595,9 +566,7 @@ function RevisionPreview({
       </header>
 
       <div className={`${cardWrapper} p-3`}>
-        <p className="pb-2 text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-          Structured fields
-        </p>
+        <p className="pb-2 text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">{tr("Structured fields")}{" "}</p>
         <div className="grid gap-3 md:grid-cols-2 divide-y md:divide-y-0 divide-border">
           {fieldRows.map((row) => (
             <div key={row.key} className="space-y-1 p-2">
@@ -605,9 +574,7 @@ function RevisionPreview({
               <p className="text-sm">
                 {row.value || <span className="text-muted-foreground">—</span>}
                 {row.differs && (
-                  <Badge variant="outline" className={uiStyle("ml-2 border-amber-500/40 bg-amber-500/10 px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-amber-800 dark:text-amber-200", "ml-2 border-warning/30 bg-warning-surface px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-warning")}>
-                    differs from current
-                  </Badge>
+                  <Badge variant="outline" className={uiStyle("ml-2 border-amber-500/40 bg-amber-500/10 px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-amber-800 dark:text-amber-200", "ml-2 border-warning/30 bg-warning-surface px-1.5 text-(length:--text-nano) uppercase tracking-(--tracking-eyebrow) text-warning")}>{tr("differs from current")}{" "}</Badge>
                 )}
               </p>
             </div>
@@ -616,24 +583,21 @@ function RevisionPreview({
       </div>
 
       <div className={`${cardWrapper} p-3 space-y-2`}>
-        <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-          Description
-        </p>
+        <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground"> {tr("Description")} </p>
         <div className="rounded-md bg-background/40 p-3 text-sm leading-7">
           {snapshot.description ? (
             <MarkdownBody>{snapshot.description}</MarkdownBody>
           ) : (
-            <span className="text-muted-foreground">No description</span>
+            <span className="text-muted-foreground">{tr("No description")}</span>
           )}
         </div>
       </div>
 
       <div className={`${cardWrapper} p-3 space-y-2`}>
-        <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-          Triggers ({triggers.length})
+        <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">{tr("Triggers (")}{triggers.length})
         </p>
         {triggers.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No triggers in this revision.</p>
+          <p className="text-sm text-muted-foreground">{tr("No triggers in this revision.")}</p>
         ) : (
           <ul className="divide-y divide-border">
             {triggers.map((trigger) => (
@@ -654,23 +618,18 @@ function RevisionPreview({
             ))}
           </ul>
         )}
-        <p className="text-xs text-muted-foreground">
-          Webhook secrets are not stored in revisions. If a restored webhook trigger needs re-creation,
-          Paperclip mints fresh secret material at restore time.
-        </p>
+        <p className="text-xs text-muted-foreground">{tr("Webhook secrets are not stored in revisions. If a restored webhook trigger needs re-creation, Paperclip mints fresh secret material at restore time.")}{" "}</p>
       </div>
 
       {snapshot.variables.length > 0 && (
         <div className={`${cardWrapper} p-3 space-y-2`}>
-          <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-            Variables ({snapshot.variables.length})
+          <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">{tr("Variables (")}{snapshot.variables.length})
           </p>
           <ul className="divide-y divide-border">
             {snapshot.variables.map((variable) => (
               <li key={variable.name} className="py-2 flex items-center justify-between text-sm">
                 <span className="font-mono text-xs">{variable.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  default: {formatVariableDefault(variable)}
+                <span className="text-xs text-muted-foreground">{tr("default:")}{" "}{formatVariableDefault(variable)}
                 </span>
               </li>
             ))}
@@ -709,54 +668,39 @@ function RestoreConfirmDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Restore revision {target.revisionNumber}?</DialogTitle>
-          <DialogDescription>
-            This creates a new revision {newRevisionNumber} with the same content as revision{" "}
-            {target.revisionNumber}. Revisions {target.revisionNumber}–{currentRevisionNumber} stay
-            in history and are not modified.
-          </DialogDescription>
+          <DialogTitle>{tr("Restore revision")}{" "}{target.revisionNumber}?</DialogTitle>
+          <DialogDescription>{tr("This creates a new revision")}{" "}{newRevisionNumber}{" "}{tr("with the same content as revision")}{" "}
+            {target.revisionNumber}{tr(". Revisions")}{" "}{target.revisionNumber}–{currentRevisionNumber}{" "}{tr("stay in history and are not modified.")}{" "}</DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm">
           <li className="flex items-start gap-2">
-            <span className={uiStyle("mt-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400", "mt-1 inline-block h-1.5 w-1.5 rounded-full bg-success")} />
-            Routine field values, variables, and schedule cron will revert.
-          </li>
+            <span className={uiStyle("mt-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400", "mt-1 inline-block h-1.5 w-1.5 rounded-full bg-success")} />{tr("Routine field values, variables, and schedule cron will revert.")}{" "}</li>
           {envDiffCounts.total > 0 && (
             <li className="flex items-start gap-2">
-              <span className={uiStyle("mt-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400", "mt-1 inline-block h-1.5 w-1.5 rounded-full bg-success")} />
-              Routine secrets will revert: {formatEnvDiffCounts(envDiffCounts)}.
+              <span className={uiStyle("mt-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400", "mt-1 inline-block h-1.5 w-1.5 rounded-full bg-success")} />{tr("Routine secrets will revert:")}{" "}{formatEnvDiffCounts(envDiffCounts)}.
             </li>
           )}
           <li className="flex items-start gap-2">
-            <span className={uiStyle("mt-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400", "mt-1 inline-block h-1.5 w-1.5 rounded-full bg-success")} />
-            Previous run history is preserved.
-          </li>
+            <span className={uiStyle("mt-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400", "mt-1 inline-block h-1.5 w-1.5 rounded-full bg-success")} />{tr("Previous run history is preserved.")}{" "}</li>
           {recreatedWebhookLabels.map((label) => (
             <li key={label} className={uiStyle("flex items-start gap-2 text-amber-800 dark:text-amber-200", "flex items-start gap-2 text-warning")}>
-              <span className={uiStyle("mt-1 inline-block h-1.5 w-1.5 rounded-full bg-amber-400", "mt-1 inline-block h-1.5 w-1.5 rounded-full bg-warning")} />
-              The webhook trigger {label} will be recreated with a new URL and secret. Paperclip will
-              show the secret once after restore — copy it before closing.
-            </li>
+              <span className={uiStyle("mt-1 inline-block h-1.5 w-1.5 rounded-full bg-amber-400", "mt-1 inline-block h-1.5 w-1.5 rounded-full bg-warning")} />{tr("The webhook trigger")}{" "}{label}{" "}{tr("will be recreated with a new URL and secret. Paperclip will show the secret once after restore — copy it before closing.")}{" "}</li>
           ))}
         </ul>
         <div className="space-y-1.5">
-          <Label htmlFor="restore-change-summary" className="text-xs">
-            Change summary (optional)
-          </Label>
+          <Label htmlFor="restore-change-summary" className="text-xs">{tr("Change summary (optional)")}{" "}</Label>
           <Input
             id="restore-change-summary"
             value={changeSummary}
-            placeholder="Why are you restoring? Visible in history."
+            placeholder={tr("Why are you restoring? Visible in history.")}
             onChange={(event) => onChangeSummaryChange(event.target.value)}
           />
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}>
-            Cancel
-          </Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={pending}> {tr("Cancel")} </Button>
           <Button onClick={onConfirm} disabled={pending}>
             <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-            {pending ? "Restoring…" : `Restore as revision ${newRevisionNumber}`}
+            {pending ? tr("Restoring…") : `Restore as revision ${newRevisionNumber}`}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -814,18 +758,18 @@ function RoutineRevisionDiffModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="!max-w-(--pct-90) w-full max-h-(--sz-85vh) overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle>Compare routine revisions</DialogTitle>
+          <DialogTitle>{tr("Compare routine revisions")}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-wrap items-center gap-3">
           <RevisionPicker
-            label="Old"
+            label={tr("Old")}
             value={leftId}
             onChange={setLeftId}
             revisions={revisions}
             tone="red"
           />
           <RevisionPicker
-            label="New"
+            label={tr("New")}
             value={rightId}
             onChange={setRightId}
             revisions={revisions}
@@ -834,19 +778,17 @@ function RoutineRevisionDiffModal({
         </div>
         <div className="overflow-auto flex-1 space-y-4">
           <section className="space-y-2">
-            <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-              Field changes
-            </p>
+            <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">{tr("Field changes")}{" "}</p>
             {fieldChanges.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No structural field changes.</p>
+              <p className="text-sm text-muted-foreground">{tr("No structural field changes.")}</p>
             ) : (
               <div className="max-w-full overflow-x-auto rounded-md border border-border">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-xs uppercase tracking-wide bg-muted/30 text-muted-foreground">
-                      <th className="px-3 py-2 text-left">Field</th>
-                      <th className="px-3 py-2 text-left">Old value</th>
-                      <th className="px-3 py-2 text-left">New value</th>
+                      <th className="px-3 py-2 text-left">{tr("Field")}</th>
+                      <th className="px-3 py-2 text-left">{tr("Old value")}</th>
+                      <th className="px-3 py-2 text-left">{tr("New value")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -867,21 +809,15 @@ function RoutineRevisionDiffModal({
             )}
           </section>
           <section className="space-y-2">
-            <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">
-              Description diff
-            </p>
+            <p className="text-xs font-medium uppercase tracking-(--tracking-caps) text-muted-foreground">{tr("Description diff")}{" "}</p>
             <DiffTable rows={descriptionDiff} />
           </section>
         </div>
         <DialogFooter className="justify-between sm:justify-between">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Close
-          </Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}> {tr("Close")} </Button>
           {leftIsHistorical && left && (
             <Button onClick={() => onRestore(left)}>
-              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-              Restore rev {left.revisionNumber} as new revision
-            </Button>
+              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />{tr("Restore rev")}{" "}{left.revisionNumber}{" "}{tr("as new revision")}{" "}</Button>
           )}
         </DialogFooter>
       </DialogContent>
@@ -918,8 +854,7 @@ function RevisionPicker({
         className="h-8 min-w-(--sz-12rem) rounded-md border border-border/60 bg-background px-2 text-xs"
       >
         {revisions.map((revision) => (
-          <option key={revision.id} value={revision.id}>
-            rev {revision.revisionNumber} — {relativeTime(revision.createdAt)}
+          <option key={revision.id} value={revision.id}> {tr("rev")} {revision.revisionNumber} — {relativeTime(revision.createdAt)}
             {revision.changeSummary ? ` • ${revision.changeSummary}` : ""}
           </option>
         ))}
@@ -930,10 +865,10 @@ function RevisionPicker({
 
 function DiffTable({ rows }: { rows: DiffRow[] }) {
   if (rows.length === 0) {
-    return <p className="text-sm text-muted-foreground">No description on either revision.</p>;
+    return <p className="text-sm text-muted-foreground">{tr("No description on either revision.")}</p>;
   }
   if (rows.every((row) => row.kind === "context")) {
-    return <p className="text-sm text-muted-foreground">Descriptions are identical.</p>;
+    return <p className="text-sm text-muted-foreground">{tr("Descriptions are identical.")}</p>;
   }
   const lineClassesByKind: Record<DiffRow["kind"], string> = {
     context: "bg-transparent",
@@ -948,10 +883,10 @@ function DiffTable({ rows }: { rows: DiffRow[] }) {
   return (
     <div className="max-w-full overflow-x-auto rounded-md border border-border text-xs font-mono leading-6">
       <div className="grid grid-cols-(--gtc-1) border-b border-border/60 bg-muted/30 px-3 py-2 text-(length:--text-micro) uppercase tracking-wide text-muted-foreground">
-        <span>Old</span>
-        <span>New</span>
+        <span>{tr("Old")}</span>
+        <span>{tr("New")}</span>
         <span />
-        <span>Content</span>
+        <span>{tr("Content")}</span>
       </div>
       {rows.map((row, index) => (
         <div

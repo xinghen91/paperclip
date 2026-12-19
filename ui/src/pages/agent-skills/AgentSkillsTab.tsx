@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { ToolbarSearch } from "@/components/ToolbarSearch";
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -460,8 +461,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
         onCheckedChange={(next) => toggleSkill(row.key, next)}
         badge={
           showReleasePicker && pinnedRelease ? (
-            <Badge variant="secondary" className="text-(length:--text-nano)">
-              Beta · {releaseShortLabel(pinnedRelease)}
+            <Badge variant="secondary" className="text-(length:--text-nano)">{tr("Beta ·")}{" "}{releaseShortLabel(pinnedRelease)}
             </Badge>
           ) : undefined
         }
@@ -510,26 +510,24 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
             unsaved={hasUnsavedChanges}
             error={syncSkills.isError && hasUnsavedChanges} // query-error-ok: syncSkills is a save mutation result, not a query read
           />
-          <div data-canonical-toolbar="agent-skills" role="toolbar" aria-label="Agent skills controls" className="ml-auto flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <div data-canonical-toolbar="agent-skills" role="toolbar" aria-label={tr("Agent skills controls")} className="ml-auto flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
             {uiRefresh ? (
-              <ToolbarSearch query={search} onQueryChange={setSearch} label="Search skills" placeholder="Search skills" />
+              <ToolbarSearch query={search} onQueryChange={setSearch} label={tr("Search skills")} placeholder={tr("Search skills")} />
             ) : (
               <div className="relative w-full sm:w-auto">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search skills"
+                  placeholder={tr("Search skills")}
                   className="h-8 w-full pl-8 sm:w-56"
-                  aria-label="Search skills"
+                  aria-label={tr("Search skills")}
                 />
               </div>
             )}
             <Button asChild variant="outline" size="sm" className="shrink-0">
               <Link to="/skills" className="no-underline">
-                <Store className="h-3.5 w-3.5" />
-                Browse skills store
-              </Link>
+                <Store className="h-3.5 w-3.5" />{tr("Browse skills store")}{" "}</Link>
             </Button>
           </div>
         </div>
@@ -538,7 +536,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
           <QueryErrorState
             size="inline"
             error={serverSearchQuery.error}
-            action="search full skill descriptions"
+            action={tr("search full skill descriptions")}
             onRetry={serverSearchView.retry}
             retrying={serverSearchView.isFetching}
           />
@@ -546,7 +544,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
 
         {syncSkills.isError ? ( // query-error-ok: syncSkills is a save mutation result; copy rendered from the mutation error below
           syncLimitExceeded ? (
-            <InlineBanner tone="danger" compact title="Skill limit exceeded">
+            <InlineBanner tone="danger" compact title={tr("Skill limit exceeded")}>
               {describeError(syncSkills.error).body}
             </InlineBanner>
           ) : (
@@ -575,15 +573,13 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
                 size="sm"
                 onClick={handleUnpinAllToLibrary}
                 disabled={syncSkills.isPending}
-              >
-                Unpin all to library
-              </Button>
+              >{tr("Unpin all to library")}</Button>
             ) : undefined
           }
         >
           {supportsOnDemandLibrary
-            ? "Pinning many always-on skills slows startup and crowds the prompt. Unpinned library skills remain discoverable on demand via search_skills."
-            : "Enabling many skills at once slows startup and can crowd or truncate the agent's prompt."}
+            ? tr("Pinning many always-on skills slows startup and crowds the prompt. Unpinned library skills remain discoverable on demand via search_skills.")
+            : tr("Enabling many skills at once slows startup and can crowd or truncate the agent's prompt.")}
         </InlineBanner>
       ) : null}
 
@@ -603,16 +599,13 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
               className={`flex items-center justify-between gap-3 border-b ${uiStyle("border-amber-300/40 bg-amber-50/60 px-3 py-2 text-xs text-amber-800 last:border-b-0 dark:border-amber-500/20 dark:bg-amber-950/20 dark:text-amber-200", "border-warning/30 bg-warning-surface px-3 py-2 text-xs text-warning last:border-b-0")}`}
             >
               <span className="min-w-0 truncate">
-                <span className="font-medium">{key}</span> is enabled but missing from the organization library.
-              </span>
+                <span className="font-medium">{key}</span>{" "}{tr("is enabled but missing from the organization library.")}{" "}</span>
               <button
                 type="button"
                 onClick={() => toggleSkill(key, false)}
                 className={`inline-flex shrink-0 items-center gap-1 rounded-md border ${uiStyle("border-amber-400/50 px-2 py-0.5 font-medium transition-colors hover:bg-amber-100/60 dark:hover:bg-amber-900/30", "border-warning/30 px-2 py-0.5 font-medium transition-colors hover:bg-warning/15")}`}
               >
-                <X className="h-3 w-3" />
-                Remove
-              </button>
+                <X className="h-3 w-3" /> {tr("Remove")} </button>
             </div>
           ))}
         </div>
@@ -624,7 +617,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
         <QueryErrorState
           size="inline"
           error={skillSnapshotQuery.error}
-          action="load agent skills"
+          action={tr("load agent skills")}
           onRetry={skillSnapshotView.retry}
           retrying={skillSnapshotView.isFetching}
         />
@@ -632,7 +625,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
         <QueryErrorState
           size="inline"
           error={companySkillsQuery.error}
-          action="load organization skills"
+          action={tr("load organization skills")}
           onRetry={companySkillsView.retry}
           retrying={companySkillsView.isFetching}
         />
@@ -641,10 +634,10 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
       ) : (
         <div className="space-y-4">
           <SkillSection
-            title={supportsOnDemandLibrary ? "Pinned (always-on)" : "Enabled on this agent"}
+            title={supportsOnDemandLibrary ? tr("Pinned (always-on)") : tr("Enabled on this agent")}
             description={
               supportsOnDemandLibrary
-                ? "Loaded into every run's prompt. Keep this small (≤10) for fast startup and sharp context."
+                ? tr("Loaded into every run's prompt. Keep this small (≤10) for fast startup and sharp context.")
                 : undefined
             }
             count={filteredEnabled.length}
@@ -655,20 +648,20 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
               <SectionEmpty>
                 {search
                   ? supportsOnDemandLibrary
-                    ? "No pinned skills match your search."
-                    : "No enabled skills match your search."
+                    ? tr("No pinned skills match your search.")
+                    : tr("No enabled skills match your search.")
                   : supportsOnDemandLibrary
-                    ? "No skills pinned yet. This agent can still discover library skills on demand."
-                    : "No skills enabled on this agent yet."}
+                    ? tr("No skills pinned yet. This agent can still discover library skills on demand.")
+                    : tr("No skills enabled on this agent yet.")}
               </SectionEmpty>
             )}
           </SkillSection>
 
           <SkillSection
-            title={supportsOnDemandLibrary ? "Library (on-demand)" : "Available from the library"}
+            title={supportsOnDemandLibrary ? tr("Library (on-demand)") : tr("Available from the library")}
             description={
               supportsOnDemandLibrary
-                ? "Already discoverable on demand via search_skills — pin only what this agent needs on every run."
+                ? tr("Already discoverable on demand via search_skills — pin only what this agent needs on every run.")
                 : undefined
             }
             count={filteredAvailable.length}
@@ -679,13 +672,13 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
               <SectionEmpty>
                 {search
                   ? supportsOnDemandLibrary
-                    ? "No library skills match your search."
-                    : "No available skills match your search."
+                    ? tr("No library skills match your search.")
+                    : tr("No available skills match your search.")
                   : libraryEmpty
-                    ? "Import skills into the organization library to enable them here."
+                    ? tr("Import skills into the organization library to enable them here.")
                     : supportsOnDemandLibrary
-                      ? "Every library skill is pinned on this agent."
-                      : "Every library skill is enabled on this agent."}
+                      ? tr("Every library skill is pinned on this agent.")
+                      : tr("Every library skill is enabled on this agent.")}
               </SectionEmpty>
             )}
           </SkillSection>
@@ -700,9 +693,7 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
                       detectedOpen ? "" : "-rotate-90",
                     )}
                   />
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Automatic and detected skills (read-only)
-                  </span>
+                  <span className="text-xs font-medium text-muted-foreground">{tr("Automatic and detected skills (read-only)")}{" "}</span>
                   <span className={uiStyle("text-xs text-muted-foreground/70", "text-xs text-muted-foreground")}>{filteredDetected.length}</span>
                 </CollapsibleTrigger>
                 <CollapsibleContent>
@@ -711,15 +702,14 @@ export function AgentSkillsTab({ agent, companyId }: { agent: Agent; companyId?:
                       <AgentSkillRow key={row.key} variant="readonly" data={row} />
                     ))
                   ) : (
-                    <SectionEmpty>No detected skills match your search.</SectionEmpty>
+                    <SectionEmpty>{tr("No detected skills match your search.")}</SectionEmpty>
                   )}
                 </CollapsibleContent>
               </div>
             </Collapsible>
           ) : null}
 
-          <div className="text-xs text-muted-foreground">
-            Adapter: {adapterLabels[agent.adapterType] ?? agent.adapterType}
+          <div className="text-xs text-muted-foreground">{tr("Adapter:")}{" "}{adapterLabels[agent.adapterType] ?? agent.adapterType}
           </div>
         </div>
       )}
@@ -739,32 +729,24 @@ function SaveStatusChip({
   if (pending) {
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        Saving…
-      </span>
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />{tr("Saving…")}{" "}</span>
     );
   }
   if (error) {
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-destructive">
-        <AlertCircle className="h-3.5 w-3.5" />
-        Couldn’t save
-      </span>
+        <AlertCircle className="h-3.5 w-3.5" />{tr("Couldn’t save")}{" "}</span>
     );
   }
   if (unsaved) {
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        Saving soon…
-      </span>
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />{tr("Saving soon…")}{" "}</span>
     );
   }
   return (
     <span className={`inline-flex items-center gap-1.5 text-xs ${uiStyle("text-(--status-task-done)", "text-(--status-task-label-done)")}`}>
-      <CheckCircle2 className="h-3.5 w-3.5" />
-      Saved
-    </span>
+      <CheckCircle2 className="h-3.5 w-3.5" /> {tr("Saved")} </span>
   );
 }
 
@@ -804,16 +786,12 @@ function EmptyLibraryCard() {
     <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-6 py-10 text-center">
       <Store className="h-8 w-8 text-muted-foreground/60" />
       <div className="space-y-1">
-        <p className="text-sm font-medium text-foreground">No skills in the organization library</p>
-        <p className="text-xs text-muted-foreground">
-          Install skills to the organization, then enable them on this agent.
-        </p>
+        <p className="text-sm font-medium text-foreground">{tr("No skills in the organization library")}</p>
+        <p className="text-xs text-muted-foreground">{tr("Install skills to the organization, then enable them on this agent.")}{" "}</p>
       </div>
       <Button asChild variant="outline" size="sm">
         <Link to="/skills" className="no-underline">
-          <Store className="h-3.5 w-3.5" />
-          Browse skills store
-        </Link>
+          <Store className="h-3.5 w-3.5" />{tr("Browse skills store")}{" "}</Link>
       </Button>
     </div>
   );

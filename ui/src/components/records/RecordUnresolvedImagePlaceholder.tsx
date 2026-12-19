@@ -1,5 +1,6 @@
 import { ImageOff } from "lucide-react";
 
+import { tr } from "@/i18n";
 export function RecordUnresolvedImagePlaceholder({
   src,
   alt,
@@ -24,9 +25,7 @@ export function RecordUnresolvedImagePlaceholder({
         <span className="block truncate font-mono text-xs text-muted-foreground">
           {src}
         </span>
-        <span className="block text-xs text-muted-foreground/80">
-          Relative image path — attach a matching image or link an asset record to preview.
-        </span>
+        <span className="block text-xs text-muted-foreground/80">{tr("Relative image path — attach a matching image or link an asset record to preview.")}{" "}</span>
       </span>
     </span>
   );

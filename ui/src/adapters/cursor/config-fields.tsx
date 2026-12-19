@@ -7,6 +7,7 @@ import {
 } from "../../components/agent-config-primitives";
 import { ChoosePathButton } from "../../components/PathInstructionsModal";
 
+import { tr } from "@/i18n";
 const inputClass =
   `w-full rounded-md border ${uiStyle("border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40", "field-outline px-2.5 py-1.5 bg-transparent text-sm font-mono")}`;
 const instructionsFileHint =
@@ -24,7 +25,7 @@ export function CursorLocalConfigFields({
 }: AdapterConfigFieldsProps) {
   if (hideInstructionsFile) return null;
   return configFieldsForSection(section, (
-    <Field label="Agent instructions file" hint={instructionsFileHint}>
+    <Field label={tr("Agent instructions file")} hint={instructionsFileHint}>
       <div className="flex items-center gap-2">
         <DraftInput
           value={

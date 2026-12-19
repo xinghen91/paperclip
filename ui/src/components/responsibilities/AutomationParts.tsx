@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import type { AutomationStartKind } from "@paperclipai/shared";
 import { CalendarClock, Check, Copy, Hand, Radar, Webhook, type LucideIcon } from "lucide-react";
@@ -43,12 +44,12 @@ function CopyField({ label, value }: { label: string; value: string }) {
       <span className="text-xs text-muted-foreground">{label}</span>
       <div className="flex min-w-0 items-center gap-2">
         <Input aria-label={label} value={value} readOnly className="h-8 min-w-0 flex-1 font-mono text-xs" onFocus={(event) => event.currentTarget.select()} />
-        <Button type="button" variant="outline" size="sm" onClick={copy} aria-label={`Copy ${label.toLowerCase()}`}>
+        <Button type="button" variant="outline" size="sm" onClick={copy} aria-label={tr("Copy {{v0}}", { v0: label.toLowerCase() })}>
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-          {copied ? "Copied" : "Copy"}
+          {copied ? tr("Copied") : tr("Copy")}
         </Button>
       </div>
-      {failed ? <span role="alert" className="text-xs text-destructive">Couldn’t copy; select the text and copy it.</span> : null}
+      {failed ? <span role="alert" className="text-xs text-destructive">{tr("Couldn’t copy; select the text and copy it.")}</span> : null}
     </div>
   );
 }
@@ -88,21 +89,17 @@ export function WebhookDetails({
 }) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-3 rounded-md border border-border bg-muted/30 p-3", className)} data-webhook-details="">
-      <p className="text-sm text-foreground">
-        Give the other system this address. Each call (POST) starts one run.
-      </p>
-      <CopyField label="Address to call" value={url} />
+      <p className="text-sm text-foreground">{tr("Give the other system this address. Each call (POST) starts one run.")}{" "}</p>
+      <CopyField label={tr("Address to call")} value={url} />
       {secret ? (
         <>
-          <CopyField label="Secret" value={secret} />
-          <p className="text-xs text-muted-foreground">
-            Save the secret now: it is shown only this once. {webhookSecuredWords(signingMode)}
+          <CopyField label={tr("Secret")} value={secret} />
+          <p className="text-xs text-muted-foreground">{tr("Save the secret now: it is shown only this once.")}{" "}{webhookSecuredWords(signingMode)}
           </p>
         </>
       ) : (
         <p className="text-xs text-muted-foreground">
-          {webhookSecuredWords(signingMode)} The secret was shown once, when it was set up.
-          {routineHref ? <> You can make a new one from <Link to={routineHref} className="underline underline-offset-4 hover:text-foreground">the automation’s page</Link>.</> : null}
+          {webhookSecuredWords(signingMode)}{" "}{tr("The secret was shown once, when it was set up.")}{" "}{routineHref ? <>{" "}{tr("You can make a new one from")}{" "}<Link to={routineHref} className="underline underline-offset-4 hover:text-foreground">{tr("the automation’s page")}</Link>.</> : null}
         </p>
       )}
     </div>

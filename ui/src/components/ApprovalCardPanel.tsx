@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FileText, UserRound } from "lucide-react";
@@ -51,8 +52,8 @@ export function ApprovalCardPanel({ item, companyId, artifactRow, onViewDetails 
       adapter ? getAdapterLabel(adapter) : null,
     ].filter(Boolean).join(" · ");
     return <NeedsYouPanel>
-      <NeedsYouPanelRow icon={<UserRound />} title={budget ? `${name} · ${wholeDollars(budget)} / month` : name} meta={meta || undefined} href={item.subject.href ?? undefined} onOpen={onViewDetails} label="View configuration" />
-      <NeedsYouPanelNote>{budget ? "Approval creates the agent with this monthly spending limit." : "Approval creates the agent."}</NeedsYouPanelNote>
+      <NeedsYouPanelRow icon={<UserRound />} title={budget ? `${name} · ${wholeDollars(budget)} / month` : name} meta={meta || undefined} href={item.subject.href ?? undefined} onOpen={onViewDetails} label={tr("View configuration")} />
+      <NeedsYouPanelNote>{budget ? tr("Approval creates the agent with this monthly spending limit.") : tr("Approval creates the agent.")}</NeedsYouPanelNote>
     </NeedsYouPanel>;
   }
   // The ask above already says the request's title and summary, so the panel
@@ -61,7 +62,7 @@ export function ApprovalCardPanel({ item, companyId, artifactRow, onViewDetails 
   const recommended = payloadString(payload, "recommendedAction");
   const next = payloadString(payload, "nextActionOnApproval");
   return <NeedsYouPanel>
-    <NeedsYouPanelRow icon={<FileText />} title={recommended ?? kind} meta={recommended ? kind : undefined} href={item.subject.href ?? undefined} onOpen={onViewDetails} label="View details" />
+    <NeedsYouPanelRow icon={<FileText />} title={recommended ?? kind} meta={recommended ? kind : undefined} href={item.subject.href ?? undefined} onOpen={onViewDetails} label={tr("View details")} />
     {next ? <NeedsYouPanelNote>{`On approval: ${next}`}</NeedsYouPanelNote> : null}
   </NeedsYouPanel>;
 }

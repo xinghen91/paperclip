@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ReactNode } from "react";
 import type {
   Agent,
@@ -106,7 +107,7 @@ export function ProposalsNotice({
         {message}
       </p>
       <Button size="xs" variant="outline" onClick={onReview}>
-        {subject === "this" || count === 1 ? "Review it" : "Review them"}
+        {subject === "this" || count === 1 ? tr("Review it") : tr("Review them")}
       </Button>
     </div>
   );
@@ -134,9 +135,9 @@ export function ResponsibilityViewHeader({
         {actions}
       </div>
       {responsibility.status === "let_go" ? (
-        <p className="text-sm text-muted-foreground">You let go of this.</p>
+        <p className="text-sm text-muted-foreground">{tr("You let go of this.")}</p>
       ) : responsibility.status === "dismissed" ? (
-        <p className="text-sm text-muted-foreground">You dismissed this when it was proposed.</p>
+        <p className="text-sm text-muted-foreground">{tr("You dismissed this when it was proposed.")}</p>
       ) : null}
       {children}
     </header>
@@ -160,26 +161,22 @@ export function ResponsibilityHeaderActions({
     <div className="flex shrink-0 items-center gap-2" data-responsibility-header-actions="">
       {isActive ? (
         <Button variant="outline" onClick={() => actions.newTask({ defaultTitle: "" })}>
-          <SquarePen aria-hidden="true" />
-          New task for an agent
-        </Button>
+          <SquarePen aria-hidden="true" />{tr("New task for an agent")}{" "}</Button>
       ) : null}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size="icon" variant="ghost" aria-label="More actions for this responsibility">
+          <Button size="icon" variant="ghost" aria-label={tr("More actions for this responsibility")}>
             <MoreHorizontal aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {isActive ? (
-            <DropdownMenuItem onSelect={() => actions.setStatus("let_go")}>Let go</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => actions.setStatus("let_go")}>{tr("Let go")}</DropdownMenuItem>
           ) : status === "let_go" || status === "dismissed" ? (
-            <DropdownMenuItem onSelect={() => actions.setStatus("active")}>Take it back on</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => actions.setStatus("active")}>{tr("Take it back on")}</DropdownMenuItem>
           ) : null}
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onSelect={actions.requestDelete}>
-            Delete…
-          </DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onSelect={actions.requestDelete}>{tr("Delete…")}{" "}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -370,7 +367,7 @@ export function SkillCards({
   return (
     <CardsSection
       kind="skill"
-      title="Skills"
+      title={tr("Skills")}
       count={skills.length}
       empty="No skills yet. They come from the agents doing the work."
       more={moreOf(skills.length - shown.length, "skill", "skills")}
@@ -394,7 +391,7 @@ export function ArtifactCards({
   return (
     <CardsSection
       kind="artifact"
-      title="Artifacts"
+      title={tr("Artifacts")}
       count={total}
       empty="Nothing produced yet."
       more={moreOf(Math.max(0, total - shown.length), "artifact", "artifacts", total >= RESPONSIBILITY_ARTIFACT_COUNT_LIMIT)}
@@ -432,11 +429,9 @@ export function SkillArtifactStrip({
   );
   return (
     <section aria-labelledby="responsibility-strip-heading" className="flex flex-col gap-2">
-      <h2 id="responsibility-strip-heading" className="text-sm font-semibold text-foreground">
-        Skills and artifacts
-      </h2>
+      <h2 id="responsibility-strip-heading" className="text-sm font-semibold text-foreground">{tr("Skills and artifacts")}{" "}</h2>
       {shownSkills.length + shownArtifacts.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No skills or artifacts yet.</p>
+        <p className="text-sm text-muted-foreground">{tr("No skills or artifacts yet.")}</p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4" data-testid="responsibility-strip">
           {shownSkills.map((skill) => {

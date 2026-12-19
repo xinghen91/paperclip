@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { requiresExecutionReconciliation } from "@paperclipai/shared";
 import { useState, type CSSProperties, type ReactNode } from "react";
@@ -218,7 +219,7 @@ export function IssueRow({
         "inline-flex h-4 w-4 items-center justify-center rounded-full transition-colors",
         selected ? "hover:bg-muted/80" : uiStyle("hover:bg-blue-500/20", "hover:bg-selected"),
       )}
-      aria-label="Mark as read"
+      aria-label={tr("Mark as read")}
     >
       <span
         className={cn(
@@ -249,11 +250,9 @@ export function IssueRow({
     <Badge variant="outline"
       data-testid="issue-row-parked-blocker"
       className={`[&>svg]:size-2.5 ml-1.5 gap-0.5 ${uiStyle("border-amber-500/60 bg-amber-500/15 text-(length:--text-nano) text-amber-700 dark:text-amber-300", "border-warning/30 bg-warning-surface text-(length:--text-nano) text-warning")}`}
-      title="Blocked by parked work — at least one assigned blocker is in backlog and will not wake its assignee."
+      title={tr("Blocked by parked work — at least one assigned blocker is in backlog and will not wake its assignee.")}
     >
-      <Flag className="h-2.5 w-2.5" aria-hidden />
-      Blocked by parked work
-    </Badge>
+      <Flag className="h-2.5 w-2.5" aria-hidden />{tr("Blocked by parked work")}{" "}</Badge>
   ) : null;
 
   const personalArchiveControl = archiveAction ? (
@@ -277,7 +276,7 @@ export function IssueRow({
           disableIssueQuicklook
           issuePrefetch={issue}
           onClickCapture={() => rememberIssueDetailLocationState(issuePathId, detailState)}
-          aria-label={`Open task ${identifier} (${statusLabel})`}
+          aria-label={tr("Open task {{v0}} ({{v1}})", { v0: identifier, v1: statusLabel })}
           className="task-row-status-link"
           data-slot="task-row-status"
         >
@@ -308,7 +307,7 @@ export function IssueRow({
           refreshed && "task-row-link",
         )}
       >
-        <span className={cn("sr-only", ANALYTICS_WORK_CONTENT_CLASS)}>Open {identifier}: {issue.title}</span>
+        <span className={cn("sr-only", ANALYTICS_WORK_CONTENT_CLASS)}>{tr("Open")} {identifier}: {issue.title}</span>
       </Link>
     );
     return (
@@ -411,7 +410,7 @@ export function IssueRow({
                   <span className="hidden sm:inline">{recoveryIndicator}</span>
                   {recoveryIndicator ? (
                     <LazyHoverTooltip content={recoveryIndicator}>
-                      <span tabIndex={0} aria-label="Task recovery status" className="relative z-10 inline-flex text-muted-foreground sm:hidden">
+                      <span tabIndex={0} aria-label={tr("Task recovery status")} className="relative z-10 inline-flex text-muted-foreground sm:hidden">
                         <CircleAlert className="h-4 w-4" />
                       </span>
                     </LazyHoverTooltip>
@@ -515,7 +514,7 @@ export function IssueRow({
           "absolute inset-0 rounded-lg no-underline text-inherit focus-visible:z-10 focus-visible:outline-none focus-visible:ring-(length:--rad-3) focus-visible:ring-ring",
         )}
       >
-        <span className={cn("sr-only", ANALYTICS_WORK_CONTENT_CLASS)}>Open {identifier}: {issue.title}</span>
+        <span className={cn("sr-only", ANALYTICS_WORK_CONTENT_CLASS)}>{tr("Open")} {identifier}: {issue.title}</span>
       </Link>
       <span className="flex shrink-0 items-center gap-1 pt-px sm:hidden">
         {mobileLeading ?? <StatusIcon {...taskStatusIconProps(issue)} size="md" className={selectedStatusClass} />}

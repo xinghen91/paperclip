@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TailscaleConnection } from "@paperclipai/shared";
@@ -29,15 +30,15 @@ export function TailscaleDeviceSignIn({ connection, cancel, disabled }: {
     return () => window.clearTimeout(timer);
   }, [status.data?.expiresAt]);
   return <div className="space-y-3">
-    <p className="text-sm text-muted-foreground" role="status">{expired ? "Sign-in expired. Cancel and connect again."
-      : status.data?.needsApproval ? "Waiting for a Tailscale administrator to approve this device."
-        : "Approve the connection in Tailscale. This page will update when you finish."}</p>
+    <p className="text-sm text-muted-foreground" role="status">{expired ? tr("Sign-in expired. Cancel and connect again.")
+      : status.data?.needsApproval ? tr("Waiting for a Tailscale administrator to approve this device.")
+        : tr("Approve the connection in Tailscale. This page will update when you finish.")}</p>
     {status.error && <p role="alert" className="text-sm text-destructive">{describeError(status.error, { action: "check Tailscale sign-in" }).body}</p>}
     <div className="flex flex-wrap items-center gap-3">
-      {!expired && status.data?.authorizationUrl && <Button variant="outline" asChild><a href={status.data.authorizationUrl} target="_blank" rel="noopener noreferrer">Continue to Tailscale</a></Button>}
-      {status.data?.needsApproval && !expired && <Button variant="outline" asChild><a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">Open Tailscale devices</a></Button>}
-      {status.error && !expired && <Button variant="outline" onClick={() => void status.refetch()}>Check again</Button>}
-      <Button variant="ghost" disabled={disabled} onClick={cancel}>Cancel sign-in</Button>
+      {!expired && status.data?.authorizationUrl && <Button variant="outline" asChild><a href={status.data.authorizationUrl} target="_blank" rel="noopener noreferrer">{tr("Continue to Tailscale")}</a></Button>}
+      {status.data?.needsApproval && !expired && <Button variant="outline" asChild><a href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">{tr("Open Tailscale devices")}</a></Button>}
+      {status.error && !expired && <Button variant="outline" onClick={() => void status.refetch()}>{tr("Check again")}</Button>}
+      <Button variant="ghost" disabled={disabled} onClick={cancel}>{tr("Cancel sign-in")}</Button>
     </div>
   </div>;
 }

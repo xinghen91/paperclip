@@ -618,7 +618,7 @@ export function TaskCommentsView({ issue, onTitleChange, onDescriptionChange, cl
                       />
                       <div className="flex flex-col gap-1.5">
                         <div className="flex items-center gap-2">
-                          <span className="mr-auto text-xs text-muted-foreground">⌘/Ctrl + Enter 保存，Esc 取消</span>
+                          <span className="mr-auto text-xs text-muted-foreground">{tr("⌘/Ctrl + Enter 保存，Esc 取消")}</span>
                           <Button type="button" size="sm" disabled={descriptionSaving} onClick={() => void saveDescription()}>{descriptionSaving ? "保存中…" : tr("Save")}</Button>
                           <Button type="button" size="sm" variant="ghost" disabled={descriptionSaving} onClick={() => { setDescriptionEditing(false); setDescriptionDraft(liveIssue.description ?? ""); setDescriptionError(null); }}>{tr("Cancel")}</Button>
                         </div>
@@ -708,9 +708,9 @@ export function TaskCommentsView({ issue, onTitleChange, onDescriptionChange, cl
                     <input aria-label="文档标识" placeholder="文档标识（小写字母、数字、-或_）" disabled={documentEditor.mode === "edit"} value={documentEditor.key} onChange={(event) => setDocumentEditor({ ...documentEditor, key: event.target.value })} className="h-9 min-w-40 flex-1 rounded-md border border-input bg-background px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
                     <input aria-label="文档标题" placeholder="文档标题" value={documentEditor.title} onChange={(event) => setDocumentEditor({ ...documentEditor, title: event.target.value })} className="h-9 min-w-40 flex-1 rounded-md border border-input bg-background px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
                   </div>
-                  <textarea aria-label="文档正文（Markdown）" placeholder="文档正文（Markdown）" rows={9} value={documentEditor.body} onChange={(event) => setDocumentEditor({ ...documentEditor, body: event.target.value })} className="min-h-40 w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+                  <textarea aria-label={tr("文档正文（Markdown）")} placeholder={tr("文档正文（Markdown）")} rows={9} value={documentEditor.body} onChange={(event) => setDocumentEditor({ ...documentEditor, body: event.target.value })} className="min-h-40 w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm leading-6 outline-none focus-visible:ring-2 focus-visible:ring-ring" />
                   {documentError ? <p role="alert" className="text-xs text-destructive">{documentError}</p> : null}
-                  <div className="flex items-center gap-2"><span className="mr-auto text-xs text-muted-foreground">Markdown 格式</span><Button type="button" size="sm" disabled={documentSaving} onClick={() => void saveDocument()}>{documentSaving ? "保存中…" : tr("Save")}</Button><Button type="button" size="sm" variant="ghost" disabled={documentSaving} onClick={() => { setDocumentEditor(null); setDocumentError(null); }}>{tr("Cancel")}</Button></div>
+                  <div className="flex items-center gap-2"><span className="mr-auto text-xs text-muted-foreground">{tr("Markdown 格式")}</span><Button type="button" size="sm" disabled={documentSaving} onClick={() => void saveDocument()}>{documentSaving ? "保存中…" : tr("Save")}</Button><Button type="button" size="sm" variant="ghost" disabled={documentSaving} onClick={() => { setDocumentEditor(null); setDocumentError(null); }}>{tr("Cancel")}</Button></div>
                 </div>
               ) : null}
             </section>
@@ -767,7 +767,7 @@ export function TaskCommentsView({ issue, onTitleChange, onDescriptionChange, cl
               rows={2}
               value={draft}
               aria-label="评论内容"
-              placeholder="写评论…  支持 Markdown，⌘/Ctrl + Enter 发送"
+              placeholder={tr("写评论…  支持 Markdown，⌘/Ctrl + Enter 发送")}
               onChange={(event) => { const next = event.target.value; setDraft(next); setSubmitError(null); writeStorage(DRAFT_KEY_PREFIX + taskKey, next); }}
               onKeyDown={(event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
                 if (event.key === "Enter" && !event.metaKey && !event.ctrlKey) event.stopPropagation();
@@ -801,7 +801,7 @@ function CommentCard({ comment, agentMap, onCopy }: { comment: IssueComment; age
         <Avatar name={name} kind={kind} />
         <span className="flex min-w-0 flex-wrap items-center gap-1.5">
           <span className="text-sm font-semibold text-foreground">{name}</span>
-          <span className="text-xs text-muted-foreground">{kind === "agent" ? "Agent" : kind === "system" ? "系统" : "成员"}</span>
+          <span className="text-xs text-muted-foreground">{kind === "agent" ? tr("Agent") : kind === "system" ? "系统" : "成员"}</span>
           {comment.onBehalfOfUserId && kind === "agent" ? <span className="text-xs text-muted-foreground">代理执行</span> : null}
         </span>
         <time className="ml-auto shrink-0 text-xs text-muted-foreground" title={formatDateTime(comment.createdAt, true)}>{formatDateTime(comment.createdAt)}</time>
@@ -828,7 +828,7 @@ function RunCard({ run, agentMap }: { run: RunForIssue; agentMap: Map<string, { 
       <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
         {duration ? <span>耗时 {duration}</span> : null}
         {run.adapterType ? <span>执行器 {run.adapterType}</span> : null}
-        {tokens !== null && outputTokens !== null ? <span>Token 输入 {String(tokens)} / 输出 {String(outputTokens)}</span> : null}
+        {tokens !== null && outputTokens !== null ? <span>{tr("Token 输入")}{" "}{String(tokens)} / 输出 {String(outputTokens)}</span> : null}
       </div>
       {run.error ? <div role="note" className="mt-2 text-xs text-destructive">{run.error}</div> : null}
     </article>

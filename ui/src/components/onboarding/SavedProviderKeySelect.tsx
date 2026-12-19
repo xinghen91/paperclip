@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { aiConnectionsQueryOptions } from "@/lib/ai-connections-query";
 import type { AiProvider } from "@paperclipai/shared";
 import { useQuery } from "@tanstack/react-query";
@@ -87,9 +88,9 @@ export function SavedProviderKeySelect({
     <div className="space-y-2 empty:hidden">
       {options.length > 0 && (
         <label className="block space-y-2 text-sm">
-          <span>{kind === "api" ? "API key" : "Subscription"}</span>
+          <span>{kind === "api" ? tr("API key") : tr("Subscription")}</span>
           <select
-            aria-label={kind === "api" ? "Saved API key" : "Saved subscription"}
+            aria-label={kind === "api" ? tr("Saved API key") : tr("Saved subscription")}
             className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             value={value}
             onChange={(event) => onChange(event.target.value)}
@@ -102,27 +103,20 @@ export function SavedProviderKeySelect({
             ))}
             <option value="">
               {kind === "api"
-                ? "Enter a new API key"
-                : "Sign in to another account"}
+                ? tr("Enter a new API key")
+                : tr("Sign in to another account")}
             </option>
           </select>
         </label>
       )}
       {loading && (
-        <p role="status" className="text-sm text-muted-foreground">
-          Checking saved API keys…
-        </p>
+        <p role="status" className="text-sm text-muted-foreground">{tr("Checking saved API keys…")}{" "}</p>
       )}
       {error && (
-        <p role="alert" className="text-sm text-destructive">
-          Some saved keys could not be loaded. You can still enter a new key.
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tr("Some saved keys could not be loaded. You can still enter a new key.")}{" "}</p>
       )}
       {value && (
-        <p className="text-sm text-muted-foreground">
-          Reuse this saved {kind === "api" ? "key" : "subscription"} for this
-          agent.
-        </p>
+        <p className="text-sm text-muted-foreground">{tr("Reuse this saved")}{" "}{kind === "api" ? tr("key") : tr("subscription")}{" "}{tr("for this agent.")}{" "}</p>
       )}
     </div>
   );

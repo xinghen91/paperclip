@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, Globe, Lock, Trash2, UserPlus } from "lucide-react";
@@ -133,16 +134,13 @@ export function OpenDatabaseConfirmDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className={ANALYTICS_WORK_CONTENT_CLASS}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Open {databaseName} to the company?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Everyone in the company and its agents will be able to browse and edit
-            records in this database.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{tr("Open")} {databaseName}{" "}{tr("to the company?")}</AlertDialogTitle>
+          <AlertDialogDescription>{tr("Everyone in the company and its agents will be able to browse and edit records in this database.")}{" "}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="sm:justify-between">
-          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{tr("Cancel")}</AlertDialogCancel>
           <AlertDialogAction disabled={pending} onClick={onConfirm}>
-            {pending ? "Opening…" : "Open to company"}
+            {pending ? tr("Opening…") : tr("Open to company")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -330,7 +328,7 @@ export function DatabaseShareDialog({
     },
     onError: (err) => {
       pushToast({
-        title: "Couldn't update database access",
+        title: tr("Couldn't update database access"),
         body: describeError(err).body,
         tone: "error",
       });
@@ -475,10 +473,9 @@ export function DatabaseShareDialog({
                   aria-hidden="true"
                 />
               )}
-              <span className="truncate">Share {database.name}</span>
+              <span className="truncate">{tr("Share")} {database.name}</span>
             </DialogTitle>
-            <DialogDescription className="sr-only">
-              Manage who can view or edit {database.name}.
+            <DialogDescription className="sr-only">{tr("Manage who can view or edit")}{" "}{database.name}.
             </DialogDescription>
           </DialogHeader>
 
@@ -486,12 +483,12 @@ export function DatabaseShareDialog({
             <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-muted/30 px-3 py-2.5">
               <div className="min-w-0">
                 <div className="text-sm font-medium text-foreground">
-                  {isPrivate ? "Private" : "Open to company"}
+                  {isPrivate ? tr("Private") : tr("Open to company")}
                 </div>
                 <div className="text-xs text-muted-foreground">
                   {isPrivate
-                    ? "Only invited people and agents"
-                    : "Everyone in the company can access"}
+                    ? tr("Only invited people and agents")
+                    : tr("Everyone in the company can access")}
                 </div>
               </div>
 
@@ -504,9 +501,7 @@ export function DatabaseShareDialog({
                     disabled={permissionsMutationDisabled}
                     onClick={() => setConfirmOpenCompany(true)}
                   >
-                    <Globe className="size-3.5" aria-hidden="true" />
-                    Open to company…
-                  </Button>
+                    <Globe className="size-3.5" aria-hidden="true" />{tr("Open to company…")}{" "}</Button>
                 ) : (
                   <Button
                     type="button"
@@ -515,9 +510,7 @@ export function DatabaseShareDialog({
                     disabled={permissionsMutationDisabled}
                     onClick={handleMakePrivate}
                   >
-                    <Lock className="size-3.5" aria-hidden="true" />
-                    Make private
-                  </Button>
+                    <Lock className="size-3.5" aria-hidden="true" />{tr("Make private")}{" "}</Button>
                 )
               ) : null}
             </div>
@@ -526,9 +519,7 @@ export function DatabaseShareDialog({
               <div className="space-y-3">
                 {directoryView.kind === "error" ||
                 agentsView.kind === "error" ? (
-                  <p className="text-xs text-destructive">
-                    Couldn&apos;t load the company directory.
-                  </p>
+                  <p className="text-xs text-destructive">{tr("Couldn't load the company directory.")}{" "}</p>
                 ) : null}
 
                 {canManage ? (
@@ -543,25 +534,25 @@ export function DatabaseShareDialog({
                       }
                       renderOption={renderAccessIdentity}
                       onValueChange={setSelection}
-                      placeholder="Add a person or agent"
+                      placeholder={tr("Add a person or agent")}
                       triggerAriaLabel="Add a person or agent"
-                      searchPlaceholder="Search people and agents"
-                      emptyMessage="No more members to add"
+                      searchPlaceholder={tr("Search people and agents")}
+                      emptyMessage={tr("No more members to add")}
                       loading={directoryLoading}
                       disablePortal
                       className="min-w-0 flex-1"
                     />
                     <NativeSelect
-                      aria-label="Invite access level"
+                      aria-label={tr("Invite access level")}
                       value={inviteLevel}
                       onChange={(e) =>
                         setInviteLevel(e.target.value as DatabaseShareLevel)
                       }
                       className="h-9 w-auto shrink-0 py-1 text-base whitespace-nowrap md:text-xs"
                     >
-                      <option value="edit">Can edit</option>
-                      <option value="view">Can view</option>
-                      <option value="manage">Can manage</option>
+                      <option value="edit">{tr("Can edit")}</option>
+                      <option value="view">{tr("Can view")}</option>
+                      <option value="manage">{tr("Can manage")}</option>
                     </NativeSelect>
                     <Button
                       type="button"
@@ -571,22 +562,16 @@ export function DatabaseShareDialog({
                       }
                       onClick={handleAddMember}
                     >
-                      <UserPlus className="size-3.5" aria-hidden="true" />
-                      Add
-                    </Button>
+                      <UserPlus className="size-3.5" aria-hidden="true" /> {tr("Add")} </Button>
                   </div>
                 ) : null}
 
                 {sharingWithSharedAgent ? (
-                  <p className="rounded-md border border-border bg-muted px-3 py-2 text-xs text-foreground">
-                    This shared agent can retain private database context in its
-                    memory and workspace for later runs. Removing access cannot
-                    erase what it has already learned.
-                  </p>
+                  <p className="rounded-md border border-border bg-muted px-3 py-2 text-xs text-foreground">{tr("This shared agent can retain private database context in its memory and workspace for later runs. Removing access cannot erase what it has already learned.")}{" "}</p>
                 ) : null}
 
                 <div
-                  aria-label="Database access members"
+                  aria-label={tr("Database access members")}
                   className="divide-y divide-border/60"
                 >
                   <div className="flex items-center justify-between gap-3 py-2">
@@ -597,9 +582,7 @@ export function DatabaseShareDialog({
                         size="sm"
                       />
                     </div>
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      Owner
-                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground"> {tr("Owner")} </span>
                   </div>
 
                   {nonOwnerPermissions.map((perm) => {
@@ -644,9 +627,7 @@ export function DatabaseShareDialog({
                                 <div className="truncate text-sm text-foreground">
                                   {displayLabel}
                                 </div>
-                                <div className="text-xs text-muted-foreground">
-                                  Agent
-                                </div>
+                                <div className="text-xs text-muted-foreground"> {tr("Agent")} </div>
                               </div>
                             </div>
                           ) : (
@@ -654,9 +635,7 @@ export function DatabaseShareDialog({
                               <div className="truncate text-sm font-medium capitalize text-foreground">
                                 {perm.principalId}
                               </div>
-                              <div className="text-xs text-muted-foreground">
-                                Company role
-                              </div>
+                              <div className="text-xs text-muted-foreground">{tr("Company role")}{" "}</div>
                             </div>
                           )}
                         </div>
@@ -664,7 +643,7 @@ export function DatabaseShareDialog({
                         {canManage ? (
                           <div className="flex shrink-0 items-center gap-1">
                             <NativeSelect
-                              aria-label={`Access level for ${displayLabel}`}
+                              aria-label={tr("Access level for {{v0}}", { v0: displayLabel })}
                               value={level}
                               disabled={permissionsMutationDisabled}
                               onChange={(e) =>
@@ -675,15 +654,15 @@ export function DatabaseShareDialog({
                               }
                               className="h-7 w-auto shrink-0 py-0.5 text-base whitespace-nowrap md:text-xs"
                             >
-                              <option value="edit">Can edit</option>
-                              <option value="view">Can view</option>
-                              <option value="manage">Can manage</option>
+                              <option value="edit">{tr("Can edit")}</option>
+                              <option value="view">{tr("Can view")}</option>
+                              <option value="manage">{tr("Can manage")}</option>
                             </NativeSelect>
                             <Button
                               type="button"
                               variant="ghost"
                               size="icon-xs"
-                              aria-label={`Remove ${displayLabel}`}
+                              aria-label={tr("Remove {{v0}}", { v0: displayLabel })}
                               disabled={permissionsMutationDisabled}
                               onClick={() => handleRemoveMember(perm)}
                             >
@@ -700,15 +679,11 @@ export function DatabaseShareDialog({
                   })}
 
                   {permissionsWaiting ? (
-                    <p className="py-2.5 text-xs text-muted-foreground">
-                      Loading access…
-                    </p>
+                    <p className="py-2.5 text-xs text-muted-foreground">{tr("Loading access…")}{" "}</p>
                   ) : null}
 
                   {permissionsView.kind === "error" ? (
-                    <p className="py-2.5 text-xs text-destructive">
-                      Couldn&apos;t load database access.
-                    </p>
+                    <p className="py-2.5 text-xs text-destructive">{tr("Couldn't load database access.")}{" "}</p>
                   ) : null}
                 </div>
               </div>

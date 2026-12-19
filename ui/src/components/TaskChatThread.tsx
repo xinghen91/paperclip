@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { compactWorkLabel } from "./task-chat/TaskChatRunnerTimeline";
 import {
   hasIndexedVisibleRunAnswer,
@@ -3236,7 +3237,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
   const historyControl = props.historyControl ?? (
     props.compactHistory && props.onExpandHistory
     && (deferredTranscriptRunIds.size > 0 || hasTruncatedTranscriptRuns)
-      ? <Button type="button" variant="ghost" size="sm" onClick={props.onExpandHistory}>More run output</Button>
+      ? <Button type="button" variant="ghost" size="sm" onClick={props.onExpandHistory}>{tr("More run output")}</Button>
       : null
   );
   const renderBrief = useCallback(
@@ -3628,11 +3629,9 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                   role="status"
                   className={cn("absolute inset-x-0 top-0 z-20 mx-auto flex w-full max-w-(--tc-shell-max-w) items-center gap-2 border border-border bg-background px-4 py-2 text-sm text-muted-foreground", ANALYTICS_MASK_CLASS)}
                 >
-                  {historyError ? "Some task history could not be loaded." : "Some task history is still loading."}
+                  {historyError ? tr("Some task history could not be loaded.") : tr("Some task history is still loading.")}
                   {historyError ? (
-                    <Button variant="ghost" size="sm" onClick={retryHistory}>
-                      Retry
-                    </Button>
+                    <Button variant="ghost" size="sm" onClick={retryHistory}> {tr("Retry")} </Button>
                   ) : null}
                 </div>
               ) : null}
@@ -3665,7 +3664,7 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                           </div>
                         ) : null}
                         <div role={historyPending ? "status" : undefined} className="px-3 py-10 text-center text-sm text-muted-foreground">
-                          {historyPending ? "Loading task history…" : emptyMessage}
+                          {historyPending ? tr("Loading task history…") : tr(emptyMessage)}
                         </div>
                         {bottomBlockerLinks ? (
                           <div
@@ -3798,9 +3797,9 @@ export function TaskChatThread(props: TaskChatThreadProps) {
                                                 : null) ||
                                               (tailStatus === "failed"
                                                 ? linkedRunMetaById.get(tailRunId ?? "")?.errorCode?.startsWith("workspace_git_scan_")
-                                                  ? "Workspace setup failed before the agent started."
-                                                  : "This run stopped before a response was available. Review the task’s connection or recovery action below."
-                                                : "Waiting for transcript...")
+                                                  ? tr("Workspace setup failed before the agent started.")
+                                                  : tr("This run stopped before a response was available. Review the task’s connection or recovery action below.")
+                                                : tr("Waiting for transcript..."))
                                         }
                                       />
                                       <PluginChatTurnEmbeds runId={tailRunId} />

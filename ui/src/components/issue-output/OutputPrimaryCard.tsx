@@ -14,6 +14,7 @@ import { OutputFileTile } from "./OutputFileTile";
 import { withArtifactThumbnailSize } from "@/components/artifacts/thumbnail-url";
 import { Card } from "@/components/ui/card";
 
+import { tr } from "@/i18n";
 interface OutputPrimaryCardProps {
   item: IssueOutputItem;
   creatorName?: string | null;
@@ -49,7 +50,7 @@ export function OutputPrimaryCard({ item, creatorName, onMediaClick }: OutputPri
           <button
             type="button"
             className="block aspect-video w-full overflow-hidden bg-black"
-            aria-label={`Browse ${filename} in gallery`}
+            aria-label={tr("Browse {{v0}} in gallery", { v0: filename })}
             onClick={() => onMediaClick(item)}
           >
             <img
@@ -66,7 +67,7 @@ export function OutputPrimaryCard({ item, creatorName, onMediaClick }: OutputPri
             target="_blank"
             rel="noreferrer"
             className="block aspect-video w-full overflow-hidden bg-black"
-            aria-label={`Open ${filename}`}
+            aria-label={tr("Open {{v0}}", { v0: filename })}
           >
             <img
               src={previewImageSrc}
@@ -88,15 +89,11 @@ export function OutputPrimaryCard({ item, creatorName, onMediaClick }: OutputPri
         <div className="min-w-0 flex-1">
           <p className="break-words text-sm font-semibold text-foreground">{filename}</p>
           {item.degraded ? (
-            <p className="mt-0.5 text-(length:--text-micro) text-destructive">
-              Output metadata is unavailable — this file can’t be played or downloaded here.
-            </p>
+            <p className="mt-0.5 text-(length:--text-micro) text-destructive">{tr("Output metadata is unavailable — this file can’t be played or downloaded here.")}{" "}</p>
           ) : (
             <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-(length:--text-micro) text-muted-foreground">
               {item.isPrimary && (
-                <Badge variant="secondary" className="px-1.5 py-0 text-(length:--text-nano)">
-                  Primary
-                </Badge>
+                <Badge variant="secondary" className="px-1.5 py-0 text-(length:--text-nano)"> {tr("Primary")} </Badge>
               )}
               {meta && <span>{meta.contentType}</span>}
               {meta && <span aria-hidden="true">·</span>}
@@ -118,23 +115,17 @@ export function OutputPrimaryCard({ item, creatorName, onMediaClick }: OutputPri
                 className="max-md:flex-1"
                 onClick={() => onMediaClick(item)}
               >
-                <Maximize2 className="h-4 w-4" />
-                Browse
-              </Button>
+                <Maximize2 className="h-4 w-4" /> {tr("Browse")} </Button>
             ) : null}
             {!isMedia || !onMediaClick || isVideo ? (
               <Button asChild variant="outline" size="sm" className="max-md:flex-1">
                 <a href={meta.openPath} target="_blank" rel="noreferrer">
-                  <ExternalLink className="h-4 w-4" />
-                  Open
-                </a>
+                  <ExternalLink className="h-4 w-4" /> {tr("Open")} </a>
               </Button>
             ) : null}
             <Button asChild size="sm" className="max-md:flex-1">
-              <a href={meta.downloadPath} aria-label={`Download ${filename}`}>
-                <Download className="h-4 w-4" />
-                Download
-              </a>
+              <a href={meta.downloadPath} aria-label={tr("Download {{v0}}", { v0: filename })}>
+                <Download className="h-4 w-4" /> {tr("Download")} </a>
             </Button>
           </div>
         ) : null}

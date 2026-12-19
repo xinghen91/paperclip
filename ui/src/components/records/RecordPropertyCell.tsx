@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { memo, useEffect, useState, type KeyboardEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -117,7 +118,7 @@ export function RecordRelationPicker({
           {item.redacted ? (
             <span className="inline-flex min-w-0 items-center gap-1 text-muted-foreground">
               <Lock className="size-3 shrink-0" aria-hidden="true" />
-              <span className="truncate">Private record</span>
+              <span className="truncate">{tr("Private record")}</span>
             </span>
           ) : (
             <Link
@@ -131,7 +132,7 @@ export function RecordRelationPicker({
           {!disabled && !item.redacted ? (
             <button
               type="button"
-              aria-label={`Unlink ${item.title} from ${column.name}`}
+              aria-label={tr("Unlink {{v0}} from {{v1}}", { v0: item.title, v1: column.name })}
               onClick={(e) => {
                 e.stopPropagation();
                 onUnlink(column.key, item.id);
@@ -164,16 +165,14 @@ export function RecordRelationPicker({
                   )}
                 >
                   <Plus className="size-3 shrink-0" />
-                  <span>Link</span>
+                  <span>{tr("Link")}</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   aria-label={triggerAriaLabel}
                   className="flex min-h-6 flex-1 items-center rounded px-0.5 text-left text-xs text-muted-foreground/50 transition-colors hover:text-muted-foreground"
-                >
-                  Empty
-                </button>
+                > {tr("Empty")} </button>
               )
             ) : (
               <button
@@ -201,8 +200,8 @@ export function RecordRelationPicker({
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search…"
-                aria-label={`Search records for ${column.name}`}
+                placeholder={tr("Search…")}
+                aria-label={tr("Search records for {{v0}}", { v0: column.name })}
                 className="h-7 pl-7 text-base md:text-xs"
                 autoFocus
               />
@@ -210,13 +209,9 @@ export function RecordRelationPicker({
 
             <div className="max-h-48 space-y-0.5 overflow-y-auto">
               {targetRecordsQuery.isLoading ? (
-                <p className="px-2 py-2 text-xs text-muted-foreground">
-                  Loading…
-                </p>
+                <p className="px-2 py-2 text-xs text-muted-foreground">{tr("Loading…")}{" "}</p>
               ) : candidates.length === 0 ? (
-                <p className="px-2 py-2 text-xs text-muted-foreground">
-                  No matching records
-                </p>
+                <p className="px-2 py-2 text-xs text-muted-foreground">{tr("No matching records")}{" "}</p>
               ) : (
                 candidates.map((candidate) => (
                   <button
@@ -239,7 +234,7 @@ export function RecordRelationPicker({
           </PopoverContent>
         </Popover>
       ) : items.length === 0 && !isTable ? (
-        <span className="text-xs text-muted-foreground/50">Empty</span>
+        <span className="text-xs text-muted-foreground/50">{tr("Empty")}</span>
       ) : null}
     </div>
   );
@@ -346,7 +341,7 @@ export const RecordPropertyCell = memo(function RecordPropertyCell({
   }, [column.config?.includeTime, column.kind, editing, rawValue]);
 
   const emptyNode = showEmptyPlaceholder ? (
-    <span className="text-xs text-muted-foreground/50">Empty</span>
+    <span className="text-xs text-muted-foreground/50">{tr("Empty")}</span>
   ) : null;
 
   if (column.kind === "boolean") {
@@ -356,7 +351,7 @@ export const RecordPropertyCell = memo(function RecordPropertyCell({
         <Checkbox
           checked={checked}
           disabled={disabled}
-          aria-label={`${column.name} for ${record.title}`}
+          aria-label={tr("{{v0}} for {{v1}}", { v0: column.name, v1: record.title })}
           onCheckedChange={(next) => onCommit(record, column.key, next === true)}
         />
       </div>
@@ -373,7 +368,7 @@ export const RecordPropertyCell = memo(function RecordPropertyCell({
           <button
             type="button"
             disabled={disabled}
-            aria-label={`Edit ${column.name} for ${record.title}`}
+            aria-label={tr("Edit {{v0}} for {{v1}}", { v0: column.name, v1: record.title })}
             className={cn(
               "inline-flex min-h-6 max-w-full items-center rounded px-1.5 py-0.5 text-left transition-colors hover:bg-muted/50 disabled:opacity-50",
               showEmptyPlaceholder && "w-full",
@@ -391,9 +386,7 @@ export const RecordPropertyCell = memo(function RecordPropertyCell({
                 setPopoverOpen(false);
               }}
               className="flex w-full items-center rounded px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
-            >
-              Clear
-            </button>
+            > {tr("Clear")} </button>
           ) : null}
           {options.map((opt) => {
             const isSelected = selectedOpt?.id === opt.id;
@@ -443,7 +436,7 @@ export const RecordPropertyCell = memo(function RecordPropertyCell({
           <button
             type="button"
             disabled={disabled}
-            aria-label={`Edit ${column.name} for ${record.title}`}
+            aria-label={tr("Edit {{v0}} for {{v1}}", { v0: column.name, v1: record.title })}
             className={cn(
               "flex min-h-6 w-full items-center gap-1 rounded px-1.5 py-0.5 text-left transition-colors hover:bg-muted/50 disabled:opacity-50",
               wrapContent ? "flex-wrap" : "flex-nowrap overflow-hidden whitespace-nowrap",
@@ -528,7 +521,7 @@ export const RecordPropertyCell = memo(function RecordPropertyCell({
               className="inline-flex max-w-48 items-center gap-1 truncate text-xs text-muted-foreground"
             >
               <Lock className="size-3 shrink-0" aria-hidden="true" />
-              <span className="truncate">Private record</span>
+              <span className="truncate">{tr("Private record")}</span>
             </span>
           ) : (
             <Link
@@ -620,7 +613,7 @@ export const RecordPropertyCell = memo(function RecordPropertyCell({
     if (column.kind === "json" || column.config?.multiline) {
       return (
         <Textarea
-          aria-label={`Edit ${column.name} for ${record.title}`}
+          aria-label={tr("Edit {{v0}} for {{v1}}", { v0: column.name, v1: record.title })}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commitInlineText}
@@ -634,7 +627,7 @@ export const RecordPropertyCell = memo(function RecordPropertyCell({
 
     return (
       <Input
-        aria-label={`Edit ${column.name} for ${record.title}`}
+        aria-label={tr("Edit {{v0}} for {{v1}}", { v0: column.name, v1: record.title })}
         type={
           column.kind === "number"
             ? "number"
@@ -677,7 +670,7 @@ export const RecordPropertyCell = memo(function RecordPropertyCell({
               type="button"
               variant="ghost"
               size="icon-xs"
-              aria-label={`Edit ${column.name} for ${record.title}`}
+              aria-label={tr("Edit {{v0}} for {{v1}}", { v0: column.name, v1: record.title })}
               onClick={() => setEditing(true)}
               className="shrink-0 opacity-0 group-hover/cell:opacity-100 focus-visible:opacity-100"
             >
@@ -704,7 +697,7 @@ export const RecordPropertyCell = memo(function RecordPropertyCell({
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label={`Edit ${column.name} for ${record.title}`}
+            aria-label={tr("Edit {{v0}} for {{v1}}", { v0: column.name, v1: record.title })}
             onClick={() => setEditing(true)}
             className="shrink-0 opacity-0 group-hover/cell:opacity-100 focus-visible:opacity-100"
           >
@@ -771,7 +764,7 @@ export const RecordPropertyCell = memo(function RecordPropertyCell({
     <button
       type="button"
       disabled={disabled}
-      aria-label={`Edit ${column.name} for ${record.title}`}
+      aria-label={tr("Edit {{v0}} for {{v1}}", { v0: column.name, v1: record.title })}
       onClick={() => setEditing(true)}
       className={cn(
         "flex min-h-6 w-full items-center overflow-hidden rounded px-1.5 py-0.5 text-left transition-colors hover:bg-muted/50 disabled:opacity-50",

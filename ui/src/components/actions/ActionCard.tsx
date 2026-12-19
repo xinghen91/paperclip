@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import type { ReactNode } from "react";
 import { Clock, Pencil, ShieldCheck } from "lucide-react";
@@ -135,10 +136,10 @@ function initials(name: string): string {
 function bindingRows(binding: ActionCardBinding, isStale: boolean): BindingRow[] {
   const catalogValue = isStale && binding.previousCatalogSha256 ? (
     <span className="inline-flex flex-wrap items-center gap-1.5">
-      <span className={`text-muted-foreground line-through ${uiStyle("decoration-amber-500", "decoration-warning/30")}`} title="Previous catalog hash">
+      <span className={`text-muted-foreground line-through ${uiStyle("decoration-amber-500", "decoration-warning/30")}`} title={tr("Previous catalog hash")}>
         {shortSha(binding.previousCatalogSha256)}
       </span>
-      <span className={uiStyle("text-amber-600 dark:text-amber-400", "text-warning")} title="Current catalog hash">
+      <span className={uiStyle("text-amber-600 dark:text-amber-400", "text-warning")} title={tr("Current catalog hash")}>
         {shortSha(binding.catalogSha256)}
       </span>
     </span>
@@ -152,7 +153,7 @@ function bindingRows(binding: ActionCardBinding, isStale: boolean): BindingRow[]
       value: (
         <span>
           {binding.application}
-          <span className="ml-1.5 text-xs text-muted-foreground">manifest v{binding.manifestVersion}</span>
+          <span className="ml-1.5 text-xs text-muted-foreground">{tr("manifest v")}{binding.manifestVersion}</span>
         </span>
       ),
     },
@@ -164,7 +165,7 @@ function bindingRows(binding: ActionCardBinding, isStale: boolean): BindingRow[]
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className={uiStyle("h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400", "h-3.5 w-3.5 shrink-0 text-success")} />
           <span>{shortSha(binding.payloadSha256)}</span>
-          <span className="font-sans text-(length:--text-micro) uppercase tracking-normal text-muted-foreground">signed</span>
+          <span className="font-sans text-(length:--text-micro) uppercase tracking-normal text-muted-foreground">{tr("signed")}</span>
         </span>
       ),
       mono: true,
@@ -203,21 +204,15 @@ export function ActionCard({
       onClick={onApprove}
       disabled={isStale}
       className={mobile ? "w-full" : undefined}
-      title={isStale ? "Re-issue the request before approving — the catalog hash changed." : undefined}
-    >
-      Approve
-    </Button>
+      title={isStale ? tr("Re-issue the request before approving — the catalog hash changed.") : undefined}
+    > {tr("Approve")} </Button>
   );
   const denyButton = (
-    <Button size="sm" variant="outline" onClick={onDeny} className={mobile ? "w-full" : undefined}>
-      Deny
-    </Button>
+    <Button size="sm" variant="outline" onClick={onDeny} className={mobile ? "w-full" : undefined}> {tr("Deny")} </Button>
   );
   const editButton = (
     <Button size="sm" variant="outline" onClick={onEditResign} className={mobile ? "w-full" : undefined}>
-      <Pencil className="mr-1 h-3.5 w-3.5" />
-      Edit &amp; re-sign
-    </Button>
+      <Pencil className="mr-1 h-3.5 w-3.5" />{tr("Edit & re-sign")}{" "}</Button>
   );
 
   return (
@@ -238,8 +233,7 @@ export function ActionCard({
           </Avatar>
           <div className="min-w-0 flex-1">
             <p className="text-sm text-foreground">
-              <span className="font-medium">{agentName}</span> requested approval to call
-            </p>
+              <span className="font-medium">{agentName}</span>{" "}{tr("requested approval to call")}{" "}</p>
             <p className="mt-0.5 font-mono text-xs text-muted-foreground break-all">{toolName}</p>
           </div>
           <div className="shrink-0">
@@ -258,7 +252,7 @@ export function ActionCard({
         {isStale ? (
           <EnforcementBanner
             tone="warning"
-            title="Catalog changed since this request was signed."
+            title={tr("Catalog changed since this request was signed.")}
             body="The application's tool catalog hash no longer matches the one this approval was issued against. Approval is disabled — the agent must edit & re-sign to request again."
           />
         ) : null}
@@ -268,7 +262,7 @@ export function ActionCard({
 
         {/* JSON input */}
         <div className="space-y-1">
-          <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">Input</p>
+          <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">{tr("Input")}</p>
           <pre className={cn("overflow-x-auto rounded-md border border-border bg-muted/40 p-3 font-mono text-xs leading-relaxed text-foreground", ANALYTICS_MASK_CLASS)}>
             {json}
           </pre>
@@ -276,14 +270,13 @@ export function ActionCard({
 
         {/* Why I'm asking */}
         <div className="space-y-1">
-          <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">Why I&apos;m asking</p>
+          <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">{tr("Why I'm asking")}</p>
           <p className={cn("text-sm text-muted-foreground", ANALYTICS_MASK_CLASS)}>
             {reason}
             {policyNumber != null ? (
               <>
                 {" "}
-                <span className="font-medium text-foreground">Policy #{policyNumber}</span> requires approval here.
-              </>
+                <span className="font-medium text-foreground">{tr("Policy #")}{policyNumber}</span>{" "}{tr("requires approval here.")}{" "}</>
             ) : null}
           </p>
         </div>
@@ -298,7 +291,7 @@ export function ActionCard({
       >
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Clock className="h-3.5 w-3.5 shrink-0" />
-          {expiresInLabel ?? "no expiry set"}
+          {expiresInLabel ?? tr("no expiry set")}
         </span>
         {mobile ? (
           <div className="flex flex-col gap-2">

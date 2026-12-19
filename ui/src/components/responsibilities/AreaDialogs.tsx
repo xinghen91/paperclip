@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ResponsibilityArea } from "@paperclipai/shared";
@@ -82,33 +83,27 @@ export function AddAreaDialog({
       <DialogContent>
         <form className="flex flex-col gap-5" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>Add an area</DialogTitle>
-            <DialogDescription>
-              What do you care about? An area is broad, like Fundraising or Hiring. Nobody owns it and it has no
-              deadline; the responsibilities you own sit under it.
-            </DialogDescription>
+            <DialogTitle>{tr("Add an area")}</DialogTitle>
+            <DialogDescription>{tr("What do you care about? An area is broad, like Fundraising or Hiring. Nobody owns it and it has no deadline; the responsibilities you own sit under it.")}{" "}</DialogDescription>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Name</span>
+            <span className="font-medium text-foreground">{tr("Name")}</span>
             <Input
               autoFocus
               value={title}
               maxLength={200}
-              placeholder="e.g. Fundraising"
+              placeholder={tr("e.g. Fundraising")}
               onChange={(event) => setTitle(event.target.value)}
             />
           </label>
           {create.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              Couldn’t add the area. {describeError(create.error).body}
+            <p role="alert" className="text-sm text-destructive">{tr("Couldn’t add the area.")}{" "}{describeError(create.error).body}
             </p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}> {tr("Cancel")} </Button>
             <Button type="submit" disabled={!title.trim() || create.isPending}>
-              {create.isPending ? "Adding…" : "Add area"}
+              {create.isPending ? tr("Adding…") : tr("Add area")}
             </Button>
           </DialogFooter>
         </form>
@@ -154,24 +149,21 @@ export function RenameAreaDialog({
       <DialogContent>
         <form className="flex flex-col gap-5" onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>Rename area</DialogTitle>
-            <DialogDescription>Everyone in the company sees the new name.</DialogDescription>
+            <DialogTitle>{tr("Rename area")}</DialogTitle>
+            <DialogDescription>{tr("Everyone in the company sees the new name.")}</DialogDescription>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
-            <span className="font-medium text-foreground">Name</span>
+            <span className="font-medium text-foreground">{tr("Name")}</span>
             <Input autoFocus value={title} maxLength={200} onChange={(event) => setTitle(event.target.value)} />
           </label>
           {rename.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              Couldn’t rename the area. {describeError(rename.error).body}
+            <p role="alert" className="text-sm text-destructive">{tr("Couldn’t rename the area.")}{" "}{describeError(rename.error).body}
             </p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}> {tr("Cancel")} </Button>
             <Button type="submit" disabled={!title.trim() || unchanged || rename.isPending}>
-              {rename.isPending ? "Saving…" : "Save name"}
+              {rename.isPending ? tr("Saving…") : tr("Save name")}
             </Button>
           </DialogFooter>
         </form>
@@ -211,24 +203,19 @@ export function ArchiveAreaDialog({
     <AlertDialog open={area !== null} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Archive {area?.title}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            It is archived for everyone in the company, and nothing new can be filed under it.
-            {ownedHere > 0
+          <AlertDialogTitle>{tr("Archive")} {area?.title}?</AlertDialogTitle>
+          <AlertDialogDescription>{tr("It is archived for everyone in the company, and nothing new can be filed under it.")}{" "}{ownedHere > 0
               ? ` Your ${ownedHere === 1 ? "responsibility" : `${ownedHere} responsibilities`} in it stay${ownedHere === 1 ? "s" : ""} there until you move ${ownedHere === 1 ? "it" : "them"} to another area.`
-              : ""}{" "}
-            You can restore it later.
-          </AlertDialogDescription>
+              : ""}{" "}{tr("You can restore it later.")}{" "}</AlertDialogDescription>
         </AlertDialogHeader>
         {archive.error ? (
-          <p role="alert" className="text-sm text-destructive">
-            Couldn’t archive the area. {describeError(archive.error).body}
+          <p role="alert" className="text-sm text-destructive">{tr("Couldn’t archive the area.")}{" "}{describeError(archive.error).body}
           </p>
         ) : null}
         <AlertDialogFooter className="items-center sm:justify-between">
-          <AlertDialogCancel>Keep it</AlertDialogCancel>
+          <AlertDialogCancel>{tr("Keep it")}</AlertDialogCancel>
           <Button disabled={archive.isPending} onClick={() => archive.mutate()}>
-            {archive.isPending ? "Archiving…" : "Archive area"}
+            {archive.isPending ? tr("Archiving…") : tr("Archive area")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

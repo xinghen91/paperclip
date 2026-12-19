@@ -67,6 +67,7 @@ export const help: Record<string, string> = {
 
 import { getAdapterLabels } from "../adapters/adapter-display-registry";
 
+import { tr } from "@/i18n";
 export const adapterLabels = getAdapterLabels();
 
 export const roleLabels = AGENT_ROLE_LABELS as Record<string, string>;
@@ -77,12 +78,12 @@ export function HintIcon({ text }: { text: string }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button type="button" aria-label={uiRefresh ? text : undefined} className={uiStyle("inline-flex text-muted-foreground/50 hover:text-muted-foreground transition-colors", "inline-flex rounded-sm text-muted-foreground hover:text-foreground transition-colors")}>
+        <button type="button" aria-label={uiRefresh ? tr(text) : undefined} className={uiStyle("inline-flex text-muted-foreground/50 hover:text-muted-foreground transition-colors", "inline-flex rounded-sm text-muted-foreground hover:text-foreground transition-colors")}>
           <HelpCircle className="h-3 w-3" />
         </button>
       </TooltipTrigger>
       <TooltipContent side="top" className="max-w-xs">
-        {text}
+        {tr(text)}
       </TooltipContent>
     </Tooltip>
   );
@@ -390,49 +391,40 @@ export function ChoosePathButton() {
         type="button"
         className="inline-flex items-center rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground hover:bg-accent/50 transition-colors shrink-0"
         onClick={() => setOpen(true)}
-      >
-        Choose
-      </button>
+      > {tr("Choose")} </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Specify path manually</DialogTitle>
-            <DialogDescription>
-              Browser security blocks apps from reading full local paths via a file picker.
-              Copy the absolute path and paste it into the input.
-            </DialogDescription>
+            <DialogTitle>{tr("Specify path manually")}</DialogTitle>
+            <DialogDescription>{tr("Browser security blocks apps from reading full local paths via a file picker. Copy the absolute path and paste it into the input.")}{" "}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 text-sm">
             <section className="space-y-1.5">
-              <p className="font-medium">macOS (Finder)</p>
+              <p className="font-medium">{tr("macOS (Finder)")}</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Find the folder in Finder.</li>
-                <li>Hold <kbd>Option</kbd> and right-click the folder.</li>
-                <li>Click "Copy &lt;folder name&gt; as Pathname".</li>
-                <li>Paste the result into the path input.</li>
+                <li>{tr("Find the folder in Finder.")}</li>
+                <li>{tr("Hold")} <kbd>{tr("Option")}</kbd>{" "}{tr("and right-click the folder.")}</li>
+                <li>{tr("Click \"Copy <folder name> as Pathname\".")}</li>
+                <li>{tr("Paste the result into the path input.")}</li>
               </ol>
-              <p className="rounded-md bg-muted px-2 py-1 font-mono text-xs">
-                /Users/yourname/Documents/project
-              </p>
+              <p className="rounded-md bg-muted px-2 py-1 font-mono text-xs"> {tr("/Users/yourname/Documents/project")} </p>
             </section>
             <section className="space-y-1.5">
-              <p className="font-medium">Windows (File Explorer)</p>
+              <p className="font-medium">{tr("Windows (File Explorer)")}</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Find the folder in File Explorer.</li>
-                <li>Hold <kbd>Shift</kbd> and right-click the folder.</li>
-                <li>Click "Copy as path".</li>
-                <li>Paste the result into the path input.</li>
+                <li>{tr("Find the folder in File Explorer.")}</li>
+                <li>{tr("Hold")} <kbd>Shift</kbd>{" "}{tr("and right-click the folder.")}</li>
+                <li>{tr("Click \"Copy as path\".")}</li>
+                <li>{tr("Paste the result into the path input.")}</li>
               </ol>
-              <p className="rounded-md bg-muted px-2 py-1 font-mono text-xs">
-                C:\Users\yourname\Documents\project
-              </p>
+              <p className="rounded-md bg-muted px-2 py-1 font-mono text-xs">{tr("C:\\Users\\yourname\\Documents\\project")}{" "}</p>
             </section>
             <section className="space-y-1.5">
-              <p className="font-medium">Terminal fallback (macOS/Linux)</p>
+              <p className="font-medium">{tr("Terminal fallback (macOS/Linux)")}</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Run <code>cd /path/to/folder</code>.</li>
-                <li>Run <code>pwd</code>.</li>
-                <li>Copy the output and paste it into the path input.</li>
+                <li>{tr("Run")} <code>{tr("cd /path/to/folder")}</code>.</li>
+                <li>{tr("Run")} <code>{tr("pwd")}</code>.</li>
+                <li>{tr("Copy the output and paste it into the path input.")}</li>
               </ol>
             </section>
           </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ReactNode } from "react";
 import type { Agent, CompanyArtifact, ResponsibilitySkillSummary } from "@paperclipai/shared";
 import { RESPONSIBILITY_ARTIFACT_COUNT_LIMIT } from "@paperclipai/shared";
@@ -30,7 +31,7 @@ function Holders({ agentIds, agentsById }: { agentIds: readonly string[]; agents
   if (agentIds.length === 0) return null;
   const names = agentIds.map((id) => agentsById.get(id)?.name ?? "An agent");
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" aria-label={`Held by ${names.join(", ")}`}>
+    <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" aria-label={tr("Held by {{v0}}", { v0: names.join(", ") })}>
       <span className="flex shrink-0 -space-x-1" aria-hidden="true">
         {agentIds.slice(0, 3).map((id) => (
           <AgentAvatar key={id} agent={agentsById.get(id) ?? { id }} name={agentsById.get(id)?.name} size={16} />
@@ -63,7 +64,7 @@ export function ResponsibilitySkills({
     <section aria-labelledby="responsibility-skills-heading" className="flex flex-col gap-2">
       <SectionHeading
         id="responsibility-skills-heading"
-        title="Skills"
+        title={tr("Skills")}
         count={skills.length}
         question="What does this need, and what can the agents working on it do?"
         action={addControl}
@@ -89,7 +90,7 @@ export function ResponsibilitySkills({
                   {skill.agentIds.length > 0 ? (
                     <Holders agentIds={skill.agentIds} agentsById={agentsById} />
                   ) : (
-                    <span className="text-xs text-muted-foreground">Filed here</span>
+                    <span className="text-xs text-muted-foreground">{tr("Filed here")}</span>
                   )}
                   {skill.linkId ? removeControl?.(skill) : null}
                 </div>
@@ -98,10 +99,7 @@ export function ResponsibilitySkills({
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          No skills yet. Add one this needs, or they appear here from the agents doing the work: the ones
-          assigned its tasks and routines, and the leads of its projects.
-        </p>
+        <p className="text-sm text-muted-foreground">{tr("No skills yet. Add one this needs, or they appear here from the agents doing the work: the ones assigned its tasks and routines, and the leads of its projects.")}{" "}</p>
       )}
     </section>
   );
@@ -133,14 +131,12 @@ export function ResponsibilityArtifacts({
     <section aria-labelledby="responsibility-artifacts-heading" className="flex flex-col gap-3">
       <SectionHeading
         id="responsibility-artifacts-heading"
-        title="Artifacts"
+        title={tr("Artifacts")}
         count={total}
         question="What has the work produced? Newest first; each opens in the task that made it."
       />
       {artifacts.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Nothing produced yet. Documents, files and other output from the tasks under this responsibility collect here.
-        </p>
+        <p className="text-sm text-muted-foreground">{tr("Nothing produced yet. Documents, files and other output from the tasks under this responsibility collect here.")}{" "}</p>
       ) : v1 ? (
         <ArtifactTileGrid testId="responsibility-artifacts">
           {artifacts.map((artifact) => (

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { DIRECTION_IDS, KIT_KEYS, KIT_META, type DirectionId } from "../kit";
 import { LAB_VIEWS, type LabState, type LabTheme, type LabView } from "../lab-state";
@@ -85,18 +86,18 @@ export function LabToolbar({ state, onChange }: { state: LabState; onChange: (pa
     >
       <span className={TITLE}>Artifact directions</span>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Segmented label="Kit" options={KIT_OPTIONS} value={state.direction} onChange={(direction) => onChange({ direction })} />
+        <Segmented label={tr("Kit")} options={KIT_OPTIONS} value={state.direction} onChange={(direction) => onChange({ direction })} />
         <div className="ml-auto flex items-center gap-4">
-          <Segmented label="Theme" options={THEME_OPTIONS} value={state.theme} onChange={(theme) => onChange({ theme })} />
+          <Segmented label={tr("Theme")} options={THEME_OPTIONS} value={state.theme} onChange={(theme) => onChange({ theme })} />
           <span className="flex items-center gap-1.5">
             <span>animation</span>
-            <Segmented label="Animation" options={ANIM_OPTIONS} value={state.anim ? "on" : "off"} onChange={(value) => onChange({ anim: value === "on" })} />
+            <Segmented label={tr("Animation")} options={ANIM_OPTIONS} value={state.anim ? "on" : "off"} onChange={(value) => onChange({ anim: value === "on" })} />
           </span>
         </div>
       </div>
       <span className={TITLE}>Artifact surfaces</span>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Segmented label="Surface" options={VIEW_OPTIONS} value={state.view} onChange={(view) => onChange({ view })} />
+        <Segmented label={tr("Surface")} options={VIEW_OPTIONS} value={state.view} onChange={(view) => onChange({ view })} />
         <span className="ml-auto hidden lg:inline">0–5 kit · t theme · a animation</span>
       </div>
     </div>

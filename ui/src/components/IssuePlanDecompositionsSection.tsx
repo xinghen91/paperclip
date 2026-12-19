@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -19,16 +20,12 @@ function StatusBadge({ status }: { status: AcceptedPlanDecompositionSummary["sta
   if (status === "completed") {
     return (
       <span className={`inline-flex items-center gap-1 rounded-sm border ${uiStyle("border-emerald-500/50 bg-emerald-500/10 px-2 py-0.5 text-(length:--text-micro) font-medium text-emerald-900 dark:text-emerald-100", "border-success/30 bg-success-surface px-2 py-0.5 text-(length:--text-micro) font-medium text-success")}`}>
-        <CheckCircle2 className="h-3 w-3" />
-        Completed
-      </span>
+        <CheckCircle2 className="h-3 w-3" /> {tr("Completed")} </span>
     );
   }
   return (
     <span className={`inline-flex items-center gap-1 rounded-sm border ${uiStyle("border-amber-500/50 bg-amber-500/10 px-2 py-0.5 text-(length:--text-micro) font-medium text-amber-900 dark:text-amber-100", "border-warning/30 bg-warning-surface px-2 py-0.5 text-(length:--text-micro) font-medium text-warning")}`}>
-      <Loader2 className="h-3 w-3 animate-spin" />
-      In flight
-    </span>
+      <Loader2 className="h-3 w-3 animate-spin" />{tr("In flight")}{" "}</span>
   );
 }
 
@@ -48,9 +45,9 @@ export function IssuePlanDecompositionsSection({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium text-muted-foreground">Plan decomposition</h3>
+        <h3 className="text-sm font-medium text-muted-foreground">{tr("Plan decomposition")}</h3>
         <span className="text-(length:--text-micro) text-muted-foreground/80">
-          {items.length === 1 ? "1 accepted plan revision" : `${items.length} accepted plan revisions`}
+          {items.length === 1 ? tr("1 accepted plan revision") : `${items.length} accepted plan revisions`}
         </span>
       </div>
 
@@ -92,42 +89,36 @@ export function IssuePlanDecompositionsSection({
             >
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={record.status} />
-                <span className="text-xs text-muted-foreground">
-                  Plan {revisionLabel}
+                <span className="text-xs text-muted-foreground"> {tr("Plan")} {revisionLabel}
                 </span>
                 <span className="text-xs text-muted-foreground/70">·</span>
                 <span className="inline-flex items-center gap-1 text-xs text-foreground">
                   <GitBranch className="h-3 w-3 text-muted-foreground" />
-                  {created} of {requested} child {requested === 1 ? "task" : "tasks"} created
-                </span>
+                  {created} {tr("of")} {requested} {tr("child")} {requested === 1 ? "task" : "tasks"} {tr("created")} </span>
                 {record.status === "completed" && requested > 0 ? (
                   <span
                     className={`inline-flex items-center gap-1 rounded-sm border ${uiStyle("border-sky-500/40 bg-sky-500/10 px-1.5 py-0.5 text-(length:--text-nano) font-medium text-sky-900 dark:text-sky-100", "border-info/30 bg-info-surface px-1.5 py-0.5 text-(length:--text-nano) font-medium text-info")}`}
-                    title="Repeat attempts with this fingerprint reuse this record instead of creating new children"
+                    title={tr("Repeat attempts with this fingerprint reuse this record instead of creating new children")}
                   >
-                    <Repeat className="h-3 w-3" />
-                    Idempotent claim
-                  </span>
+                    <Repeat className="h-3 w-3" />{tr("Idempotent claim")}{" "}</span>
                 ) : null}
               </div>
 
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-(length:--text-micro) text-muted-foreground">
-                {ownerName ? <span>Owner: {ownerName}</span> : null}
+                {ownerName ? <span>{tr("Owner:")}{" "}{ownerName}</span> : null}
                 {startedAt ? (
-                  <span title={formatDateTime(startedAt)}>Started {relativeTime(startedAt)}</span>
+                  <span title={formatDateTime(startedAt)}>{tr("Started")} {relativeTime(startedAt)}</span>
                 ) : null}
                 {completedAt ? (
-                  <span title={formatDateTime(completedAt)}>Completed {relativeTime(completedAt)}</span>
+                  <span title={formatDateTime(completedAt)}>{tr("Completed")} {relativeTime(completedAt)}</span>
                 ) : updatedAt ? (
-                  <span title={formatDateTime(updatedAt)}>Updated {relativeTime(updatedAt)}</span>
+                  <span title={formatDateTime(updatedAt)}>{tr("Updated")} {relativeTime(updatedAt)}</span>
                 ) : null}
                 {issueIdentifier ? (
                   <Link
                     to={`/issues/${issueIdentifier}#document-plan`}
                     className="underline-offset-2 hover:underline"
-                  >
-                    Plan document
-                  </Link>
+                  >{tr("Plan document")}{" "}</Link>
                 ) : null}
               </div>
 

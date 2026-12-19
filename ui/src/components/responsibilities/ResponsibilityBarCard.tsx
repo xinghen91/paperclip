@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -104,15 +105,15 @@ export function RecordReading({ responsibility }: { responsibility: Responsibili
     });
   };
   const failed = update.error ? (
-    <p role="alert" className="text-xs text-destructive">Couldn’t record it. {describeError(update.error).body}</p>
+    <p role="alert" className="text-xs text-destructive">{tr("Couldn’t record it.")}{" "}{describeError(update.error).body}</p>
   ) : null;
   if (responsibility.metricKind === "yes_no") {
     return (
-      <div className="flex flex-col gap-1.5" role="group" aria-label="Record a new reading">
-        <span className="text-xs text-muted-foreground">Is it true today?</span>
+      <div className="flex flex-col gap-1.5" role="group" aria-label={tr("Record a new reading")}>
+        <span className="text-xs text-muted-foreground">{tr("Is it true today?")}</span>
         <div className="flex items-center gap-2">
-          <Button type="button" size="sm" variant="outline" disabled={update.isPending} onClick={() => record(true)}>Yes</Button>
-          <Button type="button" size="sm" variant="outline" disabled={update.isPending} onClick={() => record(false)}>No</Button>
+          <Button type="button" size="sm" variant="outline" disabled={update.isPending} onClick={() => record(true)}>{tr("Yes")}</Button>
+          <Button type="button" size="sm" variant="outline" disabled={update.isPending} onClick={() => record(false)}>{tr("No")}</Button>
         </div>
         {notice ? <p role="status" className="text-xs text-muted-foreground">{notice}</p> : null}
         {failed}
@@ -126,9 +127,8 @@ export function RecordReading({ responsibility }: { responsibility: Responsibili
   };
   const unit = responsibility.metricKind === "percentage" ? "%" : responsibility.metricUnit?.trim();
   return (
-    <form className="flex flex-col gap-1.5" onSubmit={submit} aria-label="Record a new reading">
-      <label htmlFor={inputId} className="text-xs text-muted-foreground">
-        New reading{unit ? ` (${unit})` : ""}
+    <form className="flex flex-col gap-1.5" onSubmit={submit} aria-label={tr("Record a new reading")}>
+      <label htmlFor={inputId} className="text-xs text-muted-foreground">{tr("New reading")}{unit ? ` (${unit})` : ""}
       </label>
       <div className="flex items-center gap-2">
         <Input
@@ -144,10 +144,10 @@ export function RecordReading({ responsibility }: { responsibility: Responsibili
           }}
         />
         <Button type="submit" size="sm" variant="outline" disabled={typeof parsed !== "number" || update.isPending}>
-          {update.isPending ? "Saving…" : "Record"}
+          {update.isPending ? tr("Saving…") : tr("Record")}
         </Button>
       </div>
-      {parsed === "invalid" ? <p className="text-xs text-destructive">Enter a number</p> : null}
+      {parsed === "invalid" ? <p className="text-xs text-destructive">{tr("Enter a number")}</p> : null}
       {notice ? <p role="status" className="text-xs text-muted-foreground">{notice}</p> : null}
       {failed}
     </form>
@@ -193,16 +193,16 @@ export function EditBarDialog({
       <DialogContent className="sm:max-w-xl">
         <form className="flex flex-col gap-5" onSubmit={submit} noValidate>
           <DialogHeader>
-            <DialogTitle>{responsibility.standard?.trim() ? "Edit the bar" : "Set the bar"}</DialogTitle>
-            <DialogDescription>How is success measured for {responsibility.title}? The status follows from the reading, by the kind of measure you choose.</DialogDescription>
+            <DialogTitle>{responsibility.standard?.trim() ? tr("Edit the bar") : tr("Set the bar")}</DialogTitle>
+            <DialogDescription>{tr("How is success measured for")}{" "}{responsibility.title}{tr("? The status follows from the reading, by the kind of measure you choose.")}</DialogDescription>
           </DialogHeader>
           <ResponsibilityBarFields draft={draft} onChange={setDraft} missing={missing} invalid={invalid} problems={problems} />
           {update.error ? (
-            <p role="alert" className="text-sm text-destructive">Couldn’t save the bar. {describeError(update.error).body}</p>
+            <p role="alert" className="text-sm text-destructive">{tr("Couldn’t save the bar.")}{" "}{describeError(update.error).body}</p>
           ) : null}
           <DialogFooter className="items-center sm:justify-between">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={update.isPending}>{update.isPending ? "Saving…" : "Save the bar"}</Button>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>{tr("Cancel")}</Button>
+            <Button type="submit" disabled={update.isPending}>{update.isPending ? tr("Saving…") : tr("Save the bar")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -276,13 +276,11 @@ function BarConversationNotice({
   return (
     <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground" data-testid="bar-conversation-open">
       <MessageSquare aria-hidden className="h-4 w-4 shrink-0" />
-      <span>You are talking the bar through with {agentName ?? "an agent"}.</span>
+      <span>{tr("You are talking the bar through with")}{" "}{agentName ?? tr("an agent")}.</span>
       <Link
         to={`/issues/${state.conversation.identifier ?? state.conversation.issueId}`}
         className="font-medium text-foreground underline-offset-4 hover:underline"
-      >
-        Open the conversation
-      </Link>
+      >{tr("Open the conversation")}{" "}</Link>
     </p>
   );
 }
@@ -296,9 +294,7 @@ function StatusOverride({ responsibility }: { responsibility: ResponsibilityDeta
     <div className="flex flex-col gap-2">
       {rollup.healthOverridden ? (
         <>
-          <p className="text-xs text-muted-foreground">
-            Set by hand.
-            {rollup.computedHealth !== rollup.health
+          <p className="text-xs text-muted-foreground">{tr("Set by hand.")}{" "}{rollup.computedHealth !== rollup.health
               ? ` From the number alone it is ${RESPONSIBILITY_HEALTH_LABEL[rollup.computedHealth].toLowerCase()}.`
               : ""}
           </p>
@@ -307,7 +303,7 @@ function StatusOverride({ responsibility }: { responsibility: ResponsibilityDeta
             onSave={(healthNote) => update.mutateAsync({ healthNote: healthNote.trim() || null })}
             as="p"
             className="text-sm text-foreground"
-            placeholder="Why you set it (optional)"
+            placeholder={tr("Why you set it (optional)")}
             nullable
           />
         </>
@@ -315,25 +311,25 @@ function StatusOverride({ responsibility }: { responsibility: ResponsibilityDeta
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="xs" variant="ghost" className="w-fit text-muted-foreground" disabled={update.isPending}>
-            {rollup.healthOverridden ? "Change or clear" : "Set the status by hand"}
+            {rollup.healthOverridden ? tr("Change or clear") : tr("Set the status by hand")}
             <ChevronDown aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          <DropdownMenuLabel>Status</DropdownMenuLabel>
+          <DropdownMenuLabel>{tr("Status")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={value}
             onValueChange={(next) => update.mutate({ healthOverride: next === "automatic" ? null : (next as ResponsibilityHealthOverride) })}
           >
-            <DropdownMenuRadioItem value="automatic">From the number</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="behind">Behind</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="at_risk">At risk</DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="on_track">On track</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="automatic">{tr("From the number")}</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="behind">{tr("Behind")}</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="at_risk">{tr("At risk")}</DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="on_track">{tr("On track")}</DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
       {update.error ? (
-        <p role="alert" className="text-xs text-destructive">Couldn’t change the status. {describeError(update.error).body}</p>
+        <p role="alert" className="text-xs text-destructive">{tr("Couldn’t change the status.")}{" "}{describeError(update.error).body}</p>
       ) : null}
     </div>
   );
@@ -370,9 +366,9 @@ export function ResponsibilityBarCard({
     <Card id="responsibility-bar" elevation="low" className="gap-5 px-5 py-5" aria-labelledby={headingId}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 id={headingId} className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">The bar</h2>
+          <h2 id={headingId} className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("The bar")}</h2>
           <p className="text-base text-foreground">
-            {responsibility.standard?.trim() || <span className="text-muted-foreground">No bar yet. How is success measured?</span>}
+            {responsibility.standard?.trim() || <span className="text-muted-foreground">{tr("No bar yet. How is success measured?")}</span>}
           </p>
         </div>
         {editable ? (
@@ -380,9 +376,7 @@ export function ResponsibilityBarCard({
             {conversation.canTalk ? (
               <>
                 <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
-                  <Pencil aria-hidden="true" />
-                  Edit by hand
-                </Button>
+                  <Pencil aria-hidden="true" />{tr("Edit by hand")}{" "}</Button>
                 <Button
                   size="sm"
                   variant={hasBar ? "outline" : "default"}
@@ -391,32 +385,30 @@ export function ResponsibilityBarCard({
                   onClick={() => conversation.start.mutate()}
                 >
                   {conversation.start.isPending ? <Loader2 aria-hidden="true" className="animate-spin" /> : <MessageSquare aria-hidden="true" />}
-                  {conversation.open ? "Continue the conversation" : hasBar ? "Edit the bar" : "Set the bar"}
+                  {conversation.open ? tr("Continue the conversation") : hasBar ? tr("Edit the bar") : tr("Set the bar")}
                 </Button>
               </>
             ) : (
               <Button size="sm" variant="ghost" data-bar-edit-primary="" onClick={() => setEditing(true)}>
                 <Pencil aria-hidden="true" />
-                {hasBar ? "Edit the bar" : "Set the bar"}
+                {hasBar ? tr("Edit the bar") : tr("Set the bar")}
               </Button>
             )}
           </div>
         ) : null}
       </div>
       {conversation.start.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn’t start the conversation. {describeError(conversation.start.error).body} You can still edit the bar by hand.
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tr("Couldn’t start the conversation.")}{" "}{describeError(conversation.start.error).body}{" "}{tr("You can still edit the bar by hand.")}{" "}</p>
       ) : null}
       {conversation.loadError ? (
-        <QueryErrorState error={conversation.loadError} size="inline" action="load the bar conversation"
+        <QueryErrorState error={conversation.loadError} size="inline" action={tr("load the bar conversation")}
           onRetry={conversation.retry} retrying={conversation.retrying} />
       ) : null}
       {editable && conversation.state ? <BarConversationNotice state={conversation.state} agentsById={agentsById} /> : null}
 
       <div className="flex flex-col gap-3" data-bar-status="">
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-muted-foreground">Status</span>
+          <span className="text-xs text-muted-foreground">{tr("Status")}</span>
           <ResponsibilityStatusBlock responsibility={responsibility} agentsById={agentsById} now={now} editable={editable} />
         </div>
         {editable ? <StatusOverride responsibility={responsibility} /> : null}
@@ -439,7 +431,7 @@ export function ResponsibilityBarCard({
           <p className="text-xs text-muted-foreground">
             {updatedAt
               ? `Updated ${describeReadingAge(updatedAt, now)}${author ? ` by ${author}` : ""}.`
-              : "No reading yet. The agents working on this keep the number current; you can record one too."}
+              : tr("No reading yet. The agents working on this keep the number current; you can record one too.")}
           </p>
           {editable && rollup.metric ? <RecordReading responsibility={responsibility} /> : null}
         </div>

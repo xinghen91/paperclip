@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, type MutableRefObject } from "react";
 import { Check } from "lucide-react";
 import type { ManagedAiHarnessOption } from "../ai-connections/managed-harness";
@@ -44,11 +45,9 @@ export function OnboardingManagedHarnessStep({
       <div className="rounded-lg border border-border bg-card px-4 py-3.5 space-y-1.5">
         <div className="flex items-center gap-2 text-sm font-medium text-foreground">
           <Check className="size-4 text-primary shrink-0" />
-          <span>{managedHarness.label} is ready</span>
+          <span>{managedHarness.label}{" "}{tr("is ready")}</span>
         </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          Use {managedHarness.label} with no sign-in, API key, or model setup required.
-        </p>
+        <p className="text-xs text-muted-foreground leading-relaxed"> {tr("Use")} {managedHarness.label}{" "}{tr("with no sign-in, API key, or model setup required.")}{" "}</p>
       </div>
 
       {error ? (
@@ -60,7 +59,7 @@ export function OnboardingManagedHarnessStep({
       <FooterNav
         onBack={onBack}
         primaryLabel={setupError ? "Retry" : "Continue"}
-        loadingLabel={preparingEnvironment ? "Creating your agent…" : "Connecting…"}
+        loadingLabel={preparingEnvironment ? tr("Creating your agent…") : tr("Connecting…")}
         loading={loading || preparingEnvironment}
         primaryDisabled={effectiveDisabled}
         onPrimary={setupError ? onRetrySetup : onSubmit}

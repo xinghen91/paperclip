@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import {
@@ -121,7 +122,7 @@ function renderDiffItem(params: {
           className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"
         >
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-medium text-foreground">Document</span>
+            <span className="font-medium text-foreground">{tr("Document")}</span>
             <span className="font-mono text-xs">{revLabel}</span>
             {diff.changeSummary ? (
               <span className="truncate text-muted-foreground">· {diff.changeSummary}</span>
@@ -137,9 +138,7 @@ function renderDiffItem(params: {
               }
               className="h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground"
             >
-              <FileDiff className="size-3" />
-              View diff
-            </Button>
+              <FileDiff className="size-3" />{tr("View diff")}{" "}</Button>
           ) : null}
         </div>
       );
@@ -174,7 +173,7 @@ function renderDiffItem(params: {
     if (diff.field === "issues") {
       return (
         <div key={`iss-${index}`} className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="font-medium text-foreground">Tasks</span>
+          <span className="font-medium text-foreground">{tr("Tasks")}</span>
           {diff.added.map((item, i) => (
             <span
               key={`add-${item.issueId ?? i}`}
@@ -381,7 +380,7 @@ export function RecordHistorySection({
   }, [activeTab, historyQuery.data]);
 
   return (
-    <section aria-label="Record history" className={cn("space-y-2.5", className)}>
+    <section aria-label={tr("Record history")} className={cn("space-y-2.5", className)}>
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
@@ -395,11 +394,11 @@ export function RecordHistorySection({
             <ChevronRight className="size-3.5" aria-hidden="true" />
           )}
           <History className="size-3.5" aria-hidden="true" />
-          <span>History</span>
+          <span>{tr("History")}</span>
         </button>
 
         {expanded ? (
-          <div className="flex items-center gap-1" role="tablist" aria-label="Filter history">
+          <div className="flex items-center gap-1" role="tablist" aria-label={tr("Filter history")}>
             {FILTER_TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -437,9 +436,7 @@ export function RecordHistorySection({
                       <Link
                         to={`/agents/${entry.actorAgentId ?? ""}/runs/${entry.actorRunId}`}
                         className="font-mono text-xs text-info hover:underline"
-                      >
-                        run
-                      </Link>
+                      > {tr("run")} </Link>
                     ) : null}
                     <span className="ml-auto font-mono text-xs text-muted-foreground">
                       #{entry.generation} · {relativeTime(entry.createdAt)}
@@ -465,11 +462,11 @@ export function RecordHistorySection({
               ))}
             </ol>
           ) : historyQuery.isLoading ? (
-            <p className="py-3 text-xs text-muted-foreground">Loading history…</p>
+            <p className="py-3 text-xs text-muted-foreground">{tr("Loading history…")}</p>
           ) : historyQuery.error ? (
-            <p className="py-3 text-xs text-destructive">Could not load record history.</p>
+            <p className="py-3 text-xs text-destructive">{tr("Could not load record history.")}</p>
           ) : (
-            <p className="py-3 text-xs text-muted-foreground">No recorded changes yet.</p>
+            <p className="py-3 text-xs text-muted-foreground">{tr("No recorded changes yet.")}</p>
           )}
 
           {historyQuery.hasNextPage ? (
@@ -482,7 +479,7 @@ export function RecordHistorySection({
                 onClick={() => void historyQuery.fetchNextPage()}
                 className="text-xs text-muted-foreground hover:text-foreground"
               >
-                {historyQuery.isFetchingNextPage ? "Loading…" : "Load more"}
+                {historyQuery.isFetchingNextPage ? tr("Loading…") : tr("Load more")}
               </Button>
             </div>
           ) : null}

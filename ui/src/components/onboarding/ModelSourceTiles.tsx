@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -44,7 +45,7 @@ export function AccountProviderTiles({ source, mode, onOtherModels }: {
   mode: ModelConnectionMode;
   onOtherModels: () => void;
 }) {
-  return <ModelSourceTiles label="Connect your model provider" sources={[source, otherModelsTile]}
+  return <ModelSourceTiles label={tr("Connect your model provider")} sources={[source, otherModelsTile]}
     selectedId={source.id} mode={mode} collapsed={false} animateLayout={false}
     onSelect={id => { if (id === otherModelsTile.id) onOtherModels(); }} />;
 }

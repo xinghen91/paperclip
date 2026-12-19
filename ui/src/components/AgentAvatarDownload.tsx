@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -51,8 +52,8 @@ export function AgentAvatarDownload({
         asChild
       >
         <a
-          aria-label="Download avatar"
-          title="Download avatar"
+          aria-label={tr("Download avatar")}
+          title={tr("Download avatar")}
           href={avatarUrl}
           download={agentAvatarFilename(name)}
           aria-disabled={downloading}
@@ -66,13 +67,11 @@ export function AgentAvatarDownload({
           ) : (
             <Download className="size-4" />
           )}
-          {!iconOnly && "Download avatar"}
+          {!iconOnly && tr("Download avatar")}
         </a>
       </Button>
       {failed && (
-        <p role="alert" className="text-sm text-destructive">
-          Couldn’t download the avatar. Try downloading it again.
-        </p>
+        <p role="alert" className="text-sm text-destructive">{tr("Couldn’t download the avatar. Try downloading it again.")}{" "}</p>
       )}
     </div>
   );

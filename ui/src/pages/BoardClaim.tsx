@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams } from "@/lib/router";
@@ -43,11 +44,11 @@ export function BoardClaimPage() {
   });
 
   if (!token || !code) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">Invalid ownership claim URL.</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">{tr("Invalid ownership claim URL.")}</div>;
   }
 
   if (statusQuery.isLoading || sessionQuery.isLoading) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">Loading claim challenge...</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-muted-foreground">{tr("Loading claim challenge...")}</div>;
   }
 
   if (statusView.kind === "error") {
@@ -57,7 +58,7 @@ export function BoardClaimPage() {
           <QueryErrorState
             size="panel"
             error={statusView.error}
-            action="load the instance ownership claim"
+            action={tr("load the instance ownership claim")}
             onRetry={statusView.retry}
             retrying={statusView.isFetching}
           />
@@ -68,19 +69,17 @@ export function BoardClaimPage() {
 
   const status = statusQuery.data;
   if (!status) {
-    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">Claim challenge unavailable.</div>;
+    return <div className="mx-auto max-w-xl py-10 text-sm text-destructive">{tr("Claim challenge unavailable.")}</div>;
   }
 
   if (status.status === "claimed") {
     return (
       <div className="mx-auto max-w-xl py-10">
         <Card className="block p-6">
-          <h1 className="text-lg font-semibold">Instance ownership claimed</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            This instance is now linked to your authenticated user.
-          </p>
+          <h1 className="text-lg font-semibold">{tr("Instance ownership claimed")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{tr("This instance is now linked to your authenticated user.")}{" "}</p>
           <Button asChild className="mt-4">
-            <Link to="/">Open Paperclip</Link>
+            <Link to="/">{tr("Open Paperclip")}</Link>
           </Button>
         </Card>
       </div>
@@ -91,12 +90,10 @@ export function BoardClaimPage() {
     return (
       <div className="mx-auto max-w-xl py-10">
         <Card className="block p-6">
-          <h1 className="text-lg font-semibold">Sign in required</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Sign in or create an account, then return to this page to claim Instance ownership.
-          </p>
+          <h1 className="text-lg font-semibold">{tr("Sign in required")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground"> {tr("Sign in or create an account, then return to this page to claim Instance ownership.")} </p>
           <Button asChild className="mt-4">
-            <Link to={`/auth?next=${encodeURIComponent(currentPath)}`}>Sign in / Create account</Link>
+            <Link to={`/auth?next=${encodeURIComponent(currentPath)}`}>{tr("Sign in / Create account")}</Link>
           </Button>
         </Card>
       </div>
@@ -106,10 +103,8 @@ export function BoardClaimPage() {
   return (
     <div className="mx-auto max-w-xl py-10">
       <Card className="block p-6">
-        <h1 className="text-xl font-semibold">Claim Instance ownership</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          This will promote your user to instance admin and migrate organization ownership access from local trusted mode.
-        </p>
+        <h1 className="text-xl font-semibold">{tr("Claim Instance ownership")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{tr("This will promote your user to instance admin and migrate organization ownership access from local trusted mode.")}{" "}</p>
 
         {claimMutation.isError && ( // query-error-ok: mutation result
           <p className="mt-3 text-sm text-destructive">{describeError(claimMutation.error).body}</p>
@@ -120,7 +115,7 @@ export function BoardClaimPage() {
           onClick={() => claimMutation.mutate()}
           disabled={claimMutation.isPending}
         >
-          {claimMutation.isPending ? "Claiming…" : "Claim ownership"}
+          {claimMutation.isPending ? tr("Claiming…") : tr("Claim ownership")}
         </Button>
       </Card>
     </div>

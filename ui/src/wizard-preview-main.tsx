@@ -9,6 +9,7 @@ import { OnboardingWizard } from "./components/OnboardingWizard";
 import { onboardingDraftStorage } from "./lib/onboarding-state";
 import "./index.css";
 
+import { tr } from "@/i18n";
 /**
  * The real onboarding wizard, with the network stubbed, deployed so the connect
  * step can be walked as the product actually renders it.
@@ -223,12 +224,12 @@ onboardingDraftStorage.clear = () => { previewDraft = null; };
 
 const root = createRoot(document.getElementById("root")!);
 if (location.hash === "#preview-claude") {
-  root.render(<main className="p-8">Return to the preview and enter the sample code <code>preview-code</code>.</main>);
+  root.render(<main className="p-8">{tr("Return to the preview and enter the sample code")}{" "}<code>{tr("preview-code")}</code>.</main>);
 } else if (location.hash === "#preview-openai") {
   root.render(<main className="p-8"><button onClick={() => {
     localStorage.setItem(DEVICE_APPROVAL_KEY, String(Date.now()));
     window.close();
-  }}>Approve preview code Q2RJ-E1YIF</button></main>);
+  }}>{tr("Approve preview code Q2RJ-E1YIF")}</button></main>);
 } else root.render(
   <StrictMode>
     <MemoryRouter>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo } from "react";
 import { useQueries, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { isUuidLike, type CompactIssue, type HeartbeatRun } from "@paperclipai/shared";
@@ -44,7 +45,7 @@ function TaskBatchError({ failures }: { failures: UseQueryResult<CompactIssue[]>
     if (status !== "online") connectivity.probeNow();
     void Promise.all(failures.map(result => result.refetch()));
   };
-  return <QueryErrorState error={failure.error} action="load run tasks" onRetry={retry} retrying={failure.isFetching} size="inline" />;
+  return <QueryErrorState error={failure.error} action={tr("load run tasks")} onRetry={retry} retrying={failure.isFetching} size="inline" />;
 }
 
 function AgentRunRow({ run, task, taskId, loadingTask }: {
@@ -85,11 +86,11 @@ function AgentRunRow({ run, task, taskId, loadingTask }: {
       </div>
       <dl className={columnsClass}>
         <div>
-          <dt className="text-xs text-muted-foreground @2xl:sr-only">Runtime</dt>
+          <dt className="text-xs text-muted-foreground @2xl:sr-only">{tr("Runtime")}</dt>
           <dd className="font-mono text-xs">{duration ?? "—"}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground @2xl:sr-only">When</dt>
+          <dt className="text-xs text-muted-foreground @2xl:sr-only">{tr("When")}</dt>
           <dd className="font-mono text-xs">
             <time dateTime={new Date(when).toISOString()} title={formatDateTime(when, { includeTimeZone: true })}>
               {relativeTime(when)}
@@ -97,7 +98,7 @@ function AgentRunRow({ run, task, taskId, loadingTask }: {
           </dd>
         </div>
         <div className="@2xl:text-right">
-          <dt className="text-xs text-muted-foreground @2xl:sr-only">Source</dt>
+          <dt className="text-xs text-muted-foreground @2xl:sr-only">{tr("Source")}</dt>
           <dd className="text-xs capitalize">
             {sourceHref ? <Link to={sourceHref} className={linkClass} disableIssueQuicklook>{sourceLabel}</Link> : sourceLabel}
           </dd>
@@ -150,14 +151,14 @@ export function AgentScopedRuns({ companyId, runs }: { companyId: string; runs: 
     <div className="@container">
       {tasks.failures.length > 0 && <TaskBatchError failures={tasks.failures} />}
       <div aria-hidden className="hidden items-center justify-between border-b border-border px-3 pb-2 text-xs font-medium text-muted-foreground @2xl:flex">
-        <span>Task / run</span>
+        <span>{tr("Task / run")}</span>
         <div className={columnsClass}>
-          <span>Runtime</span>
-          <span>When</span>
-          <span className="text-right">Source</span>
+          <span>{tr("Runtime")}</span>
+          <span>{tr("When")}</span>
+          <span className="text-right">{tr("Source")}</span>
         </div>
       </div>
-      <ul className="divide-y divide-border border-b border-border" aria-label="Recent runs">
+      <ul className="divide-y divide-border border-b border-border" aria-label={tr("Recent runs")}>
         {rows.map(({ run, taskId }) => {
           const isPending = taskId !== null && pendingTaskIds.has(taskId);
           const task = taskId

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -62,7 +63,7 @@ export function PanelBody({ artifacts }: { artifacts: LabArtifact[] }) {
   return (
     <div data-tac-desk className="-m-4 flex flex-col gap-7 bg-(--tac-desk) bg-(image:--tac-ground-grain) p-4 pb-6 shadow-(--tac-desk-rim)">
       {toReview > 0 ? (
-        <div role="group" aria-label="Show" className="-mb-2 flex items-center gap-1">
+        <div role="group" aria-label={tr("Show")} className="-mb-2 flex items-center gap-1">
           <FilterButton pressed={filter === "all"} onPress={() => setFilter("all")} count={artifacts.length}>
             All
           </FilterButton>

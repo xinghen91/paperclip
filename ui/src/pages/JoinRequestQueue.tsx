@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -50,7 +51,7 @@ export function JoinRequestQueue() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.access.joinRequests(selectedCompanyId!, `${status}:${requestType}`) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.access.companyMembers(selectedCompanyId!) });
       await queryClient.invalidateQueries({ queryKey: queryKeys.access.companyUserDirectory(selectedCompanyId!) });
-      pushToast({ title: "Join request approved", tone: "success" });
+      pushToast({ title: tr("Join request approved"), tone: "success" });
     },
   });
 
@@ -58,31 +59,29 @@ export function JoinRequestQueue() {
     mutationFn: (requestId: string) => accessApi.rejectJoinRequest(selectedCompanyId!, requestId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.access.joinRequests(selectedCompanyId!, `${status}:${requestType}`) });
-      pushToast({ title: "Join request rejected", tone: "success" });
+      pushToast({ title: tr("Join request rejected"), tone: "success" });
     },
   });
 
   if (!selectedCompanyId) {
-    return <div className="text-sm text-muted-foreground">Select an organization to review join requests.</div>;
+    return <div className="text-sm text-muted-foreground">{tr("Select an organization to review join requests.")}</div>;
   }
 
   if (requestsQuery.isLoading || requestsView.kind === "reconnecting") {
-    return <div className="text-sm text-muted-foreground">Loading join requests…</div>;
+    return <div className="text-sm text-muted-foreground">{tr("Loading join requests…")}</div>;
   }
 
   if (requestsView.kind === "error") {
     if (requestsView.errorKind === "forbidden") {
       return (
-        <div className="text-sm text-destructive">
-          You do not have permission to review join requests for this organization.
-        </div>
+        <div className="text-sm text-destructive">{tr("You do not have permission to review join requests for this organization.")}{" "}</div>
       );
     }
     return (
       <QueryErrorState
         size="page"
         error={requestsView.error}
-        action="load join requests"
+        action={tr("load join requests")}
         onRetry={requestsView.retry}
         retrying={requestsView.isFetching}
       />
@@ -94,16 +93,14 @@ export function JoinRequestQueue() {
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <UserPlus2 className="h-5 w-5 text-muted-foreground" />
-          <h1 className="text-lg font-semibold">Join Request Queue</h1>
+          <h1 className="text-lg font-semibold">{tr("Join Request Queue")}</h1>
         </div>
-        <p className="max-w-3xl text-sm text-muted-foreground">
-          Review human and agent join requests outside the mixed inbox feed. This queue uses the same approval mutations as the inline inbox cards.
-        </p>
+        <p className="max-w-3xl text-sm text-muted-foreground">{tr("Review human and agent join requests outside the mixed inbox feed. This queue uses the same approval mutations as the inline inbox cards.")}{" "}</p>
       </div>
 
       <Card className="flex-row flex-wrap gap-3 p-4">
         <label className="space-y-2 text-sm">
-          <span className="font-medium">Status</span>
+          <span className="font-medium">{tr("Status")}</span>
           <select
             className={uiStyle("rounded-md border border-border bg-background px-3 py-2", "rounded-md border field-outline bg-background px-3 py-2")}
             value={status}
@@ -111,13 +108,13 @@ export function JoinRequestQueue() {
               setStatus(event.target.value as "pending_approval" | "approved" | "rejected")
             }
           >
-            <option value="pending_approval">Pending approval</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
+            <option value="pending_approval">{tr("Pending approval")}</option>
+            <option value="approved">{tr("Approved")}</option>
+            <option value="rejected">{tr("Rejected")}</option>
           </select>
         </label>
         <label className="space-y-2 text-sm">
-          <span className="font-medium">Request type</span>
+          <span className="font-medium">{tr("Request type")}</span>
           <select
             className={uiStyle("rounded-md border border-border bg-background px-3 py-2", "rounded-md border field-outline bg-background px-3 py-2")}
             value={requestType}
@@ -125,18 +122,16 @@ export function JoinRequestQueue() {
               setRequestType(event.target.value as "all" | "human" | "agent")
             }
           >
-            <option value="all">All</option>
-            <option value="human">Human</option>
-            <option value="agent">Agent</option>
+            <option value="all">{tr("All")}</option>
+            <option value="human">{tr("Human")}</option>
+            <option value="agent">{tr("Agent")}</option>
           </select>
         </label>
       </Card>
 
       <div className="space-y-4">
         {(requestsQuery.data ?? []).length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border px-4 py-8 text-sm text-muted-foreground">
-            No join requests match the current filters.
-          </div>
+          <div className="rounded-xl border border-dashed border-border px-4 py-8 text-sm text-muted-foreground">{tr("No join requests match the current filters.")}{" "}</div>
         ) : (
           requestsQuery.data!.map((request) => (
             <Card key={request.id} className="block p-4">
@@ -169,22 +164,18 @@ export function JoinRequestQueue() {
                       variant="outline"
                       onClick={() => rejectMutation.mutate(request.id)}
                       disabled={rejectMutation.isPending}
-                    >
-                      Reject
-                    </Button>
+                    > {tr("Reject")} </Button>
                     <Button
                       onClick={() => approveMutation.mutate(request.id)}
                       disabled={approveMutation.isPending}
-                    >
-                      Approve
-                    </Button>
+                    > {tr("Approve")} </Button>
                   </div>
                 ) : null}
               </div>
 
               <div className="mt-4 grid gap-3 text-sm text-muted-foreground md:grid-cols-2">
                 <div className="rounded-lg border border-border bg-background px-3 py-2">
-                  <div className="text-xs font-medium uppercase tracking-wide">Invite context</div>
+                  <div className="text-xs font-medium uppercase tracking-wide">{tr("Invite context")}</div>
                   <div className="mt-2">
                     {request.invite
                       ? `${request.invite.allowedJoinTypes} join invite${request.invite.humanRole ? ` • default role ${request.invite.humanRole}` : ""}`
@@ -195,9 +186,9 @@ export function JoinRequestQueue() {
                   ) : null}
                 </div>
                 <div className="rounded-lg border border-border bg-background px-3 py-2">
-                  <div className="text-xs font-medium uppercase tracking-wide">Request details</div>
-                  <div className="mt-2">Submitted {new Date(request.createdAt).toLocaleString()}</div>
-                  <div>Source IP {request.requestIp}</div>
+                  <div className="text-xs font-medium uppercase tracking-wide">{tr("Request details")}</div>
+                  <div className="mt-2">{tr("Submitted")} {new Date(request.createdAt).toLocaleString()}</div>
+                  <div>{tr("Source IP")}{" "}{request.requestIp}</div>
                   {request.requestType === "agent" && request.capabilities ? <div>{request.capabilities}</div> : null}
                 </div>
               </div>

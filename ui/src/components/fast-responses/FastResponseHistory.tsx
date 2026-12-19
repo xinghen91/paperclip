@@ -3,7 +3,8 @@ import { fastResponsesApi } from "@/api/fast-responses";
 import { DecisionHistoryTable } from "@/components/decision-models/DecisionHistory";
 import { Button } from "@/components/ui/button";
 import { useFastResponsesEnabled } from "@/hooks/useFastResponsesEnabled";
-export function FastResponseHistory({
+
+import { tr } from "@/i18n";export function FastResponseHistory({
   companyId,
   from,
   to,
@@ -28,17 +29,13 @@ export function FastResponseHistory({
   });
   if (query.isPending)
     return (
-      <p className="text-sm text-muted-foreground">Loading fast responses…</p>
+      <p className="text-sm text-muted-foreground">{tr("Loading fast responses…")}</p>
     );
   if (query.error)
     return (
       <div role="alert">
-        <p className="text-sm text-destructive">
-          Could not load fast responses.
-        </p>
-        <Button variant="outline" onClick={() => void query.refetch()}>
-          Try again
-        </Button>
+        <p className="text-sm text-destructive">{tr("Could not load fast responses.")}{" "}</p>
+        <Button variant="outline" onClick={() => void query.refetch()}>{tr("Try again")}{" "}</Button>
       </div>
     );
   return <DecisionHistoryTable entries={query.data ?? []} fastResponse fastResponsesEnabled={enabled} />;

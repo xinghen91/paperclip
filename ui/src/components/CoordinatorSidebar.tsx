@@ -71,7 +71,7 @@ export function buildPinnedNavigationItems(
 ): PinnedNavigationItem[] {
   if (!pins.length) return [];
   const keys = new Set(pins);
-  const items = new Map<string, PinnedNavigationItem>(destinations.map(item => [item.to, { key: item.to, to: item.to, label: item.label, icon: <item.icon className="size-4" /> }]));
+  const items = new Map<string, PinnedNavigationItem>(destinations.map(item => [item.to, { key: item.to, to: item.to, label: navigateLabel(item.label), icon: <item.icon className="size-4" /> }]));
   for (const agent of agents) {
     const key = agentChatPinKey(agent.companyId, agent.id);
     if (keys.has(key)) items.set(key, { key, to: `/chats/${encodeURIComponent(agentRouteRef(agent))}`, label: agent.name, icon: <AgentAvatar agent={agent} size={uiRefresh ? 24 : 16} /> });
@@ -169,15 +169,33 @@ function WorkspaceMoreItems({
     {to === "/agents/all" || to === "/activity" ? <div role="separator" className="my-1 border-t border-border" /> : null}
     <div className="group/navigation-pin relative flex items-center rounded-sm transition-colors hover:bg-accent">
       <Link to={to} onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-2 rounded-sm px-2 py-1.5 pr-10 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <Icon className="size-4 shrink-0 text-muted-foreground" />{tr(destinationLabel)}
+        <Icon className="size-4 shrink-0 text-muted-foreground" />{navigateLabel(destinationLabel)}
       </Link>
-      <NavigationPinButton pinKey={to} label={tr(destinationLabel)} pins={pins} className="absolute right-0.5 top-1/2 size-8 -translate-y-1/2 rounded-sm opacity-0 transition-opacity group-hover/navigation-pin:opacity-100 group-focus-within/navigation-pin:opacity-100 pointer-coarse:opacity-100" />
+      <NavigationPinButton pinKey={to} label={navigateLabel(destinationLabel)} pins={pins} className="absolute right-0.5 top-1/2 size-8 -translate-y-1/2 rounded-sm opacity-0 transition-opacity group-hover/navigation-pin:opacity-100 group-focus-within/navigation-pin:opacity-100 pointer-coarse:opacity-100" />
     </div>
   </div>)}</>;
 }
 
 /** The navigation is a view of the existing records; it never creates a chat
  * or task just because someone visits or switches agents. */
+/** Navigation labels are defined in English in the route table and localized
+ * at render time so every entry in the workspace menu follows zh-CN. */
+function navigateLabel(label: string): string {
+  const overrides: Record<string, string> = {
+    "Plugins": "插件",
+    "Dashboard": "仪表盘",
+    "Projects": "项目",
+    "Routines": "例行任务",
+    "Artifacts": "产物",
+    "Databases": "数据库",
+    "Agents": "Agent",
+    "Skills": "技能",
+    "Audit": "审计",
+    "Settings": "设置",
+  };
+  return overrides[label] ?? tr(label);
+}
+
 export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
   const { companyId, userId, agents, chats, session } = useAgentChatNavigation();
   const unreadChatCount = chats.data?.filter(chat => chat.isUnreadForMe).length ?? 0;
@@ -300,8 +318,8 @@ export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
               <div key={to} className="design-sidebar-workspace-page-row">
                 {to === "/agents/all" || to === "/activity" ? <div role="separator" className="design-sidebar-workspace-separator my-1 border-t border-border" /> : null}
                 <div className="group/navigation-pin relative flex items-center rounded-nav transition-colors hover:bg-sidebar-accent">
-                  <SidebarNavItem to={to} label={tr(destinationLabel)} icon={Icon} className="design-sidebar-item min-w-0 flex-1" />
-                  <NavigationPinButton pinKey={to} label={tr(destinationLabel)} pins={pinnedNavigation} className="absolute right-3 top-1/2 size-7 -translate-y-1/2 rounded-md opacity-0 transition-opacity group-hover/navigation-pin:opacity-100 group-focus-within/navigation-pin:opacity-100 pointer-coarse:opacity-100" />
+                  <SidebarNavItem to={to} label={navigateLabel(destinationLabel)} icon={Icon} className="design-sidebar-item min-w-0 flex-1" />
+                  <NavigationPinButton pinKey={to} label={navigateLabel(destinationLabel)} pins={pinnedNavigation} className="absolute right-3 top-1/2 size-7 -translate-y-1/2 rounded-md opacity-0 transition-opacity group-hover/navigation-pin:opacity-100 group-focus-within/navigation-pin:opacity-100 pointer-coarse:opacity-100" />
                 </div>
               </div>
             ))}

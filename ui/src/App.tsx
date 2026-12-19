@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { TranscriptEntryFocusProvider } from "@/components/task-chat/TranscriptEntryFocus";
 import { AnnouncementVisitProvider } from "./context/AnnouncementVisitContext";
 import { useCoordinatorWorkspaceEnabled } from "./hooks/useCoordinatorWorkspaceEnabled";
@@ -666,7 +667,7 @@ export function OnboardingRoutePage() {
                     : openOnboarding()
               }
             >
-              {matchedCompany ? "Add Agent" : "Start Onboarding"}
+              {matchedCompany ? tr("Add Agent") : tr("Start Onboarding")}
             </Button>
           )}
         </div>
@@ -681,7 +682,7 @@ function CompanyRootRedirect() {
   const home = useCompanyHomePath();
 
   if (!loading && home.error) {
-    return <QueryErrorState error={home.error} size="page" action="load your settings" onRetry={home.retry} />;
+    return <QueryErrorState error={home.error} size="page" action={tr("load your settings")} onRetry={home.retry} />;
   }
   if (loading || !home.loaded) {
     return <PaperclipLoading />;

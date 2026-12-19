@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -140,7 +141,7 @@ export function AgentRosterFilters({
       <div
         data-canonical-toolbar="agent-filters"
         role="toolbar"
-        aria-label="Agent filters"
+        aria-label={tr("Agent filters")}
         className={cn("flex flex-wrap items-center gap-3", !compact && "justify-between")}
       >
         <Popover onOpenChange={(open) => { if (!open) setQueries(emptyQueries); }}>
@@ -149,8 +150,8 @@ export function AgentRosterFilters({
               type="button"
               variant={compact ? "outline" : "ghost"}
               size="icon"
-              aria-label="Filter agents"
-              title={activeCount ? `Filters: ${activeCount}` : "Filter agents"}
+              aria-label={tr("Filter agents")}
+              title={activeCount ? `Filters: ${activeCount}` : tr("Filter agents")}
               data-active={activeCount > 0}
               className={cn(
                 "relative shrink-0",
@@ -170,13 +171,13 @@ export function AgentRosterFilters({
             </Button>
           </PopoverTrigger>
           <PopoverContent
-            aria-label="Agent filter choices"
+            aria-label={tr("Agent filter choices")}
             align="start"
             collisionPadding={8}
             className="task-filters-popover"
           >
             <FlyoutHeader className="task-filters-header">
-              <span>Filters{activeCount > 0 ? ` (${activeCount})` : ""}</span>
+              <span>{tr("Filters")}{activeCount > 0 ? ` (${activeCount})` : ""}</span>
               {activeCount > 0 ? (
                 <Button
                   type="button"
@@ -185,9 +186,7 @@ export function AgentRosterFilters({
                     onChange(emptyAgentRosterFilters);
                     setQueries(emptyQueries);
                   }}
-                >
-                  Clear filters
-                </Button>
+                >{tr("Clear filters")}{" "}</Button>
               ) : null}
             </FlyoutHeader>
             <div className="task-filters-grid">
@@ -199,14 +198,14 @@ export function AgentRosterFilters({
                   .filter((value) => !knownValues.has(value))
                   .map((value) => ({
                     value,
-                    label: `Previously selected ${labels[field].toLowerCase()}`,
+                    label: tr(`Previously selected ${labels[field].toLowerCase()}`),
                   }));
                 const allFieldOptions = [...missingSelected, ...options[field]];
                 const visibleOptions = searchAgentRosterFilterOptions(allFieldOptions, queries[field]);
                 return (
                   <FilterGroup
                     key={field}
-                    title={labels[field]}
+                    title={tr(labels[field])}
                     optionsKey={field}
                     searchLabel={searchLabels[field]}
                     query={queries[field]}
@@ -215,7 +214,7 @@ export function AgentRosterFilters({
                     {visibleOptions.map((option) => (
                       <FilterRow
                         key={option.value}
-                        label={option.label}
+                        label={tr(option.label)}
                         checked={selectedSet.has(option.value)}
                         onToggle={() =>
                           onChange({
@@ -239,17 +238,15 @@ export function AgentRosterFilters({
             </div>
           </PopoverContent>
         </Popover>
-        {!compact && <span className="text-xs text-muted-foreground">{count} {count === 1 ? "agent" : "agents"}</span>}
+        {!compact && <span className="text-xs text-muted-foreground">{count} {count === 1 ? tr("agent") : tr("agents")}</span>}
         {!!connectionError && (
-          <p role="alert" className="basis-full text-xs text-destructive">
-            Connection names couldn’t be loaded.{" "}
-            <Button variant="link" size="sm" onClick={retryConnections}>Retry</Button>
+          <p role="alert" className="basis-full text-xs text-destructive">{tr("Connection names couldn’t be loaded.")}{" "}
+            <Button variant="link" size="sm" onClick={retryConnections}>{tr("Retry")}</Button>
           </p>
         )}
         {!!creatorError && retryCreators && (
-          <p role="alert" className="basis-full text-xs text-destructive">
-            Creator names couldn’t be loaded.{" "}
-            <Button variant="link" size="sm" onClick={retryCreators}>Retry</Button>
+          <p role="alert" className="basis-full text-xs text-destructive">{tr("Creator names couldn’t be loaded.")}{" "}
+            <Button variant="link" size="sm" onClick={retryCreators}>{tr("Retry")}</Button>
           </p>
         )}
       </div>

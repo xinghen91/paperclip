@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Check, Copy, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -64,8 +65,8 @@ export function MobileDesktopNudge({
       <div className="flex items-start gap-3">
         <Monitor className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id={headingId} className="text-sm font-medium text-foreground">Setup is easier on desktop</h2>
-          <p className="text-sm text-muted-foreground">Especially if you need to sign in or paste a key.</p>
+          <h2 id={headingId} className="text-sm font-medium text-foreground">{tr("Setup is easier on desktop")}</h2>
+          <p className="text-sm text-muted-foreground">{tr("Especially if you need to sign in or paste a key.")}</p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-1">
@@ -80,9 +81,7 @@ export function MobileDesktopNudge({
             setExpanded(next);
             if (next) captureOnboardingMobileHandoffAction({ action: "expanded", companyId });
           }}
-        >
-          Continue on desktop
-        </Button>
+        >{tr("Continue on desktop")}{" "}</Button>
         <Button
           type="button"
           variant="ghost"
@@ -91,21 +90,19 @@ export function MobileDesktopNudge({
             captureOnboardingMobileHandoffAction({ action: "dismissed", companyId });
             onDismiss();
           }}
-        >
-          Keep going here
-        </Button>
+        >{tr("Keep going here")}{" "}</Button>
       </div>
       <div id={handoffId} ref={handoffRef} hidden={!expanded}>
         {expanded && (
           <div className="flex flex-col gap-2 border-t pt-3">
-            <label htmlFor={linkId} className="text-sm text-muted-foreground">Open this link on your computer and sign in with the same account. You may need to re-enter setup choices.</label>
-            <Input id={linkId} ref={linkRef} readOnly value={destination} aria-label="Desktop setup link" className="text-base" onFocus={(event) => event.currentTarget.select()} />
+            <label htmlFor={linkId} className="text-sm text-muted-foreground">{tr("Open this link on your computer and sign in with the same account. You may need to re-enter setup choices.")}</label>
+            <Input id={linkId} ref={linkRef} readOnly value={destination} aria-label={tr("Desktop setup link")} className="text-base" onFocus={(event) => event.currentTarget.select()} />
             <Button type="button" variant="outline" className="h-(--sz-44px) self-start" onClick={() => void copyLink()}>
               {copyState === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-              {copyState === "copied" ? "Link copied" : "Copy setup link"}
+              {copyState === "copied" ? tr("Link copied") : tr("Copy setup link")}
             </Button>
-            <span role="status" className="sr-only">{copyState === "copied" ? "Desktop setup link copied." : ""}</span>
-            {copyState === "manual" && <p role="status" className="text-sm text-muted-foreground">Automatic copy is unavailable. Copy the selected link manually.</p>}
+            <span role="status" className="sr-only">{copyState === "copied" ? tr("Desktop setup link copied.") : ""}</span>
+            {copyState === "manual" && <p role="status" className="text-sm text-muted-foreground">{tr("Automatic copy is unavailable. Copy the selected link manually.")}</p>}
           </div>
         )}
       </div>

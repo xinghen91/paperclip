@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { useId, type ReactNode } from "react";
 import { Filter, Search } from "lucide-react";
@@ -38,7 +39,7 @@ export function ToolbarFilterPopover({
             variant="outline"
             size="icon"
             className="design-toolbar-button design-toolbar-icon relative"
-            title={active ? `Filters: ${activeCount}` : "Filter"}
+            title={active ? `Filters: ${activeCount}` : tr("Filter")}
             aria-label={active ? `${label} (${activeCount})` : label}
             data-active={active}
             {...(triggerDataAttr ? { [triggerDataAttr]: "" } : {})}
@@ -56,11 +57,9 @@ export function ToolbarFilterPopover({
         </PopoverTrigger>
         <PopoverContent align={align} className={cn("p-0", contentClassName)} aria-label={contentLabel}>
           <FlyoutHeader className="flex items-center justify-between">
-            <span>Filters</span>
+            <span>{tr("Filters")}</span>
             {active && onClear ? (
-              <Button type="button" variant="ghost" size="xs" onClick={onClear}>
-                Clear
-              </Button>
+              <Button type="button" variant="ghost" size="xs" onClick={onClear}> {tr("Clear")} </Button>
             ) : null}
           </FlyoutHeader>
           {children}
@@ -76,7 +75,7 @@ export function FilterGroup({ title, searchLabel, query, onQueryChange, children
     <section className="task-filter-group" aria-labelledby={headingId}>
       <h3 id={headingId}>{title}</h3>
       <div className="task-filter-group-body">
-        {searchLabel ? <div className="task-filter-search"><Search aria-hidden /><Input aria-label={`Search ${searchLabel}`} placeholder={`Search ${searchLabel}...`} value={query} onChange={event => onQueryChange?.(event.target.value)} /></div> : null}
+        {searchLabel ? <div className="task-filter-search"><Search aria-hidden /><Input aria-label={tr("Search {{v0}}", { v0: searchLabel })} placeholder={tr("Search {{v0}}...", { v0: searchLabel })} value={query} onChange={event => onQueryChange?.(event.target.value)} /></div> : null}
         <div className="task-filter-options" data-filter-options={optionsKey}>{children}</div>
       </div>
     </section>

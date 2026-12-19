@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 /**
  * Work Timeline page (PAP-12424 / Phase C of PAP-12405).
  *
@@ -241,24 +242,16 @@ function TimelineLegend() {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-3.5 py-2 text-xs text-muted-foreground">
       <span className="flex items-center gap-1.5">
-        <span className="h-2.5 w-4 rounded-sm" style={{ backgroundColor: TIMELINE_COLORS.delegated }} />
-        Delegated
-      </span>
+        <span className="h-2.5 w-4 rounded-sm" style={{ backgroundColor: TIMELINE_COLORS.delegated }} /> {tr("Delegated")} </span>
       <span className="flex items-center gap-1.5">
-        <span className="h-2.5 w-4 rounded-sm" style={{ backgroundColor: TIMELINE_COLORS.automation }} />
-        Automation
-      </span>
+        <span className="h-2.5 w-4 rounded-sm" style={{ backgroundColor: TIMELINE_COLORS.automation }} /> {tr("Automation")} </span>
       <span className="flex items-center gap-1.5">
         <span
           className="h-2.5 w-4 rounded-sm border border-dashed bg-transparent"
           style={{ borderColor: TIMELINE_COLORS.cancelled }}
-        />
-        Cancelled
-      </span>
+        /> {tr("Cancelled")} </span>
       <span className="flex items-center gap-1.5">
-        <span className="h-3.5 w-0.5" style={{ backgroundColor: TIMELINE_COLORS.now }} />
-        Now
-      </span>
+        <span className="h-3.5 w-0.5" style={{ backgroundColor: TIMELINE_COLORS.now }} /> {tr("Now")} </span>
     </div>
   );
 }
@@ -413,7 +406,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
   if (!selectedCompanyId) {
     return (
       <>
-        <EmptyState icon={GanttChartSquare} message="Select an organization to view its work timeline." />
+        <EmptyState icon={GanttChartSquare} message={tr("Select an organization to view its work timeline.")} />
       </>
     );
   }
@@ -422,7 +415,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
     <div className="flex items-center gap-2">
       <GanttChartSquare className="h-6 w-6 text-muted-foreground" />
       <h1 className="text-3xl font-semibold tracking-tight">
-        {scopedProjectId ? "Project Timeline" : "Work Timeline"}
+        {scopedProjectId ? tr("Project Timeline") : tr("Work Timeline")}
       </h1>
     </div>
   );
@@ -458,7 +451,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
       onClick={() => void fetchNextPage()}
     >
       {isFetchingNextPage
-        ? "Loading older..."
+        ? tr("Loading older...")
         : isFetchNextPageError
           ? `Retry loading older (${formatInteger(loadedIssuesCount)} of ${formatInteger(data.pagination.totalIssues)} tasks)`
           : `Load older (${formatInteger(loadedIssuesCount)} of ${formatInteger(data.pagination.totalIssues)} tasks)`}
@@ -466,9 +459,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
   ) : null;
 
   const rangeControls = (
-    <label data-canonical-toolbar="timeline-range" className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted-foreground">
-      Range
-      <Segmented
+    <label data-canonical-toolbar="timeline-range" className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted-foreground"> {tr("Range")} <Segmented
         value={rangePreset}
         onChange={(preset) => {
           if (preset === "custom") return;
@@ -489,9 +480,9 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           setDateRange((prev) => ({ ...prev, fromDate: event.target.value }));
         }}
         className="h-8 w-(--sz-150px) text-xs"
-        aria-label="Timeline start date"
+        aria-label={tr("Timeline start date")}
       />
-      <span>to</span>
+      <span>{tr("to")}</span>
       <Input
         type="date"
         value={dateRange.toDate}
@@ -500,7 +491,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           setDateRange((prev) => ({ ...prev, toDate: event.target.value }));
         }}
         className="h-8 w-(--sz-150px) text-xs"
-        aria-label="Timeline end date"
+        aria-label={tr("Timeline end date")}
       />
     </label>
   );
@@ -508,14 +499,14 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
   const toolbar = (
     <div className="flex flex-wrap items-start gap-3">
       {summary && <TimelineSummaryStats summary={summary} />}
-      <div data-canonical-toolbar="timeline-zoom" role="toolbar" className="ml-auto flex items-center gap-1 pt-3" aria-label="Timeline zoom controls">
+      <div data-canonical-toolbar="timeline-zoom" role="toolbar" className="ml-auto flex items-center gap-1 pt-3" aria-label={tr("Timeline zoom controls")}>
         <Button
           type="button"
           variant="outline"
           size="icon-xs"
           onClick={() => adjustZoom(0.8)}
-          aria-label="Zoom out"
-          title="Zoom out"
+          aria-label={tr("Zoom out")}
+          title={tr("Zoom out")}
         >
           <Minus className="h-3 w-3" />
         </Button>
@@ -524,8 +515,8 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           variant="outline"
           size="icon-xs"
           onClick={() => adjustZoom(1.25)}
-          aria-label="Zoom in"
-          title="Zoom in"
+          aria-label={tr("Zoom in")}
+          title={tr("Zoom in")}
         >
           <Plus className="h-3 w-3" />
         </Button>
@@ -534,8 +525,8 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           variant="outline"
           size="icon-xs"
           onClick={resetZoom}
-          aria-label="Reset zoom"
-          title="Reset zoom"
+          aria-label={tr("Reset zoom")}
+          title={tr("Reset zoom")}
         >
           <RotateCcw className="h-3 w-3" />
         </Button>
@@ -565,7 +556,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
       {error && !data && (
         <EmptyState
           icon={GanttChartSquare}
-          message="Couldn't load the timeline. The aggregation endpoint may be unavailable."
+          message={tr("Couldn't load the timeline. The aggregation endpoint may be unavailable.")}
         />
       )}
 
@@ -574,7 +565,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           <div className="space-y-3">
             <EmptyState
               icon={GanttChartSquare}
-              message={scopedProjectId ? "No project activity in this window." : "No activity in this window."}
+              message={scopedProjectId ? tr("No project activity in this window.") : tr("No activity in this window.")}
             />
             <div className="flex flex-wrap items-center justify-end gap-3">
               {loadMoreButton}
@@ -600,9 +591,9 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3">
                 <p className="text-xs text-muted-foreground">
-                  {data.spans.length} run{data.spans.length === 1 ? "" : "s"} ·{" "}
-                  {new Date(data.window.from).toLocaleString()} to {new Date(data.window.to).toLocaleString()}
-                  {data.window.capped ? " · window capped" : ""}
+                  {data.spans.length} {tr("run")}{data.spans.length === 1 ? "" : "s"} ·{" "}
+                  {new Date(data.window.from).toLocaleString()} {tr("to")} {new Date(data.window.to).toLocaleString()}
+                  {data.window.capped ? tr(" · window capped") : ""}
                 </p>
                 {loadMoreButton}
               </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import {
   AlertTriangle,
@@ -58,19 +59,19 @@ export function RecordReviewCard({
           <div className="flex flex-wrap items-center gap-2">
             {decision === "approved" ? (
               <ChatRecordSemanticChip
-                label="Approved"
+                label={tr("Approved")}
                 cssVar="--status-task-done"
                 icon={<Check className="size-3" aria-hidden="true" />}
               />
             ) : decision === "changes_requested" ? (
               <ChatRecordSemanticChip
-                label="Changes requested"
+                label={tr("Changes requested")}
                 cssVar="--status-task-blocked"
                 icon={<AlertTriangle className="size-3" aria-hidden="true" />}
               />
             ) : (
               <ChatRecordSemanticChip
-                label="Ready for review"
+                label={tr("Ready for review")}
                 cssVar="--status-task-in_review"
                 icon={<ListChecks className="size-3" aria-hidden="true" />}
               />
@@ -90,9 +91,7 @@ export function RecordReviewCard({
           className="self-start sm:shrink-0"
           asChild
         >
-          <Link to={record.href}>
-            Open draft
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          <Link to={record.href}>{tr("Open draft")}{" "}<ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </Button>
       </div>
@@ -185,33 +184,27 @@ export function RecordReviewCard({
               variant="ghost"
               size="sm"
               onClick={() => setDecision("changes_requested")}
-            >
-              Request changes
-            </Button>
+            >{tr("Request changes")}{" "}</Button>
             <Button
               type="button"
               variant="default"
               size="sm"
               onClick={() => setDecision("approved")}
-            >
-              Approve record
-            </Button>
+            >{tr("Approve record")}{" "}</Button>
           </>
         ) : (
           <>
             <span className="text-xs text-muted-foreground">
               {decision === "approved"
-                ? "Approved · status moved to Ready"
-                : "Changes requested · agent notified"}
+                ? tr("Approved · status moved to Ready")
+                : tr("Changes requested · agent notified")}
             </span>
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => setDecision("pending")}
-            >
-              Undo
-            </Button>
+            > {tr("Undo")} </Button>
           </>
         )}
       </footer>
@@ -246,8 +239,7 @@ export function QueryResultsCard({
           <div className="flex flex-wrap items-center gap-2">
             <ChatRecordDatabaseBreadcrumb database={database} />
             <span className="font-mono text-xs text-muted-foreground">
-              {totalMatches} matching
-            </span>
+              {totalMatches} {tr("matching")} </span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <Filter
@@ -270,9 +262,7 @@ export function QueryResultsCard({
           className="self-start sm:shrink-0"
           asChild
         >
-          <Link to={database.href}>
-            Open filtered view
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          <Link to={database.href}>{tr("Open filtered view")}{" "}<ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </Button>
       </div>
@@ -302,8 +292,7 @@ export function AssetGalleryRecordCard({
           <div className="flex flex-wrap items-center gap-2">
             <ChatRecordDatabaseBreadcrumb database={database} />
             <span className="font-mono text-xs text-muted-foreground">
-              {assets.length} assets
-            </span>
+              {assets.length} {tr("assets")} </span>
           </div>
           <h3 className="break-words text-sm font-semibold text-foreground">
             {headline}
@@ -315,9 +304,7 @@ export function AssetGalleryRecordCard({
           className="self-start sm:shrink-0"
           asChild
         >
-          <Link to={database.href}>
-            Open gallery
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          <Link to={database.href}>{tr("Open gallery")}{" "}<ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </Button>
       </div>

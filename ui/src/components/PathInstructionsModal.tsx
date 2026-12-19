@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
+import { tr } from "@/i18n";
 type Platform = "mac" | "windows" | "linux";
 
 const platforms: { id: Platform; label: string; icon: typeof Apple }[] = [
@@ -69,12 +70,9 @@ export function PathInstructionsModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-base">How to get a full path</DialogTitle>
-          <DialogDescription>
-            Paste the absolute path (e.g.{" "}
-            <code className="text-xs bg-muted px-1 py-0.5 rounded">/Users/you/project</code>
-            ) into the input field.
-          </DialogDescription>
+          <DialogTitle className="text-base">{tr("How to get a full path")}</DialogTitle>
+          <DialogDescription>{tr("Paste the absolute path (e.g.")}{" "}
+            <code className="text-xs bg-muted px-1 py-0.5 rounded">{tr("/Users/you/project")}</code>{tr(") into the input field.")}{" "}</DialogDescription>
         </DialogHeader>
 
         {/* Platform tabs */}
@@ -134,9 +132,7 @@ export function ChoosePathButton({ className }: { className?: string }) {
           className,
         )}
         onClick={() => setOpen(true)}
-      >
-        Choose
-      </button>
+      > {tr("Choose")} </button>
       <PathInstructionsModal open={open} onOpenChange={setOpen} />
     </>
   );

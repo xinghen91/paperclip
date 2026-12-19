@@ -1,6 +1,7 @@
 import { InlineBanner } from "@/components/InlineBanner";
 import { webhookUrlWarningReason } from "@/lib/webhook-url-warning";
 
+import { tr } from "@/i18n";
 const warnings = {
   loopback: {
     title: "Other apps can’t reach this localhost URL",
@@ -31,8 +32,8 @@ export function WebhookUrlWarning({ url }: { url: string }) {
   return <InlineBanner tone="warning" title={warning.title}>
     <div className="space-y-2">
       <p>{warning.message}</p>
-      <p>You can continue for local or private-network use. For public senders, use a publicly reachable HTTPS URL.</p>
-      <a className="underline underline-offset-4" href="https://docs.paperclip.ing/reference/deploy/https/" target="_blank" rel="noopener noreferrer">Learn how to set up HTTPS and public access</a>
+      <p>{tr("You can continue for local or private-network use. For public senders, use a publicly reachable HTTPS URL.")}</p>
+      <a className="underline underline-offset-4" href="https://docs.paperclip.ing/reference/deploy/https/" target="_blank" rel="noopener noreferrer">{tr("Learn how to set up HTTPS and public access")}</a>
     </div>
   </InlineBanner>;
 }

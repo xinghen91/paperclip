@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useMemo, useState } from "react";
 import type { Agent, ResponsibilityWithRollup } from "@paperclipai/shared";
 import { ChevronRight, Plus } from "lucide-react";
@@ -55,7 +56,7 @@ function RoutineAgentAvatars({
     <span
       className="pointer-events-none flex shrink-0 items-center gap-1"
       role="img"
-      aria-label={`Routine agents: ${names.join(", ")}`}
+      aria-label={tr("Routine agents: {{v0}}", { v0: names.join(", ") })}
       title={names.join(", ")}
       data-routine-agents={agentIds.join(",")}
     >
@@ -143,7 +144,7 @@ function OutlineV2Area({
             size="icon-xs"
             variant="ghost"
             className="relative z-10 text-muted-foreground"
-            aria-label={`Add a responsibility to ${name}`}
+            aria-label={tr("Add a responsibility to {{v0}}", { v0: name })}
             onClick={onAdd}
           >
             <Plus aria-hidden="true" />
@@ -162,9 +163,7 @@ function OutlineV2Area({
             type="button"
             onClick={onAdd}
             className="block w-full border-t border-border py-3 pl-11 pr-5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-          >
-            Add a responsibility
-          </button>
+          >{tr("Add a responsibility")}{" "}</button>
         ) : null}
       </div>
     </Card>
@@ -256,22 +255,22 @@ export function DashboardOutlineV2({
               : `Nothing matches “${query}” with this filter.`}
           </span>
           {routineFilter !== "all" && onClearFilter ? (
-            <Button type="button" size="xs" variant="ghost" onClick={onClearFilter}>Clear filter</Button>
+            <Button type="button" size="xs" variant="ghost" onClick={onClearFilter}>{tr("Clear filter")}</Button>
           ) : null}
         </div>
       ) : routineFilter !== "all" ? (
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground" role="status" data-outline-v2-no-match="">
           <span>
             {routineFilter === "has_routines"
-              ? "None of your responsibilities have routines yet."
-              : "Every responsibility has at least one routine."}
+              ? tr("None of your responsibilities have routines yet.")
+              : tr("Every responsibility has at least one routine.")}
           </span>
           {onClearFilter ? (
-            <Button type="button" size="xs" variant="ghost" onClick={onClearFilter}>Clear filter</Button>
+            <Button type="button" size="xs" variant="ghost" onClick={onClearFilter}>{tr("Clear filter")}</Button>
           ) : null}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">No areas yet.</p>
+        <p className="text-sm text-muted-foreground">{tr("No areas yet.")}</p>
       )}
       <DashboardEditModule
         companyId={companyId}

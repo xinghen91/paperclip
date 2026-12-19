@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router";
 import { useQuery } from "@tanstack/react-query";
@@ -104,7 +105,7 @@ export function Org() {
   const orgView = useQueryView(orgQuery);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={GitBranch} message="Select an organization to view org chart." />;
+    return <EmptyState icon={GitBranch} message={tr("Select an organization to view org chart.")} />;
   }
 
   // Keep a loaded chart on screen through a failed refetch; only a real
@@ -117,7 +118,7 @@ export function Org() {
       <QueryErrorState
         size="page"
         error={orgView.error}
-        action="load the org chart"
+        action={tr("load the org chart")}
         onRetry={orgView.retry}
         retrying={orgView.isFetching}
       />
@@ -129,7 +130,7 @@ export function Org() {
       {data && data.length === 0 && (
         <EmptyState
           icon={GitBranch}
-          message="No agents in the organization. Create agents to build your org chart."
+          message={tr("No agents in the organization. Create agents to build your org chart.")}
         />
       )}
 

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,7 @@ export function CopyField({
         <Button
           variant="ghost"
           size="sm"
-          aria-label={`Copy ${label}`}
+          aria-label={tr("Copy {{v0}}", { v0: label })}
           onClick={async () => {
             try {
               await copyTextToClipboard(value);
@@ -43,18 +44,16 @@ export function CopyField({
           ) : (
             <Copy className="h-3.5 w-3.5" />
           )}
-          {copied ? "Copied" : "Copy"}
+          {copied ? tr("Copied") : tr("Copy")}
         </Button>
       </div>
       {help && <p className="text-xs text-muted-foreground">{help}</p>}
       {error && (
         <div className="space-y-2">
-          <p role="alert" className="text-xs text-destructive">
-            Copy failed. Select and copy the text below.
-          </p>
+          <p role="alert" className="text-xs text-destructive">{tr("Copy failed. Select and copy the text below.")}{" "}</p>
           <textarea
             readOnly
-            aria-label={`${label} text`}
+            aria-label={tr("{{v0}} text", { v0: label })}
             value={value}
             rows={5}
             className="w-full rounded-md border border-input bg-background p-3 font-mono text-xs"
@@ -68,21 +67,18 @@ export function CopyField({
 export function AgentInstructions({ value }: { value: string }) {
   return (
     <section
-      aria-label="Agent instructions"
+      aria-label={tr("Agent instructions")}
       className="space-y-3 rounded-md bg-muted/40 p-4"
     >
       <div className="space-y-1">
-        <h2 className="text-sm font-medium">Agent instructions</h2>
-        <p className="text-sm text-muted-foreground">
-          Give your agent everything it needs to connect this webhook: the URL,
-          authentication key, and step-by-step instructions.
-        </p>
+        <h2 className="text-sm font-medium">{tr("Agent instructions")}</h2>
+        <p className="text-sm text-muted-foreground">{tr("Give your agent everything it needs to connect this webhook: the URL, authentication key, and step-by-step instructions.")}{" "}</p>
       </div>
       <AgentSetupPrompt
         prompt={value}
-        label="Copy for your agent"
-        title="Webhook setup"
-        description="Paste this into your agent to connect this webhook to your routine."
+        label={tr("Copy for your agent")}
+        title={tr("Webhook setup")}
+        description={tr("Paste this into your agent to connect this webhook to your routine.")}
       />
     </section>
   );

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import type { ActivityEvent } from "@paperclipai/shared";
 import { Link2, Plus, Minus } from "lucide-react";
@@ -60,12 +61,12 @@ export function IssueReferenceActivitySummary({ event, compact = false }: { even
   const summary = (
     <div className={compact ? "space-y-1" : "mt-2 space-y-1"}>
       <Section
-        label="Added references"
+        label={tr("Added references")}
         icon={<Plus className={uiStyle("h-3 w-3 text-green-600 dark:text-green-400", "h-3 w-3 text-success")} aria-hidden="true" />}
         items={added}
       />
       <Section
-        label="Removed references"
+        label={tr("Removed references")}
         icon={<Minus className={uiStyle("h-3 w-3 text-red-600 dark:text-red-400", "h-3 w-3 text-destructive")} aria-hidden="true" />}
         items={removed}
         strikethrough
@@ -77,12 +78,12 @@ export function IssueReferenceActivitySummary({ event, compact = false }: { even
     <Popover>
       <PopoverTrigger
         className="relative z-20 inline-flex shrink-0 items-center gap-1 rounded-sm px-1 py-1 text-xs text-muted-foreground hover:bg-selected"
-        aria-label={`Task references, ${added.length} added, ${removed.length} removed`}
+        aria-label={tr("Task references, {{v0}} added, {{v1}} removed", { v0: added.length, v1: removed.length })}
       >
         <Link2 className="size-4" aria-hidden />
         {added.length + removed.length}
       </PopoverTrigger>
-      <PopoverContent aria-label="Task references">{summary}</PopoverContent>
+      <PopoverContent aria-label={tr("Task references")}>{summary}</PopoverContent>
     </Popover>
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Plus } from "lucide-react";
 import {
@@ -157,7 +158,7 @@ export function TaskChatRichInput({
               !questionAnswer && "-ml-3",
             )}
             aria-label={attachAriaLabel}
-            title="Attach image"
+            title={tr("Attach image")}
             disabled={disabled || uploading}
             onClick={() => fileInputRef.current?.click()}
           >

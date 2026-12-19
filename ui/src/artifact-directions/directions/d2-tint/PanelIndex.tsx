@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { LabArtifact, LabKind } from "../../kit";
@@ -62,7 +63,7 @@ export function PanelIndex({ artifacts, filter, onFilter }: { artifacts: LabArti
   const shown = frontKinds(kinds, filter, open);
   const behind = kinds.length - shown.length;
   return (
-    <div role="group" aria-label="Filter artifacts" data-index className="flex flex-wrap items-center gap-1">
+    <div role="group" aria-label={tr("Filter artifacts")} data-index className="flex flex-wrap items-center gap-1">
       <Chip pressed={filter === "all"} onPress={() => onFilter("all")} name={`All ${artifacts.length} artifacts`}>
         All <Count value={artifacts.length} />
       </Chip>

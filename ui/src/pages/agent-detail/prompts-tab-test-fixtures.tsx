@@ -2,6 +2,7 @@ import { act } from "react";
 import { vi } from "vitest";
 import type { Agent, AgentInstructionsBundle } from "@paperclipai/shared";
 
+import { tr } from "@/i18n";
 export const instructionsBundleMock = vi.fn();
 export const instructionsFileMock = vi.fn();
 export const instructionCandidatesMock = vi.fn();
@@ -54,7 +55,7 @@ vi.mock("@/components/MarkdownEditor", () => ({
     imageUploadHandler?: (file: File) => Promise<string>;
   }) => (
     <textarea
-      aria-label="Mock markdown editor"
+      aria-label={tr("Mock markdown editor")}
       value={value}
       onChange={(event) => onChange(event.target.value)}
       onDrop={(event) => {

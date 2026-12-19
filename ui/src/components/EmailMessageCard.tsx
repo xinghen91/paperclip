@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { createContext, useContext, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Mail, Paperclip } from "lucide-react";
@@ -59,14 +60,14 @@ export function EmailMessageCard({
   return (
     <article
       aria-label={
-        message.direction === "inbound" ? "Email received" : "Email sent"
+        message.direction === "inbound" ? tr("Email received") : tr("Email sent")
       }
       className={cn(contextNotice ? "task-context-notice space-y-3" : "space-y-4 rounded-xl border border-border bg-card p-5", ANALYTICS_MASK_CLASS)}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-sm font-semibold">
           <Mail className="size-4" />
-          {message.direction === "inbound" ? "Email received" : "Email sent"}
+          {message.direction === "inbound" ? tr("Email received") : tr("Email sent")}
         </span>
         <span className="text-xs text-muted-foreground">
           {new Date(message.timestamp).toLocaleString()}
@@ -76,23 +77,19 @@ export function EmailMessageCard({
         <p className="text-sm font-medium">
           {message.from}
           {message.direction === "inbound" && (
-            <span className="ml-2 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-              External
-            </span>
+            <span className="ml-2 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground"> {tr("External")} </span>
           )}
         </p>
-        <p className="break-words text-xs text-muted-foreground">
-          To: {message.to.join(", ")}
+        <p className="break-words text-xs text-muted-foreground">{tr("To:")}{" "}{message.to.join(", ")}
         </p>
         {!!message.cc?.length && (
-          <p className="break-words text-xs text-muted-foreground">
-            Cc: {message.cc.join(", ")}
+          <p className="break-words text-xs text-muted-foreground">{tr("Cc:")}{" "}{message.cc.join(", ")}
           </p>
         )}
         <p className="text-sm font-semibold">{message.subject}</p>
       </div>
       <div className="whitespace-pre-wrap break-words text-sm">
-        {message.text || "(No text body)"}
+        {message.text || tr("(No text body)")}
       </div>
       {!!message.attachmentIds.length && (
         <div className="flex flex-wrap gap-2">
@@ -114,10 +111,10 @@ export function EmailMessageCard({
         </div>
       )}
       <details className="text-xs text-muted-foreground">
-        <summary className="cursor-pointer">Email details</summary>
+        <summary className="cursor-pointer">{tr("Email details")}</summary>
         <div className="space-y-2 pt-3">
-          {!!message.bcc?.length && <p>Bcc: {message.bcc.join(", ")}</p>}
-          <p className="break-all">Message ID: {message.providerMessageId}</p>
+          {!!message.bcc?.length && <p>{tr("Bcc:")}{" "}{message.bcc.join(", ")}</p>}
+          <p className="break-all">{tr("Message ID:")}{" "}{message.providerMessageId}</p>
           {message.fullText !== message.text && (
             <div className="whitespace-pre-wrap break-words">
               {message.fullText}
@@ -128,21 +125,19 @@ export function EmailMessageCard({
       {publication && (
         <p className="border-t border-border pt-3 text-xs text-muted-foreground">
           {publication.outcome === "delivered"
-            ? "Delivered"
+            ? tr("Delivered")
             : publication.outcome === "failed"
-              ? "Delivery failed"
+              ? tr("Delivery failed")
               : publication.outcome === "uncertain"
-                ? "Delivery uncertain"
+                ? tr("Delivery uncertain")
                 : publication.outcome === "queued"
-                  ? "Queued"
-                  : "Sent"}
+                  ? tr("Queued")
+                  : tr("Sent")}
           {publication.error ? ` · ${publication.error}` : ""}
         </p>
       )}
       {attachments.error && (
-        <p role="alert" className="text-xs text-destructive">
-          Attachments could not be loaded.
-        </p>
+        <p role="alert" className="text-xs text-destructive">{tr("Attachments could not be loaded.")}{" "}</p>
       )}
     </article>
   );

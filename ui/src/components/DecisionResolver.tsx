@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -115,7 +116,7 @@ function CompactDecision({ decision, resolveIssue, targetChanged, busy, errorMes
             />
           </label>
         ))}
-        <div role="radiogroup" aria-label="Options" className="flex flex-col">
+        <div role="radiogroup" aria-label={tr("Options")} className="flex flex-col">
           {decision.options.map((option) => {
             const selected = optionId === option.id;
             const disabled = busy || blocked(option.id);
@@ -136,12 +137,12 @@ function CompactDecision({ decision, resolveIssue, targetChanged, busy, errorMes
             );
           })}
         </div>
-        {stale.size > 0 ? <NeedsYouPanelNote>A target changed since this was proposed, so options that need it unchanged are off.</NeedsYouPanelNote> : null}
+        {stale.size > 0 ? <NeedsYouPanelNote>{tr("A target changed since this was proposed, so options that need it unchanged are off.")}</NeedsYouPanelNote> : null}
       </NeedsYouPanel>
       {errorMessage ? <p className="text-xs text-destructive">{errorMessage}</p> : null}
       <DecisionCardFooter leading={leading}>
         <Button size="sm" disabled={!optionId || busy || requiredUnmet || blocked(optionId)} onClick={() => { if (optionId) onDecide(optionId, inputValues); }}>
-          {busy ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Submitting…</> : "Submit choice"}
+          {busy ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{tr("Submitting…")}</> : tr("Submit choice")}
         </Button>
       </DecisionCardFooter>
     </div>
@@ -269,17 +270,14 @@ export function DecisionResolver({ companyId, decisionId, originIssue, agentMap,
   if (!recordedDecision && detail.isLoading) {
     const loading = (
       <div className="flex items-center gap-2 py-3 text-xs text-muted-foreground">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading decision…
-      </div>
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />{" "}{tr("Loading decision…")}{" "}</div>
     );
     return compact ? <div className="space-y-3">{loading}<DecisionCardFooter leading={leading} /></div> : loading;
   }
 
   if ((!recordedDecision && detail.error) || !decision) {
     const gone = (
-      <p className="py-3 text-xs text-muted-foreground">
-        This decision is no longer available — it may have been resolved elsewhere.
-      </p>
+      <p className="py-3 text-xs text-muted-foreground">{tr("This decision is no longer available — it may have been resolved elsewhere.")}{" "}</p>
     );
     return compact ? <div className="space-y-3">{gone}<DecisionCardFooter leading={leading} /></div> : gone;
   }

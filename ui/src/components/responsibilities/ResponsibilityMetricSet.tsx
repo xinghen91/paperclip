@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useId, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -57,7 +58,7 @@ function Headline({ metric, primary }: { metric: ResponsibilityMetricView; prima
   return (
     <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 tabular-nums" data-metric-value="">
       <span className={cn("font-semibold text-foreground", value ? "text-2xl" : "text-sm text-muted-foreground")}>
-        {value ?? "No reading yet"}
+        {value ?? tr("No reading yet")}
       </span>
       {target ? <span className="text-sm text-muted-foreground">{target}</span> : null}
       {metric.note ? <span className="text-xs text-muted-foreground">· {metric.note}</span> : null}
@@ -77,7 +78,7 @@ function MetricForm({ metric, primary }: { metric: ResponsibilityMetricView; pri
       // A number shows the bar's own meter toward its target; a percent shows its ring beside the value.
       if (metric.role !== "primary" || !primary || metric.display === "percent") return null;
       const reading = describeMetricReading(primary);
-      return <MetricMeter reading={reading} health={metric.health ?? "not_measured"} label={`${metric.title}, toward its bar`} />;
+      return <MetricMeter reading={reading} health={metric.health ?? "not_measured"} label={tr("{{v0}}, toward its bar", { v0: metric.title })} />;
     }
   }
 }
@@ -188,8 +189,8 @@ export function MetricTile({
               className="text-muted-foreground"
               aria-expanded={explained}
               aria-controls={descriptionId}
-              aria-label={`How “${metric.title}” is measured`}
-              title="How it is measured"
+              aria-label={tr("How “{{v0}}” is measured", { v0: metric.title })}
+              title={tr("How it is measured")}
               onClick={() => setExplained((value) => !value)}
             >
               <Info aria-hidden="true" />
@@ -201,8 +202,8 @@ export function MetricTile({
               size="icon-xs"
               variant="ghost"
               className="text-muted-foreground"
-              aria-label={`Remove “${metric.title}”`}
-              title="Remove this metric"
+              aria-label={tr("Remove “{{v0}}”", { v0: metric.title })}
+              title={tr("Remove this metric")}
               onClick={onRemove}
             >
               <X aria-hidden="true" />
@@ -259,10 +260,10 @@ export function ResponsibilityMetricSetView({
 }) {
   const label = set.source === "starter" ? STARTER_METRICS_LABEL : chosenByLine(set, agentsById);
   return (
-    <section aria-label="Metrics" className="flex flex-col gap-3" data-metric-set={set.source}>
+    <section aria-label={tr("Metrics")} className="flex flex-col gap-3" data-metric-set={set.source}>
       {label ? <p className="text-xs text-muted-foreground" data-metric-set-label="">{label}</p> : null}
       {set.metrics.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No metrics yet.</p>
+        <p className="text-sm text-muted-foreground">{tr("No metrics yet.")}</p>
       ) : (
         <div
           className={cn(
@@ -340,19 +341,16 @@ export function ResponsibilityMetrics({
       <AlertDialog open={removing !== null} onOpenChange={(open) => { if (!open) setRemoving(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove “{removing?.title}”?</AlertDialogTitle>
-            <AlertDialogDescription>
-              It stops showing on this responsibility, and agents stop recording it. Its readings are kept. To choose other
-              metrics, talk the bar through with an agent.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{tr("Remove “")}{removing?.title}”?</AlertDialogTitle>
+            <AlertDialogDescription>{tr("It stops showing on this responsibility, and agents stop recording it. Its readings are kept. To choose other metrics, talk the bar through with an agent.")}{" "}</AlertDialogDescription>
           </AlertDialogHeader>
           {remove.error ? (
-            <p role="alert" className="text-sm text-destructive">Couldn’t remove it. {describeError(remove.error).body}</p>
+            <p role="alert" className="text-sm text-destructive">{tr("Couldn’t remove it.")}{" "}{describeError(remove.error).body}</p>
           ) : null}
           <AlertDialogFooter className="items-center sm:justify-between">
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel>{tr("Keep it")}</AlertDialogCancel>
             <Button variant="destructive" disabled={remove.isPending || !removing} onClick={() => removing && remove.mutate(removing)}>
-              {remove.isPending ? "Removing…" : "Remove metric"}
+              {remove.isPending ? tr("Removing…") : tr("Remove metric")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

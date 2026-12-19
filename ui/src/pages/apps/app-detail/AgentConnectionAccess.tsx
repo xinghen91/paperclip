@@ -6,6 +6,7 @@ import { describeError } from "@/api/errors";
 import { actionLabel } from "./action-permissions";
 import { activeConnectionIntentProfiles } from "./saved-permissions";
 
+import { tr } from "@/i18n";
 export function AgentConnectionAccess({ connectionId, profiles, policies, catalog, agents, canManage, onRemove }: {
   connectionId: string;
   profiles: ToolProfileConfiguration[];
@@ -56,8 +57,8 @@ export function AgentConnectionAccess({ connectionId, profiles, policies, catalo
 
   return <section className="flex flex-col gap-3">
     <div className="flex flex-col gap-1 px-4">
-      <h2 className="text-sm text-muted-foreground">Additional agent access</h2>
-      <p className="text-xs text-muted-foreground">These agents can use the listed actions in addition to the permissions above. Removing a grant restores their other permissions.</p>
+      <h2 className="text-sm text-muted-foreground">{tr("Additional agent access")}</h2>
+      <p className="text-xs text-muted-foreground">{tr("These agents can use the listed actions in addition to the permissions above. Removing a grant restores their other permissions.")}</p>
     </div>
     {grants.map(profile => {
       const agentId = profile.metadata!.agentId as string;

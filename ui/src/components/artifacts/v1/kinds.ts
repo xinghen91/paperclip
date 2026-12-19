@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { Archive, CodeXml, File, FileText, Film, Globe, Image, Monitor, Music, Presentation, Table2, type LucideIcon } from "lucide-react";
 import type { CompanyArtifact } from "@paperclipai/shared";
 
@@ -71,7 +72,7 @@ const FALLBACK_LABEL: Record<ArtifactKind, string> = {
   slides: "PPTX",
   sheet: "CSV",
   archive: "ZIP",
-  code: "CODE",
+  code: "Code",
   file: "FILE",
   link: "URL",
   image: "IMG",
@@ -81,7 +82,7 @@ const FALLBACK_LABEL: Record<ArtifactKind, string> = {
 /** The type in caps, from the real extension when there is one. */
 export function labelOf(subject: ArtifactSubject): string {
   if (subject.kind === "link") return "URL";
-  return (extOf(subject) ?? FALLBACK_LABEL[subject.kind]).toUpperCase();
+  return tr((extOf(subject) ?? FALLBACK_LABEL[subject.kind]).toUpperCase());
 }
 
 /** The glyph: the mock draws PDF with three bars; every other type takes its lucide icon. */

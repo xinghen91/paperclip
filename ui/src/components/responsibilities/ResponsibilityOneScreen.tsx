@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { AutomationCandidate } from "@paperclipai/shared";
@@ -127,8 +128,8 @@ function BearingRow({ entry, automate }: { entry: BearingItem; automate?: Automa
             size="icon-xs"
             variant="ghost"
             className="text-muted-foreground"
-            aria-label={`Set up “${item.title}” by hand`}
-            title="Set it up by hand"
+            aria-label={tr("Set up “{{v0}}” by hand", { v0: item.title })}
+            title={tr("Set it up by hand")}
             onClick={automate.onByHand}
             data-make-routine=""
           >
@@ -171,7 +172,7 @@ function CappedList({
         ) : (
           <p className="px-4 py-2 text-sm text-muted-foreground">{EMPTY[kind]}</p>
         )}
-        {more > 0 ? <p className="border-t border-border px-4 py-1.5 text-xs text-muted-foreground">and {more} more</p> : null}
+        {more > 0 ? <p className="border-t border-border px-4 py-1.5 text-xs text-muted-foreground">{tr("and")} {more} {tr("more")}</p> : null}
       </Card>
     </section>
   );
@@ -182,13 +183,9 @@ function BearingKey() {
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground" data-bearing-key="">
       <span className={cn("flex items-center gap-1", BEARING_TEXT.holding)}>
-        <BearingIcon bearing="holding" />
-        Holding the number back
-      </span>
+        <BearingIcon bearing="holding" />{tr("Holding the number back")}{" "}</span>
       <span className={cn("flex items-center gap-1", BEARING_TEXT.moving)}>
-        <BearingIcon bearing="moving" />
-        Moving it
-      </span>
+        <BearingIcon bearing="moving" />{tr("Moving it")}{" "}</span>
     </p>
   );
 }
@@ -278,16 +275,14 @@ export function ResponsibilityOneScreen({
         <Card id="responsibility-bar-summary" elevation="low" className="h-fit gap-5 px-5 py-5 lg:col-span-2" aria-labelledby="one-screen-bar-heading">
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-2">
-              <h2 id="one-screen-bar-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">The bar</h2>
+              <h2 id="one-screen-bar-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("The bar")}</h2>
               {canEditBar ? (
                 <Button size="xs" variant="ghost" onClick={onEditBar}>
-                  <Pencil aria-hidden="true" />
-                  Edit the bar
-                </Button>
+                  <Pencil aria-hidden="true" />{tr("Edit the bar")}{" "}</Button>
               ) : null}
             </div>
             <p className="text-sm text-foreground">
-              {standard || <span className="text-muted-foreground">No bar yet.</span>}
+              {standard || <span className="text-muted-foreground">{tr("No bar yet.")}</span>}
             </p>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -313,9 +308,7 @@ export function ResponsibilityOneScreen({
           </div>
           {narrative.summary?.text.trim() ? (
             <section aria-labelledby="one-screen-affecting-heading" className="flex flex-col gap-1.5 border-t border-border pt-4" data-affecting-summary="">
-              <h3 id="one-screen-affecting-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                What is affecting the number
-              </h3>
+              <h3 id="one-screen-affecting-heading" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr("What is affecting the number")}{" "}</h3>
               <NarrativeParagraph summary={narrative.summary} stillWaiting={narrative.stillWaiting} />
             </section>
           ) : null}
@@ -333,7 +326,7 @@ export function ResponsibilityOneScreen({
             automateFor={automateFor}
           />
           {conversation.error ? (
-            <p role="alert" className="text-xs text-destructive">Couldn’t open the conversation. {describeError(conversation.error).body}</p>
+            <p role="alert" className="text-xs text-destructive">{tr("Couldn’t open the conversation.")}{" "}{describeError(conversation.error).body}</p>
           ) : null}
           <ArtifactCards artifacts={responsibility.artifacts} total={responsibility.artifactsTotal} />
         </div>

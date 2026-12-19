@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,11 +23,9 @@ export function SourceResolvedFoldBadge({
         className,
       )}
       title={title}
-      aria-label="Source-resolved watchdog fold"
+      aria-label={tr("Source-resolved watchdog fold")}
     >
-      {showIcon ? <Sparkles className={uiStyle("h-3 w-3 text-emerald-700 dark:text-emerald-300", "h-3 w-3 text-success")} aria-hidden /> : null}
-      Source-resolved
-    </span>
+      {showIcon ? <Sparkles className={uiStyle("h-3 w-3 text-emerald-700 dark:text-emerald-300", "h-3 w-3 text-success")} aria-hidden /> : null} {tr("Source-resolved")} </span>
   );
 }
 

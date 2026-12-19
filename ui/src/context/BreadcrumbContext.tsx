@@ -1,3 +1,4 @@
+import { hasInterfaceTranslation, tr } from "@/i18n";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode, type MouseEventHandler } from "react";
 
 export interface Breadcrumb {
@@ -92,7 +93,10 @@ export function BreadcrumbProvider({ children, companyName }: BreadcrumbProvider
   const [mobileToolbar, setMobileToolbarState] = useState<ReactNode | null>(null);
 
   const setBreadcrumbs = useCallback((crumbs: Breadcrumb[]) => {
-    setBreadcrumbsState((current) => (breadcrumbsEqual(current, crumbs) ? current : crumbs));
+    // Page breadcrumbs are interface chrome. Task titles and business entity
+    // labels inside links are authored content and should not be translated.
+    const localized = crumbs.map((crumb) => ({ ...crumb, label: hasInterfaceTranslation(crumb.label) ? tr(crumb.label) : crumb.label }));
+    setBreadcrumbsState((current) => (breadcrumbsEqual(current, localized) ? current : localized));
   }, []);
 
   const setMobileToolbar = useCallback((node: ReactNode | null) => {

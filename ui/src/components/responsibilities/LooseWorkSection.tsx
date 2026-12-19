@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type {
@@ -71,10 +72,8 @@ function FileUnderMenu({
           variant="ghost"
           className="text-muted-foreground"
           disabled={file.isPending}
-          aria-label={`File ${target.label} under a responsibility`}
-        >
-          File under…
-        </Button>
+          aria-label={tr("File {{v0}} under a responsibility", { v0: target.label })}
+        >{tr("File under…")}{" "}</Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-(--sz-50vh) overflow-y-auto">
         {groups.map((group) => (
@@ -117,7 +116,7 @@ function LooseList<T>({
       <ul className="flex flex-col">{shown.map(render)}</ul>
       {items.length > PREVIEW_COUNT ? (
         <Button size="xs" variant="ghost" className="w-fit text-muted-foreground" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
-          {expanded ? "Show fewer" : `Show all ${items.length}`}
+          {expanded ? tr("Show fewer") : `Show all ${items.length}`}
         </Button>
       ) : null}
       {note && (expanded || items.length <= PREVIEW_COUNT) ? <p className="text-xs text-muted-foreground">{note}</p> : null}
@@ -161,18 +160,13 @@ export function LooseWorkSection({
   return (
     <section aria-labelledby="loose-work-heading" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="loose-work-heading" className="text-base font-semibold text-foreground">
-          Outside your responsibilities
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Work in the company that is not filed under a responsibility. Not everything needs to be: a daily standup
-          or a one-off errand can live here.
-        </p>
+        <h2 id="loose-work-heading" className="text-base font-semibold text-foreground">{tr("Outside your responsibilities")}{" "}</h2>
+        <p className="text-sm text-muted-foreground">{tr("Work in the company that is not filed under a responsibility. Not everything needs to be: a daily standup or a one-off errand can live here.")}{" "}</p>
       </div>
       {notice ? <p role="status" className="text-sm text-muted-foreground">{notice}</p> : null}
       {loose.projectCount > 0 ? (
         <LooseList
-          title="Projects"
+          title={tr("Projects")}
           count={loose.projectCount}
           items={loose.projects}
           render={(project) => {
@@ -185,7 +179,7 @@ export function LooseWorkSection({
                     leading={<FolderOpen className="size-4 text-muted-foreground" aria-hidden="true" />}
                     title={project.name}
                     to={projectUrl(project)}
-                    meta={due ? <span className="text-xs tabular-nums text-muted-foreground">Due {due.label}</span> : null}
+                    meta={due ? <span className="text-xs tabular-nums text-muted-foreground">{tr("Due")}{" "}{due.label}</span> : null}
                     trailing={<StatusBadge status={project.status} />}
                   />
                 </div>
@@ -198,7 +192,7 @@ export function LooseWorkSection({
       ) : null}
       {loose.openTaskCount > 0 ? (
         <LooseList
-          title="Open tasks"
+          title={tr("Open tasks")}
           count={loose.openTaskCount}
           items={loose.tasks}
           note={taskNote}
@@ -221,7 +215,7 @@ export function LooseWorkSection({
       ) : null}
       {loose.routineCount > 0 ? (
         <LooseList
-          title="Routines"
+          title={tr("Routines")}
           count={loose.routineCount}
           items={loose.routines}
           render={(routine) => (

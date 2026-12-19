@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -583,7 +584,7 @@ function ClassicWhatNeedsMe() {
   }, [handleDismiss, keyboardItems, navigate, selectedAttentionId]);
 
   if (!selectedCompanyId) {
-    return <p className="text-sm text-muted-foreground">Select an organization first.</p>;
+    return <p className="text-sm text-muted-foreground">{tr("Select an organization first.")}</p>;
   }
 
   // Keep a loaded feed on screen through a failed refetch; only a real
@@ -596,7 +597,7 @@ function ClassicWhatNeedsMe() {
       <QueryErrorState
         size="page"
         error={feedView.error}
-        action="load your decisions"
+        action={tr("load your decisions")}
         onRetry={feedView.retry}
         retrying={feedView.isFetching}
       />
@@ -613,7 +614,7 @@ function ClassicWhatNeedsMe() {
       <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
         <SheetContent side="right" className="w-full gap-0 overflow-y-auto sm:max-w-md" data-classic-decision-history>
           <SheetHeader>
-            <SheetTitle>Decision history</SheetTitle>
+            <SheetTitle>{tr("Decision history")}</SheetTitle>
           </SheetHeader>
           <div className="p-4">
             {historyOpen && <DecisionHistoryPanel companyId={selectedCompanyId} agents={agents ?? []} userLabelMap={userLabelMap} />}
@@ -622,11 +623,9 @@ function ClassicWhatNeedsMe() {
       </Sheet>
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-xl font-bold">Decisions</h1>
+          <h1 className="text-xl font-bold">{tr("Decisions")}</h1>
           <Button variant="ghost" size="sm" onClick={() => setHistoryOpen(true)}>
-            <History className="h-4 w-4" />
-            Decision history
-          </Button>
+            <History className="h-4 w-4" />{tr("Decision history")}{" "}</Button>
         </div>
         <AttentionViewSwitch value={view} counts={viewCounts} onChange={setView} everyone={everyone} />
         {view === "mine" ? <AttentionUnassignedBanner count={viewCounts.unassigned} onOpen={() => setView("unassigned")} /> : null}
@@ -819,14 +818,12 @@ function ClassicWhatNeedsMe() {
 
           {agingItems.length > 0 && (
             <Curtain
-              label="Aging"
+              label={tr("Aging")}
               count={agingItems.length}
               open={agingOpen}
               onToggle={() => setAgingOpen((prev) => !prev)}
             >
-              <p className="text-xs text-muted-foreground">
-                Idle past {ATTENTION_AGING_DAYS} days — kept off the desk. Keep any you still want surfaced.
-              </p>
+              <p className="text-xs text-muted-foreground">{tr("Idle past")}{" "}{ATTENTION_AGING_DAYS}{" "}{tr("days — kept off the desk. Keep any you still want surfaced.")}{" "}</p>
               {agingItems.map((item) => (
                 <AgingItemRow
                   key={item.id}
@@ -851,13 +848,13 @@ function ClassicWhatNeedsMe() {
 
       <div className="space-y-4">
         <Curtain
-          label="Decided"
+          label={tr("Decided")}
           count={decisionHistoryCount(decidedDecisions?.length)}
           open={decidedOpen}
           onToggle={() => setDecidedOpen((prev) => !prev)}
         >
           {decidedDecisionsLoading ? (
-            <p className="text-xs text-muted-foreground">Loading decided decisions…</p>
+            <p className="text-xs text-muted-foreground">{tr("Loading decided decisions…")}</p>
           ) : (decidedDecisions?.length ?? 0) > 0 ? (
             decidedDecisions!.slice(0, DECISION_HISTORY_VISIBLE_LIMIT).map((decision) => (
               <DecisionResolver
@@ -869,18 +866,18 @@ function ClassicWhatNeedsMe() {
               />
             ))
           ) : (
-            <p className="text-xs text-muted-foreground">No decided decisions.</p>
+            <p className="text-xs text-muted-foreground">{tr("No decided decisions.")}</p>
           )}
         </Curtain>
 
         <Curtain
-          label="Expired"
+          label={tr("Expired")}
           count={decisionHistoryCount(expiredDecisions?.length)}
           open={expiredOpen}
           onToggle={() => setExpiredOpen((prev) => !prev)}
         >
           {expiredDecisionsLoading ? (
-            <p className="text-xs text-muted-foreground">Loading expired decisions…</p>
+            <p className="text-xs text-muted-foreground">{tr("Loading expired decisions…")}</p>
           ) : (expiredDecisions?.length ?? 0) > 0 ? (
             expiredDecisions!.slice(0, DECISION_HISTORY_VISIBLE_LIMIT).map((decision) => (
               <DecisionResolver
@@ -892,7 +889,7 @@ function ClassicWhatNeedsMe() {
               />
             ))
           ) : (
-            <p className="text-xs text-muted-foreground">No expired decisions.</p>
+            <p className="text-xs text-muted-foreground">{tr("No expired decisions.")}</p>
           )}
         </Curtain>
       </div>
@@ -920,11 +917,11 @@ export function DecisionBundleHeader({
   return (
     <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-sm border-l-2 ${uiStyle("border-violet-500/60 bg-violet-500/5", "border-review/30 bg-review-surface")} px-3 py-1.5 text-xs`}>
       <span className={uiStyle("font-semibold text-violet-800 dark:text-violet-200", "font-semibold text-review")}>
-        {agentName ?? "An agent"} proposed {count} {noun}
+        {agentName ?? tr("An agent")} {tr("proposed")} {count} {noun}
       </span>
       {originIssue && (originIssue.identifier || originIssue.title) && (
         <span className="text-muted-foreground">
-          {"· from "}
+          {tr("· from ")}
           {originIssue.href ? (
             <a href={originIssue.href} className="hover:underline">
               {originIssue.identifier ?? originIssue.title}
@@ -935,7 +932,7 @@ export function DecisionBundleHeader({
         </span>
       )}
       {title && <span className="text-muted-foreground">· {title}</span>}
-      <span className="text-muted-foreground">· {count} pending</span>
+      <span className="text-muted-foreground">· {count} {tr("pending")}</span>
     </div>
   );
 }
@@ -953,11 +950,11 @@ function CaughtUpNote({ filtered, view, snoozedBelow = false }: { filtered: bool
     <div className="rounded-xl border border-dashed border-border py-10 text-center">
       <p className="text-sm font-medium text-foreground">
         {filtered
-          ? "No decisions match your search or filters."
-          : snoozedBelow ? "No archived cards. Snoozed cards are below." : CAUGHT_UP_TEXT[view]}
+          ? tr("No decisions match your search or filters.")
+          : snoozedBelow ? tr("No archived cards. Snoozed cards are below.") : CAUGHT_UP_TEXT[view]}
       </p>
       {filtered && (
-        <p className="mt-1 text-xs text-muted-foreground">Adjust or clear your search and filters to see the rest.</p>
+        <p className="mt-1 text-xs text-muted-foreground">{tr("Adjust or clear your search and filters to see the rest.")}</p>
       )}
     </div>
   );
@@ -977,7 +974,7 @@ function ZeroState({ view }: { view: AttentionPersonalView }) {
       <div className={uiStyle("mb-4 rounded-full bg-green-500/10 p-4", "mb-4 rounded-full bg-success-surface p-4")}>
         <CheckCircle2 className={uiStyle("h-10 w-10 text-green-500", "h-10 w-10 text-success")} />
       </div>
-      <p className="text-lg font-semibold text-foreground">{view === "mine" ? "You're all caught up" : CAUGHT_UP_TEXT[view]}</p>
+      <p className="text-lg font-semibold text-foreground">{view === "mine" ? tr("You're all caught up") : CAUGHT_UP_TEXT[view]}</p>
       <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
         <Inbox className="h-4 w-4" />
         {ZERO_STATE_DETAIL[view]}

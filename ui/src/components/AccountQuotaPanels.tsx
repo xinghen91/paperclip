@@ -5,6 +5,7 @@ import { quotaUnavailableMessage } from "../lib/quota-refresh";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
 
+import { tr } from "@/i18n";
 export function AccountQuotaPanels({
   accounts,
   failed,
@@ -35,7 +36,7 @@ export function AccountQuotaPanels({
                 <span>{window.label}</span>
                 <span className="font-mono text-muted-foreground">{window.valueLabel ?? "Usage not reported"}</span>
               </div>
-              {window.resetsAt && <p className="text-xs font-mono text-muted-foreground">Resets {formatDateTime(window.resetsAt)}</p>}
+              {window.resetsAt && <p className="text-xs font-mono text-muted-foreground">{tr("Resets")} {formatDateTime(window.resetsAt)}</p>}
             </div>
           ) : (
             <QuotaBar
@@ -57,8 +58,7 @@ export function AccountQuotaPanels({
             />
           ))}
           {account.capturedAt && (
-            <p className="text-xs font-mono text-muted-foreground">
-              Last checked {formatDateTime(account.capturedAt)}
+            <p className="text-xs font-mono text-muted-foreground">{tr("Last checked")}{" "}{formatDateTime(account.capturedAt)}
             </p>
           )}
         </section>

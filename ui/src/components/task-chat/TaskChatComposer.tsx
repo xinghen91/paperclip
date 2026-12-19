@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { createUuid } from "@/lib/uuid";
 import { useCurrentAccountGuard } from "@/hooks/useAccountBoundMutation";
 import { ComposerFileDropTarget } from "./ComposerFileDropTarget";
@@ -279,7 +280,7 @@ function modePlaceholder(mode: IssueWorkMode, agentName: string, mobile: boolean
   if (mobile) {
     if (mode === "planning") return `Plan with ${agentName}…`;
     if (mode === "ask") return `Ask ${agentName}…`;
-    return `Work with ${agentName}`;
+    return tr("Work with {{v0}}", { v0: agentName });
   }
   switch (mode) {
     case "planning":
@@ -287,7 +288,7 @@ function modePlaceholder(mode: IssueWorkMode, agentName: string, mobile: boolean
     case "ask":
       return `Ask ${agentName} a question — read-only, nothing runs…`;
     default:
-      return `Work with ${agentName}`;
+      return tr("Work with {{v0}}", { v0: agentName });
   }
 }
 
@@ -1322,9 +1323,7 @@ export function TaskChatComposer({
     >
       {takeoverBusy ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-      ) : null}
-      Skip
-    </Button>
+      ) : null} {tr("Skip")} </Button>
   ) : null;
 
   const takeoverCompact = takeoverCollapsed || scrubbedCompact;
@@ -1378,7 +1377,7 @@ export function TaskChatComposer({
               onWelcomeChoicesRevealed?.();
             }
           }}
-          aria-label={mobileSummary ? "Pending decision" : takeover.label}
+          aria-label={mobileSummary ? tr("Pending decision") : takeover.label}
         >
           <div
             ref={takeoverHeaderRef}
@@ -1394,7 +1393,7 @@ export function TaskChatComposer({
           >
             {(mobileSummary || scrubbedCompact) && <CircleHelp aria-hidden className={cn("shrink-0 text-muted-foreground", mobileSummary ? "size-5" : "size-4")} />}
             <div className="min-w-0 flex-1">
-              {mobileSummary && <div className="text-xs text-muted-foreground">Pending decision</div>}
+              {mobileSummary && <div className="text-xs text-muted-foreground">{tr("Pending decision")}</div>}
               {mobileSummary ? (
                 <div className="truncate text-sm font-medium">{takeover.label}</div>
               ) : !takeoverHeaderClaimed || scrubbedCompact ? (
@@ -1413,8 +1412,7 @@ export function TaskChatComposer({
             <div className="ml-auto flex shrink-0 items-center gap-1" onClick={scrubbedCompact ? (event) => event.stopPropagation() : undefined}>
               {takeover.pendingCount > 1 && !mobileSummary ? (
                 <Button type="button" size="sm" variant="ghost" className="h-7 px-2" onClick={takeover.onShowNext}>
-                  {takeover.pendingCount} pending
-                </Button>
+                  {takeover.pendingCount} {tr("pending")} </Button>
               ) : null}
               <div ref={setTakeoverControlsSlot} className={cn("flex shrink-0 items-center", takeoverCompact && "hidden")} data-testid="task-chat-composer-takeover-controls-slot" />
               {mobile ? (
@@ -1422,7 +1420,7 @@ export function TaskChatComposer({
                   aria-controls={takeoverBodyId}
                   aria-expanded={!takeoverCompact}
                   onClick={toggleTakeoverExpanded}>
-                  {takeoverCompact ? "See more" : "See less"}
+                  {takeoverCompact ? tr("See more") : tr("See less")}
                 </Button>
               ) : (
                 <Button type="button" size="icon-xs" variant="ghost" className="text-muted-foreground hover:text-foreground"
@@ -1433,7 +1431,7 @@ export function TaskChatComposer({
                 </Button>
               )}
               <Button type="button" size="icon-xs" variant="ghost" className="text-muted-foreground hover:text-foreground"
-                hidden={mobileSummary} aria-label={`Dismiss ${takeover.label}`} disabled={takeoverBusy} onClick={takeover.onDismiss}>
+                hidden={mobileSummary} aria-label={tr("Dismiss {{v0}}", { v0: takeover.label })} disabled={takeoverBusy} onClick={takeover.onDismiss}>
                 <X aria-hidden />
               </Button>
             </div>
@@ -1468,7 +1466,7 @@ export function TaskChatComposer({
           className="flex h-11 min-w-0 items-center gap-2 px-2.5"
           data-testid="task-chat-composer-context"
           role="group"
-          aria-label="Task project and worktrees"
+          aria-label={tr("Task project and worktrees")}
         >
           {creation.contextBar}
         </TaskChatComposerBar>
@@ -1518,17 +1516,16 @@ export function TaskChatComposer({
         >
           <CircleHelp className="h-4 w-4 shrink-0" aria-hidden />
           <span className="min-w-0 flex-1 truncate">
-            {pendingTakeover?.label ?? takeover?.label ?? "Pending input"}
+            {pendingTakeover?.label ?? takeover?.label ?? tr("Pending input")}
           </span>
           <span className="shrink-0 font-medium">
-            {pendingTakeover?.count ?? takeover?.pendingCount ?? 1} pending
-          </span>
+            {pendingTakeover?.count ?? takeover?.pendingCount ?? 1} {tr("pending")} </span>
         </button>
       ) : null}
           {pause && conversationMode ? (
             <div className="space-y-2">
               <TaskChatPausedTakeover {...pause} hasDraft={Boolean(body.trim() || attachments.length)} />
-              <p className="text-xs text-muted-foreground">Send /new to start a fresh session and resume this conversation.</p>
+              <p className="text-xs text-muted-foreground">{tr("Send /new to start a fresh session and resume this conversation.")}</p>
             </div>
           ) : null}
           <ComposerImageAttachments
@@ -1550,7 +1547,7 @@ export function TaskChatComposer({
               onChange={changeBody}
               placeholder={
                 disabled
-                  ? (disabledReason ?? "Composer disabled")
+                  ? (disabledReason ?? tr("Composer disabled"))
                   : effectivePlaceholder
               }
               readOnly={disabled || !!uncertainSubmission || Boolean(creation && (submitting || creation.readOnly))}
@@ -1589,7 +1586,7 @@ export function TaskChatComposer({
                 variant="ghost"
                 size="icon-xs"
                 className="shrink-0 text-muted-foreground"
-                aria-label="Dismiss"
+                aria-label={tr("Dismiss")}
                 data-testid="task-chat-composer-error-dismiss"
                 onClick={() => setActionError(null)}
               >
@@ -1597,9 +1594,7 @@ export function TaskChatComposer({
               </Button>
             </div>
           ) : showSwarmHint ? (
-            <p className="px-1 text-xs text-muted-foreground" data-testid="task-chat-swarm-hint">
-              Sends as a swarm: helpers work on this together in the task folder.
-            </p>
+            <p className="px-1 text-xs text-muted-foreground" data-testid="task-chat-swarm-hint">{tr("Sends as a swarm: helpers work on this together in the task folder.")}{" "}</p>
           ) : null}
 
           {visibleAttachments.length > 0 ? (
@@ -1653,7 +1648,7 @@ export function TaskChatComposer({
                     <AttachmentActions>
                       {failed && attachment.file ? (
                         <AttachmentAction
-                          aria-label={`Retry ${attachment.name}`}
+                          aria-label={tr("Retry {{v0}}", { v0: attachment.name })}
                           aria-describedby={errorId}
                           disabled={!!uncertainSubmission}
                           onClick={() => retryUpload(attachment)}
@@ -1662,7 +1657,7 @@ export function TaskChatComposer({
                         </AttachmentAction>
                       ) : null}
                       <AttachmentAction
-                        aria-label={`Remove ${attachment.name}`}
+                        aria-label={tr("Remove {{v0}}", { v0: attachment.name })}
                         aria-describedby={errorId}
                         disabled={!!uncertainSubmission}
                         onClick={() =>
@@ -1707,8 +1702,8 @@ export function TaskChatComposer({
             {queuedEdit ? (
               <span className="px-1 text-xs font-medium text-muted-foreground">
                 {queuedEdit.stale
-                  ? "Queued message changed"
-                  : "Editing queued message"}
+                  ? tr("Queued message changed")
+                  : tr("Editing queued message")}
               </span>
             ) : (
               <ComposerModeChip mode={pendingMode} onRemove={onWorkModeChange ? () => changeMode("standard") : undefined}
@@ -1747,11 +1742,11 @@ export function TaskChatComposer({
               <InlineEntitySelector
                 value={assigneeValue}
                 options={reassignOptions ?? []}
-                placeholder="Assignee"
+                placeholder={tr("Assignee")}
                 mobileTitle="Select assignee"
                 noneLabel="No assignee"
-                searchPlaceholder="Search assignees…"
-                emptyMessage="No matches."
+                searchPlaceholder={tr("Search assignees…")}
+                emptyMessage={tr("No matches.")}
                 onChange={(value) => {
                   if (value && companyId) trackRecentAssigneeSelection(value, companyId);
                   updatePendingAssignee(value);
@@ -1800,9 +1795,7 @@ export function TaskChatComposer({
                 onClick={onCancelQueuedEdit}
                 disabled={submitting}
                 className="h-8 shrink-0 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
-              >
-                Cancel
-              </button>
+              > {tr("Cancel")} </button>
             ) : null}
             {showSecondaryStop ? (
               <ComposerStopButton
@@ -1831,28 +1824,28 @@ export function TaskChatComposer({
               title={
                 showStop
                   ? stopControl.stopping
-                    ? "Stopping…"
-                    : "Stop response"
+                    ? tr("Stopping…")
+                    : tr("Stop response")
                   : queuedEdit
                     ? queuedEdit.stale
-                      ? "Queue as new message"
-                      : "Save queued message"
+                      ? tr("Queue as new message")
+                      : tr("Save queued message")
                     : uploadPending
-                      ? "Waiting for upload to finish"
+                      ? tr("Waiting for upload to finish")
                       : uploadFailed
-                        ? "Remove the failed attachment to send"
-                        : `${creation?.submitLabel ?? "Send"} (${submitKey === "mod-enter" ? "⌘/Ctrl+Enter" : "Enter"})`
+                        ? tr("Remove the failed attachment to send")
+                        : tr("{{label}} ({{key}})", { label: creation?.submitLabel ?? tr("Send"), key: submitKey === "mod-enter" ? "⌘/Ctrl+Enter" : "Enter" })
               }
               aria-label={
                 showStop
                   ? stopControl.stopping
-                    ? "Stopping…"
-                    : "Stop"
+                    ? tr("Stopping…")
+                    : tr("Stop")
                   : queuedEdit
                     ? queuedEdit.stale
-                      ? "Queue as new message"
-                      : "Save queued message"
-                    : creation?.submitLabel ?? "Send"
+                      ? tr("Queue as new message")
+                      : tr("Save queued message")
+                    : creation?.submitLabel ?? tr("Send")
               }
               aria-busy={submitting}
               className={cn(

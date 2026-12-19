@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { SecretAccessEvent } from "@paperclipai/shared";
 
 /**
@@ -44,11 +45,11 @@ export function deliveryModeLabel(mode: SecretDeliveryMode): string {
 export function deliveryModeDescription(mode: SecretDeliveryMode): string {
   switch (mode) {
     case "env":
-      return "Injected as an environment variable at run start.";
+      return tr("Injected as an environment variable at run start.");
     case "api":
-      return "Fetched on demand via the run-bound agent API. Not injected as a $NAME environment variable.";
+      return tr("Fetched on demand via the run-bound agent API. Not injected as a $NAME environment variable.");
     default:
-      return "Provided through adapter configuration.";
+      return tr("Provided through adapter configuration.");
   }
 }
 

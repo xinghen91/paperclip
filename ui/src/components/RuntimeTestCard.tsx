@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import {
   CircleCheck,
@@ -75,9 +76,7 @@ function RuntimeTestDetails({
         <ChevronRight
           aria-hidden="true"
           className="size-3 transition-transform group-open:rotate-90"
-        />
-        Test details
-      </summary>
+        />{tr("Test details")}{" "}</summary>
       <ul className="space-y-3 px-4 pb-4">
         {checks.map((check) => (
           <li
@@ -101,14 +100,14 @@ function RuntimeTestDetails({
               />
             )}
             <div className="min-w-0 space-y-1">
-              <p className="break-words text-foreground">{check.message}</p>
+              <p className="break-words text-foreground">{tr(check.message)}</p>
               {check.detail && (
                 <p className="break-all text-muted-foreground">
-                  {check.detail}
+                  {tr(check.detail)}
                 </p>
               )}
               {check.hint && (
-                <p className="text-muted-foreground">{check.hint}</p>
+                <p className="text-muted-foreground">{tr(check.hint)}</p>
               )}
             </div>
           </li>
@@ -140,13 +139,18 @@ export function RuntimeTestCard({
   const missingRuntime = state === "fail"
     ? result?.checks.find(check => check.code === "acpx_runtime_package_missing")
     : undefined;
-  const content = missingRuntime
+  const rawContent = missingRuntime
     ? { ...copy.fail, title: "Runtime missing", description: missingRuntime.message }
     : (variant === "prerequisites" ? prerequisiteCopy : copy)[state];
+  const content = {
+    title: tr(rawContent.title),
+    description: tr(rawContent.description),
+    action: tr(rawContent.action),
+  };
   const description = metadataOnly && state === "idle"
-    ? "Verify your saved token, runtime installation, and selected model without sending a model prompt."
+    ? tr("Verify your saved token, runtime installation, and selected model without sending a model prompt.")
     : metadataOnly && state === "running"
-      ? "Checking the saved token, runtime, and selected model…"
+      ? tr("Checking the saved token, runtime, and selected model…")
       : content.description;
   const Icon =
     state === "running"
@@ -160,7 +164,7 @@ export function RuntimeTestCard({
             : Play;
   return (
     <section
-      aria-label="Runtime test"
+      aria-label={tr("Runtime test")}
       data-agent-tile={tone === "tile" ? "" : undefined}
       className={cn(
         "rounded-lg",

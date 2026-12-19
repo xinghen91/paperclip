@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, LoaderCircle, Save, Trash2, UserRoundPen } from "lucide-react";
@@ -48,8 +49,8 @@ export function ProfileSettings() {
 
   useEffect(() => {
     setBreadcrumbs([
-      { label: "Settings", href: "/company/settings" },
-      { label: "Profile" },
+      { label: tr("Settings"), href: "/company/settings" },
+      { label: tr("Profile") },
     ]);
   }, [setBreadcrumbs]);
 
@@ -134,7 +135,7 @@ export function ProfileSettings() {
   });
 
   if (isWaitingForSession) {
-    return <div className="text-sm text-muted-foreground">Loading profile...</div>;
+    return <div className="text-sm text-muted-foreground">{tr("Loading profile...")}</div>;
   }
 
   if (sessionView.kind === "error") {
@@ -142,7 +143,7 @@ export function ProfileSettings() {
       <QueryErrorState
         size="page"
         error={sessionQuery.error}
-        action="load your profile"
+        action={tr("load your profile")}
         onRetry={sessionView.retry}
         retrying={sessionView.isFetching}
       />
@@ -150,7 +151,7 @@ export function ProfileSettings() {
   }
 
   if (!sessionQuery.data) {
-    return <div className="text-sm text-destructive">Failed to load profile.</div>;
+    return <div className="text-sm text-destructive">{tr("Failed to load profile.")}</div>;
   }
 
   const currentName = name.trim() || sessionQuery.data.user.name || "User";
@@ -158,18 +159,18 @@ export function ProfileSettings() {
   const initials = deriveInitials(currentName);
   const isSavingProfile = updateMutation.isPending || uploadAvatarMutation.isPending || removeAvatarMutation.isPending;
   const uploadHint = selectedCompany
-    ? `Stored in Paperclip file storage for ${selectedCompany.name}.`
-    : "Select an organization to upload an avatar into Paperclip storage.";
+    ? tr("Stored in Paperclip file storage for {{company}}.", { company: selectedCompany.name })
+    : tr("Select an organization to upload an avatar into Paperclip storage.");
 
   return (
     <div className="min-w-0 max-w-6xl space-y-6">
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <UserRoundPen className="h-5 w-5 text-muted-foreground" />
-          <h1 className="text-lg font-semibold">Profile</h1>
+          <h1 className="text-lg font-semibold">{tr("Profile")}</h1>
         </div>
         <p className="text-sm text-muted-foreground">
-          Control how your account appears across the app.
+          {tr("Control how your account appears across the app.")}
         </p>
       </div>
 
@@ -221,7 +222,7 @@ export function ProfileSettings() {
                     disabled={!selectedCompanyId || isSavingProfile}
                   >
                     {uploadAvatarMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Camera className="size-4" />}
-                    {currentImage ? "Change photo" : "Upload photo"}
+                    {currentImage ? tr("Change photo") : tr("Upload photo")}
                   </Button>
                   {currentImage ? (
                     <Button
@@ -231,7 +232,7 @@ export function ProfileSettings() {
                       disabled={isSavingProfile}
                     >
                       {removeAvatarMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
-                      Remove
+                      {tr("Remove")}
                     </Button>
                   ) : null}
                 </div>
@@ -240,10 +241,10 @@ export function ProfileSettings() {
               <div className="min-w-0 flex-1 space-y-2 pb-1">
                 <div>
                   <h2 className="truncate text-2xl font-semibold text-foreground">{currentName}</h2>
-                  <p className="truncate text-sm text-muted-foreground">{sessionQuery.data.user.email ?? "No email"}</p>
+                  <p className="truncate text-sm text-muted-foreground">{sessionQuery.data.user.email ?? tr("No email")}</p>
                 </div>
                 <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-                  Click the avatar to upload a new image. {uploadHint}
+                  {tr("Click the avatar to upload a new image.")} {uploadHint}
                 </p>
               </div>
             </div>
@@ -258,21 +259,21 @@ export function ProfileSettings() {
           }}
         >
           <div className="min-w-0 space-y-2">
-            <Label htmlFor="profile-name">Display name</Label>
+            <Label htmlFor="profile-name">{tr("Display name")}</Label>
             <Input
               id="profile-name"
               value={name}
               onChange={(event) => setName(event.target.value)}
               maxLength={120}
-              placeholder="Display name"
+              placeholder={tr("Display name")}
             />
             <p className="text-xs text-muted-foreground">
-              Shown in the sidebar account footer and comment author surfaces.
+              {tr("Shown in the sidebar account footer and comment author surfaces.")}
             </p>
           </div>
 
           <div className="min-w-0 space-y-2">
-            <Label htmlFor="profile-email">Email</Label>
+            <Label htmlFor="profile-email">{tr("Email")}</Label>
             <Input
               id="profile-email"
               value={sessionQuery.data.user.email ?? ""}
@@ -280,14 +281,14 @@ export function ProfileSettings() {
               disabled
             />
             <p className="text-xs text-muted-foreground">
-              Email is managed by your auth session and is read-only here.
+              {tr("Email is managed by your auth session and is read-only here.")}
             </p>
           </div>
 
           <div className="md:col-span-2 flex justify-end">
             <Button type="submit" disabled={isSavingProfile || !name.trim()}>
               {updateMutation.isPending ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
-              {updateMutation.isPending ? "Saving..." : "Save profile"}
+              {updateMutation.isPending ? tr("Saving...") : tr("Save profile")}
             </Button>
           </div>
         </form>

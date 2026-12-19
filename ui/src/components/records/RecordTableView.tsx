@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import {
   memo,
   useMemo,
@@ -178,7 +179,7 @@ const RecordTableRow = memo(function RecordTableRow({
             {hasDoc ? (
               <FileText
                 className="size-3.5 shrink-0 text-muted-foreground"
-                aria-label="Has document body"
+                aria-label={tr("Has document body")}
               />
             ) : null}
             <span
@@ -195,12 +196,12 @@ const RecordTableRow = memo(function RecordTableRow({
             type="button"
             variant="outline"
             size="xs"
-            aria-label={`Open ${record.title}`}
+            aria-label={tr("Open {{v0}}", { v0: record.title })}
             onClick={() => onOpenRecord(record.id)}
             className="pointer-events-none absolute top-1/2 right-0 z-10 hidden h-6 -translate-y-1/2 gap-1 bg-background px-1.5 text-xs text-muted-foreground opacity-0 shadow-xs transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 hover:bg-accent hover:text-foreground dark:bg-background dark:hover:bg-accent sm:inline-flex"
           >
             <PanelRightOpen className="size-3" />
-            <span>Open</span>
+            <span>{tr("Open")}</span>
           </Button>
         </div>
       </td>
@@ -426,7 +427,7 @@ export function RecordTableView({
                             type="button"
                             variant="ghost"
                             size="icon-xs"
-                            aria-label={`Column menu for ${col.name}`}
+                            aria-label={tr("Column menu for {{v0}}", { v0: col.name })}
                             className="shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover/th:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
                           >
                             <MoreHorizontal className="size-3.5" />
@@ -436,20 +437,14 @@ export function RecordTableView({
                           {sortable && onSortColumn ? (
                             <>
                               <DropdownMenuItem onClick={() => onSortColumn(col.key, "asc")}>
-                                <ArrowUp className="size-3.5" />
-                                Sort ascending
-                              </DropdownMenuItem>
+                                <ArrowUp className="size-3.5" />{tr("Sort ascending")}{" "}</DropdownMenuItem>
                               <DropdownMenuItem onClick={() => onSortColumn(col.key, "desc")}>
-                                <ArrowDown className="size-3.5" />
-                                Sort descending
-                              </DropdownMenuItem>
+                                <ArrowDown className="size-3.5" />{tr("Sort descending")}{" "}</DropdownMenuItem>
                             </>
                           ) : null}
                           {onHideColumn ? (
                             <DropdownMenuItem onClick={() => onHideColumn(col)}>
-                              <EyeOff className="size-3.5" />
-                              Hide in view
-                            </DropdownMenuItem>
+                              <EyeOff className="size-3.5" />{tr("Hide in view")}{" "}</DropdownMenuItem>
                           ) : null}
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -502,7 +497,7 @@ export function RecordTableView({
                   disabled={loadingMore}
                   onClick={onLoadMore}
                 >
-                  {loadingMore ? "Loading…" : "Load more"}
+                  {loadingMore ? tr("Loading…") : tr("Load more")}
                 </Button>
               </td>
             </tr>
@@ -643,7 +638,7 @@ export function RecordFilesCell({
           type="file"
           multiple={allowMultiple}
           accept={acceptAttr}
-          aria-label={`Upload files to ${column.name} for ${record.title}`}
+          aria-label={tr("Upload files to {{v0}} for {{v1}}", { v0: column.name, v1: record.title })}
           onChange={handleFileInputChange}
           className="sr-only"
         />
@@ -659,7 +654,7 @@ export function RecordFilesCell({
                 >
                   <button
                     type="button"
-                    aria-label={`Preview ${item.filename}`}
+                    aria-label={tr("Preview {{v0}}", { v0: item.filename })}
                     onClick={() => setPreviewIndex(idx)}
                     className="inline-flex min-w-0 items-center gap-2 text-left"
                   >
@@ -695,7 +690,7 @@ export function RecordFilesCell({
                   {canRemove ? (
                     <button
                       type="button"
-                      aria-label={`Remove ${item.filename}`}
+                      aria-label={tr("Remove {{v0}}", { v0: item.filename })}
                       onClick={() =>
                         void onRemoveAttachment?.(record, column.key, item.assetId)
                       }
@@ -717,16 +712,16 @@ export function RecordFilesCell({
               variant="ghost"
               size="xs"
               disabled={uploading}
-              aria-label={`Upload file to ${column.name}`}
+              aria-label={tr("Upload file to {{v0}}", { v0: column.name })}
               onClick={openFilePicker}
               className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
             >
               <Upload className="size-3" />
-              <span>{uploading ? "Uploading…" : items.length === 0 ? "Upload file" : "Add file"}</span>
+              <span>{uploading ? tr("Uploading…") : items.length === 0 ? tr("Upload file") : tr("Add file")}</span>
             </Button>
           </div>
         ) : items.length === 0 && showEmptyPlaceholder ? (
-          <span className="text-xs text-muted-foreground/50">Empty</span>
+          <span className="text-xs text-muted-foreground/50">{tr("Empty")}</span>
         ) : null}
 
         <RecordMediaPreviewDialog
@@ -768,7 +763,7 @@ export function RecordFilesCell({
         type="file"
         multiple={allowMultiple}
         accept={acceptAttr}
-        aria-label={`Upload files to ${column.name} for ${record.title}`}
+        aria-label={tr("Upload files to {{v0}} for {{v1}}", { v0: column.name, v1: record.title })}
         onChange={handleFileInputChange}
         className="sr-only"
       />
@@ -778,15 +773,15 @@ export function RecordFilesCell({
           <button
             type="button"
             disabled={uploading}
-            aria-label={`Add file to ${column.name} for ${record.title}`}
+            aria-label={tr("Add file to {{v0}} for {{v1}}", { v0: column.name, v1: record.title })}
             onClick={openFilePicker}
             className="flex min-h-5 w-full items-center gap-1 text-left text-xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-hover/files:opacity-100 focus-visible:opacity-100"
           >
             <Plus className="size-3 shrink-0" />
-            <span>{uploading ? "Uploading…" : "Upload"}</span>
+            <span>{uploading ? tr("Uploading…") : tr("Upload")}</span>
           </button>
         ) : showEmptyPlaceholder ? (
-          <span className="text-xs text-muted-foreground/50">Empty</span>
+          <span className="text-xs text-muted-foreground/50">{tr("Empty")}</span>
         ) : null
       ) : (
         <>
@@ -797,7 +792,7 @@ export function RecordFilesCell({
             >
               <button
                 type="button"
-                aria-label={`Preview ${item.filename}`}
+                aria-label={tr("Preview {{v0}}", { v0: item.filename })}
                 onClick={(e) => {
                   e.stopPropagation();
                   setPreviewIndex(idx);
@@ -821,7 +816,7 @@ export function RecordFilesCell({
               {canRemove ? (
                 <button
                   type="button"
-                  aria-label={`Remove ${item.filename}`}
+                  aria-label={tr("Remove {{v0}}", { v0: item.filename })}
                   onClick={(e) => {
                     e.stopPropagation();
                     void onRemoveAttachment?.(record, column.key, item.assetId);
@@ -846,7 +841,7 @@ export function RecordFilesCell({
               variant="ghost"
               size="icon-xs"
               disabled={uploading}
-              aria-label={`Add file to ${column.name} for ${record.title}`}
+              aria-label={tr("Add file to {{v0}} for {{v1}}", { v0: column.name, v1: record.title })}
               onClick={(e) => {
                 e.stopPropagation();
                 openFilePicker();

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { lazy, startTransition, Suspense, useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
@@ -67,9 +68,9 @@ export function CoordinatorTaskViews() {
       </Suspense>
     );
   }
-  return <section className="coordinator-task-list" aria-label="Tasks"><Inbox
+  return <section className="coordinator-task-list" aria-label={tr("Tasks")}><Inbox
     tab={definition.inboxTab}
     surfaceLabel="Tasks"
-    toolbarContext={<div className="flex min-w-0 items-center gap-2">{views}<Button variant="outline" size="sm" onClick={() => openNewIssue()}><Plus className="size-4" />New Task</Button></div>}
+    toolbarContext={<div className="flex min-w-0 items-center gap-2">{views}<Button variant="outline" size="sm" onClick={() => openNewIssue()}><Plus className="size-4" />{tr("New Task")}</Button></div>}
   /></section>;
 }

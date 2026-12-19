@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { createContext, useContext, type ReactNode } from "react";
 import type { To } from "react-router-dom";
 import { Link } from "@/lib/router";
@@ -119,7 +120,7 @@ export function ArtifactStackTile({ identifier, title, count, updatedAt, front, 
   const compact = useContext(LayoutContext) === "compact";
   const when = updatedLabel(updatedAt, now);
   return (
-    <ArtifactTile label={`Open ${identifier} ${title}, ${countLabel(count)}`} to={to} onClick={onClick} testId="artifact-v1-stack-tile" caption={<ArtifactCaption title={title} identifier={identifier} facts={[countLabel(count), compact ? when : `Updated ${when}`]} />}>
+    <ArtifactTile label={tr("Open {{identifier}} {{title}}, {{count}}", { identifier, title, count: countLabel(count) })} to={to} onClick={onClick} testId="artifact-v1-stack-tile" caption={<ArtifactCaption title={title} identifier={identifier} facts={[countLabel(count), compact ? when : tr("Updated {{time}}", { time: when })]} />}>
       <ArtifactStack front={front} />
     </ArtifactTile>
   );
@@ -129,9 +130,9 @@ export function ArtifactStackTile({ identifier, title, count, updatedAt, front, 
 export function ArtifactSingleTile({ subject, to, onClick, now }: { subject: ArtifactSubject; to?: To; onClick?: () => void; now?: Date }) {
   const compact = useContext(LayoutContext) === "compact";
   const name = displayNameOf(subject);
-  const facts = subject.updatedAt ? [compact ? updatedLabel(subject.updatedAt, now) : `Updated ${updatedLabel(subject.updatedAt, now)}`] : [];
+  const facts = subject.updatedAt ? [compact ? updatedLabel(subject.updatedAt, now) : tr("Updated {{time}}", { time: updatedLabel(subject.updatedAt, now) })] : [];
   return (
-    <ArtifactTile label={`Open ${name}`} to={to} onClick={onClick} testId="artifact-v1-single-tile" caption={<ArtifactCaption title={name} fileName identifier={subject.taskIdentifier} facts={facts} />}>
+    <ArtifactTile label={tr("Open {{name}}", { name })} to={to} onClick={onClick} testId="artifact-v1-single-tile" caption={<ArtifactCaption title={name} fileName identifier={subject.taskIdentifier} facts={facts} />}>
       <ArtifactFront subject={subject} />
     </ArtifactTile>
   );

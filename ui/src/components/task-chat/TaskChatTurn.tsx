@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { TaskChatRunnerTimeline } from "./TaskChatRunnerTimeline";
 import { groupImageResources } from "./image-resources";
 import { useState, type ReactNode } from "react";
@@ -97,12 +98,12 @@ export function TaskChatTurn({
             status={item.summary.failed ? "failed" : "succeeded"}
             startedAtMs={null}
             statusContent={!item.historical && <span className="min-w-0 truncate text-sm text-muted-foreground">
-              {item.continuedAfterSteering && (completed ? "Continued after steering" : "Continued after steering · ")}
+              {item.continuedAfterSteering && (completed ? tr("Continued after steering") : tr("Continued after steering · "))}
               {completed ? null : item.summary.durationLabel
                 ? `${item.summary.failed ? "Stopped" : "Worked"} for ${item.summary.durationLabel}`
                 : item.summary.failed
-                  ? "Stopped"
-                  : "Worked"}
+                  ? tr("Stopped")
+                  : tr("Worked")}
             </span>}
           />
         </div> : null}
@@ -178,11 +179,11 @@ export function TaskChatTurn({
         <SummaryIcon className="h-3.5 w-3.5 shrink-0" />
       ) : null}
       <span>
-        {item.historical ? "Activity" : item.standaloneHeader && item.summary.durationLabel
+        {item.historical ? tr("Activity") : item.standaloneHeader && item.summary.durationLabel
           ? `${item.summary.failed ? "Stopped" : "Worked"} for ${item.summary.durationLabel}`
           : item.summary.failed
-            ? "Stopped"
-            : "Worked"}
+            ? tr("Stopped")
+            : tr("Worked")}
       </span>
       {!item.standaloneHeader && turnSummaryMetrics(item.summary) ? (
         // Time/tools/tokens is demoted, not deleted (PAP-502): it stays in the

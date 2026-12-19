@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { memo, useCallback, useMemo, useState, type CSSProperties } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -165,15 +166,13 @@ function AutomationSummary({
   return (
     <Card elevation="low" className="gap-4 px-5 py-4" aria-labelledby="responsibility-automation-heading" data-automation-summary="">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 id="responsibility-automation-heading" className="text-sm font-semibold text-foreground">
-          How much runs without you
-        </h3>
+        <h3 id="responsibility-automation-heading" className="text-sm font-semibold text-foreground">{tr("How much runs without you")}{" "}</h3>
         <p className="text-xs text-muted-foreground tabular-nums">
-          {total === 1 ? "1 responsibility" : `${total} responsibilities`}
+          {total === 1 ? tr("1 responsibility") : `${total} responsibilities`}
         </p>
       </div>
       <LevelBar counts={counts} />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Show responsibilities by how automated they are">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={tr("Show responsibilities by how automated they are")}>
         {RESPONSIBILITY_AUTOMATION_LEVELS.map((level) => {
           const pressed = filter.has(level);
           return (
@@ -202,14 +201,11 @@ function AutomationSummary({
         <p className="text-sm text-foreground" data-automation-sentence="">{sentence}</p>
         <p className="flex flex-wrap items-center gap-x-1 text-xs tabular-nums text-muted-foreground" data-automation-totals="">
           <span>
-            {automations === 1 ? "1 automation running" : `${automations} automations running`}
+            {automations === 1 ? tr("1 automation running") : `${automations} automations running`}
             <span aria-hidden="true"> · </span>
-            {manualTasks === 1 ? "1 manual task" : `${manualTasks} manual tasks`} in the last {read.recentDays} days
-          </span>
+            {manualTasks === 1 ? tr("1 manual task") : `${manualTasks} manual tasks`}{" "}{tr("in the last")}{" "}{read.recentDays} {tr("days")} </span>
           {filter.size > 0 ? (
-            <Button type="button" variant="link" size="xs" className="h-auto px-1 text-xs" onClick={onClear} data-automation-show-all="">
-              Show all
-            </Button>
+            <Button type="button" variant="link" size="xs" className="h-auto px-1 text-xs" onClick={onClear} data-automation-show-all="">{tr("Show all")}{" "}</Button>
           ) : null}
         </p>
       </div>
@@ -296,7 +292,7 @@ function CandidateRow({
         {offer ? (
           <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" data-candidate-offer="">
             <AutomationStartIcon kind="schedule" />
-            <span className="truncate">{agentName(offer.agentId ?? "") ?? "Your agent"} offered to repeat it: {offer.cadenceLabel}</span>
+            <span className="truncate">{agentName(offer.agentId ?? "") ?? tr("Your agent")}{" "}{tr("offered to repeat it:")}{" "}{offer.cadenceLabel}</span>
           </p>
         ) : hint ? (
           <div className="flex min-w-0 flex-col gap-0.5" data-candidate-hint={hint.trigger}>
@@ -312,7 +308,7 @@ function CandidateRow({
         ) : (
           <p className="text-xs text-muted-foreground" data-candidate-why="">
             {reason ? `${reason}. ` : null}
-            {who ? `How it could run is unclear from the title; work it out with ${who}.` : "How it could run is unclear from the title."}
+            {who ? `How it could run is unclear from the title; work it out with ${who}.` : tr("How it could run is unclear from the title.")}
           </p>
         )}
         {candidate.conversation ? (
@@ -325,7 +321,7 @@ function CandidateRow({
         ) : null}
         {error ? (
           <p role="alert" className="text-xs text-destructive">
-            {conversation.error ? "Couldn’t open the conversation." : "Couldn’t accept the offer."} {describeError(error).body}
+            {conversation.error ? tr("Couldn’t open the conversation.") : tr("Couldn’t accept the offer.")} {describeError(error).body}
           </p>
         ) : null}
       </div>
@@ -334,11 +330,9 @@ function CandidateRow({
           <>
             <Button type="button" size="xs" disabled={accept.isPending} onClick={() => accept.mutate()}>
               <Repeat aria-hidden="true" />
-              {accept.isPending ? "Accepting…" : "Accept"}
+              {accept.isPending ? tr("Accepting…") : tr("Accept")}
             </Button>
-            <Button type="button" size="xs" variant="ghost" disabled={accept.isPending} onClick={() => actions.onSetUpByHand(candidate, responsibilityId)}>
-              Change
-            </Button>
+            <Button type="button" size="xs" variant="ghost" disabled={accept.isPending} onClick={() => actions.onSetUpByHand(candidate, responsibilityId)}> {tr("Change")} </Button>
           </>
         ) : (
           <>
@@ -346,17 +340,15 @@ function CandidateRow({
               type="button"
               size="xs"
               disabled={conversation.isPending || (!candidate.conversation && !candidate.responsibleAgentId)}
-              title={!candidate.conversation && !candidate.responsibleAgentId ? "No agent can take this; set it up by hand" : undefined}
+              title={!candidate.conversation && !candidate.responsibleAgentId ? tr("No agent can take this; set it up by hand") : undefined}
               onClick={talk}
               data-automate-with-agent=""
             >
               <MessagesSquare aria-hidden="true" />
-              {conversation.isPending ? "Opening…" : conversationButtonLabel(candidate, agentName)}
+              {conversation.isPending ? tr("Opening…") : conversationButtonLabel(candidate, agentName)}
             </Button>
             <Button type="button" size="xs" variant="ghost" className="text-muted-foreground" onClick={() => actions.onSetUpByHand(candidate, responsibilityId)} data-set-up-by-hand="">
-              <Wrench aria-hidden="true" />
-              Set up by hand
-            </Button>
+              <Wrench aria-hidden="true" />{tr("Set up by hand")}{" "}</Button>
           </>
         )}
         <Button
@@ -365,7 +357,7 @@ function CandidateRow({
           variant="ghost"
           className="text-muted-foreground"
           aria-label={offer ? `No thanks to repeating ${candidate.title}` : `${candidate.title} doesn't repeat`}
-          title={offer ? "No thanks" : "Doesn't repeat"}
+          title={offer ? tr("No thanks") : tr("Doesn't repeat")}
           onClick={dismiss}
         >
           <X aria-hidden="true" />
@@ -391,7 +383,7 @@ function StandingCheckActions({ routineId, title, paused }: { routineId: string;
         className="text-muted-foreground"
         disabled={change.isPending}
         aria-label={paused ? `Resume ${title}` : `Pause ${title}`}
-        title={paused ? "Resume" : "Pause"}
+        title={paused ? tr("Resume") : tr("Pause")}
         onClick={() => change.mutate(paused ? "active" : "paused")}
       >
         {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
@@ -402,13 +394,13 @@ function StandingCheckActions({ routineId, title, paused }: { routineId: string;
         variant="ghost"
         className="text-muted-foreground"
         disabled={change.isPending}
-        aria-label={`Remove ${title}`}
-        title="Remove"
+        aria-label={tr("Remove {{v0}}", { v0: title })}
+        title={tr("Remove")}
         onClick={() => change.mutate("archived")}
       >
         <Trash2 aria-hidden="true" />
       </Button>
-      {change.error ? <span role="alert" className="sr-only">Couldn’t change it. {describeError(change.error).body}</span> : null}
+      {change.error ? <span role="alert" className="sr-only">{tr("Couldn’t change it.")}{" "}{describeError(change.error).body}</span> : null}
     </span>
   );
 }
@@ -538,22 +530,22 @@ const AutomationRow = memo(function AutomationRow({
           </p>
         </div>
 
-        <section className="flex min-w-0 flex-col gap-2" aria-label="Runs without you" data-automation-running="">
-          <h3 className="text-xs font-semibold text-muted-foreground">Runs without you</h3>
+        <section className="flex min-w-0 flex-col gap-2" aria-label={tr("Runs without you")} data-automation-running="">
+          <h3 className="text-xs font-semibold text-muted-foreground">{tr("Runs without you")}</h3>
           {running.length > 0 ? (
             <ul className="flex flex-col gap-2">
               {running.map((item) => <AutomationEntry key={item.id} item={item} agentName={agentName} now={now} />)}
               {moreRunning > 0 ? (
                 <li className="pl-5.5 text-xs text-muted-foreground">
-                  <Link to={path} className="hover:underline">and {moreRunning} more {moreRunning === 1 ? "automation" : "automations"}</Link>
+                  <Link to={path} className="hover:underline">{tr("and")} {moreRunning} {tr("more")} {moreRunning === 1 ? "automation" : "automations"}</Link>
                 </li>
               ) : null}
             </ul>
           ) : (
-            <p className="text-xs text-muted-foreground" data-automation-none-running="">Nothing runs on its own yet.</p>
+            <p className="text-xs text-muted-foreground" data-automation-none-running="">{tr("Nothing runs on its own yet.")}</p>
           )}
           {stalled.length > 0 ? (
-            <ul className="flex flex-col gap-1.5" aria-label="Not running">
+            <ul className="flex flex-col gap-1.5" aria-label={tr("Not running")}>
               {stalled.map((item) => <StalledEntry key={item.id} item={item} agentName={agentName} />)}
             </ul>
           ) : null}
@@ -562,8 +554,8 @@ const AutomationRow = memo(function AutomationRow({
         {/* Its own container: a task's actions sit beside its text only when this
             column, not the page, is wide enough; otherwise they go underneath
             so the title and the suggestion keep the full width. */}
-        <section className="@container flex min-w-0 flex-col gap-2" aria-label="Manual tasks that could be automated" data-automation-manual="">
-          <h3 className="text-xs font-semibold text-muted-foreground">Manual tasks that could be automated</h3>
+        <section className="@container flex min-w-0 flex-col gap-2" aria-label={tr("Manual tasks that could be automated")} data-automation-manual="">
+          <h3 className="text-xs font-semibold text-muted-foreground">{tr("Manual tasks that could be automated")}</h3>
           {listed.length > 0 ? (
             <ul className="flex flex-col gap-2">
               {listed.map((candidate) => (
@@ -582,19 +574,15 @@ const AutomationRow = memo(function AutomationRow({
           ) : null}
           {tasks.more > 0 && !expanded ? (
             tasks.others.length > 0 ? (
-              <Button type="button" variant="link" size="xs" className="h-auto self-start px-0 text-xs text-muted-foreground" onClick={() => setExpanded(true)} data-automation-more="">
-                and {tasks.more} more manual {tasks.more === 1 ? "task" : "tasks"}
+              <Button type="button" variant="link" size="xs" className="h-auto self-start px-0 text-xs text-muted-foreground" onClick={() => setExpanded(true)} data-automation-more=""> {tr("and")} {tasks.more}{" "}{tr("more manual")}{" "}{tasks.more === 1 ? "task" : "tasks"}
               </Button>
             ) : (
-              <Link to={path} className="text-xs text-muted-foreground hover:underline" data-automation-more="">
-                and {tasks.more} more manual {tasks.more === 1 ? "task" : "tasks"}
+              <Link to={path} className="text-xs text-muted-foreground hover:underline" data-automation-more=""> {tr("and")} {tasks.more}{" "}{tr("more manual")}{" "}{tasks.more === 1 ? "task" : "tasks"}
               </Link>
             )
           ) : null}
           {expanded && tasks.unlisted > 0 ? (
-            <Link to={path} className="text-xs text-muted-foreground hover:underline" data-automation-more="">
-              and {tasks.unlisted} more on the responsibility’s page
-            </Link>
+            <Link to={path} className="text-xs text-muted-foreground hover:underline" data-automation-more=""> {tr("and")} {tasks.unlisted}{" "}{tr("more on the responsibility’s page")}{" "}</Link>
           ) : null}
         </section>
       </div>
@@ -623,7 +611,7 @@ function AutomationAreaSection({
     <section aria-labelledby={headingId} data-board-area={areaKey} className="flex flex-col gap-3 border-t border-border pt-4">
       <BoardAreaHeader
         headingId={headingId}
-        title={group.area?.title ?? "Not in an area"}
+        title={group.area?.title ?? tr("Not in an area")}
         archived={group.area?.status === "archived"}
         ownedLabel={group.ownedLabel}
         shareLabel={group.automationShare}
@@ -647,7 +635,7 @@ function AutomationAreaSection({
 
 function AutomationSkeleton() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Loading how automated your responsibilities are">
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label={tr("Loading how automated your responsibilities are")}>
       <Skeleton className="h-44 w-full rounded-xl" />
       <div className="flex flex-col gap-3">
         {Array.from({ length: 3 }, (_, index) => (
@@ -718,13 +706,13 @@ export function DashboardAutomation({ companyId, overview, agents, agentsById, n
             <Repeat aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
             {made}
           </p>
-          <Button type="button" size="icon-xs" variant="ghost" aria-label="Dismiss" onClick={() => setMade(null)}>
+          <Button type="button" size="icon-xs" variant="ghost" aria-label={tr("Dismiss")} onClick={() => setMade(null)}>
             <X aria-hidden="true" />
           </Button>
         </div>
       ) : null}
       {active.length > 0 ? (
-        <QueryView query={query} action="load how automated your responsibilities are" loading={<AutomationSkeleton />}>
+        <QueryView query={query} action={tr("load how automated your responsibilities are")} loading={<AutomationSkeleton />}>
           {(loaded) => (
             <AutomationBody
               overview={overview}

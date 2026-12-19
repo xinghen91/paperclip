@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Archive, MoreHorizontal, Pencil, RefreshCw } from "lucide-react";
@@ -262,7 +263,7 @@ function RecentTasksList({
       label={entry.title}
       iconNode={entry.displayStatus === "monitoring" && !liveIssueIds.has(entry.id) ? <StatusIcon {...taskStatusIconProps(entry)} /> : undefined}
       trailing={entry.status === "in_review" && entry.externalConversationState === "waiting"
-        ? <span className="text-xs text-muted-foreground">Idle</span> : undefined}
+        ? <span className="text-xs text-muted-foreground">{tr("Idle")}</span> : undefined}
       className="sidebar-action-link pointer-coarse:pr-8"
       liveCount={liveIssueIds.has(entry.id) ? 1 : undefined}
     />
@@ -272,7 +273,7 @@ function RecentTasksList({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label={`More actions for ${entry.title}`}
+          aria-label={tr("More actions for {{v0}}", { v0: entry.title })}
           className="sidebar-action-menu absolute right-2 top-(--pct-50) z-10 -translate-y-(--pct-50) text-muted-foreground pointer-events-none opacity-0 transition-opacity hover:bg-sidebar-accent dark:hover:bg-sidebar-accent hover:text-foreground focus-visible:pointer-events-auto focus-visible:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:before:hidden group-hover/recent-task:pointer-events-auto group-hover/recent-task:opacity-100 group-focus-within/recent-task:pointer-events-auto group-focus-within/recent-task:opacity-100 data-[state=open]:pointer-events-auto data-[state=open]:bg-sidebar-accent data-[state=open]:text-foreground data-[state=open]:opacity-100"
         >
           <MoreHorizontal aria-hidden="true" />
@@ -287,25 +288,19 @@ function RecentTasksList({
           className={RECENT_TASK_MENU_ITEM_CLASS}
           onSelect={() => beginRename(entry)}
         >
-          <Pencil aria-hidden="true" />
-          Rename
-        </DropdownMenuItem>
+          <Pencil aria-hidden="true" /> {tr("Rename")} </DropdownMenuItem>
         <DropdownMenuItem
           className={RECENT_TASK_MENU_ITEM_CLASS}
           disabled={pendingAction !== null}
           onSelect={() => void archiveTask(entry)}
         >
-          <Archive aria-hidden="true" />
-          Archive
-        </DropdownMenuItem>
+          <Archive aria-hidden="true" /> {tr("Archive")} </DropdownMenuItem>
         <DropdownMenuItem
           className={RECENT_TASK_MENU_ITEM_CLASS}
           disabled={pendingAction !== null}
           onSelect={() => void toggleTaskPause(entry)}
         >
-          <RefreshCw aria-hidden="true" />
-          Pause/Restart
-        </DropdownMenuItem>
+          <RefreshCw aria-hidden="true" />{tr("Pause/Restart")}{" "}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   </div>
@@ -313,16 +308,14 @@ function RecentTasksList({
 
   return (
     <>
-      <SidebarSection label="Recent Tasks">
+      <SidebarSection label={tr("Recent Tasks")}>
         {entries.map(renderTaskRow)}
         {hasMore ? (
           <button
             type="button"
             onClick={loadMore}
             className="w-full px-3 py-1.5 text-left text-xs text-muted-foreground hover:text-foreground"
-          >
-            Show more
-          </button>
+          >{tr("Show more")}{" "}</button>
         ) : null}
       </SidebarSection>
 
@@ -335,12 +328,12 @@ function RecentTasksList({
         <DialogContent className="sm:max-w-md">
           <form className="grid gap-4" onSubmit={(event) => void submitRename(event)}>
             <DialogHeader>
-              <DialogTitle>Rename task</DialogTitle>
-              <DialogDescription>Choose a short, clear name for this task.</DialogDescription>
+              <DialogTitle>{tr("Rename task")}</DialogTitle>
+              <DialogDescription>{tr("Choose a short, clear name for this task.")}</DialogDescription>
             </DialogHeader>
             <Input
               autoFocus
-              aria-label="Task name"
+              aria-label={tr("Task name")}
               value={renameValue}
               disabled={pendingAction === "rename"}
               onChange={(event) => setRenameValue(event.target.value)}
@@ -351,14 +344,12 @@ function RecentTasksList({
                 variant="outline"
                 disabled={pendingAction === "rename"}
                 onClick={() => setRenameEntry(null)}
-              >
-                Cancel
-              </Button>
+              > {tr("Cancel")} </Button>
               <Button
                 type="submit"
                 disabled={pendingAction === "rename" || !renameValue.trim()}
               >
-                {pendingAction === "rename" ? "Saving..." : "Save"}
+                {pendingAction === "rename" ? tr("Saving...") : tr("Save")}
               </Button>
             </DialogFooter>
           </form>

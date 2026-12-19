@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { OnboardingCardField } from "../AdapterLoginChrome";
 import { ANALYTICS_MASK_CLASS, ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
 import {
@@ -58,7 +59,7 @@ export function ProviderApiKeyField({
   return (
     <div className="flex flex-col gap-2">
       <OnboardingCardField
-        label="API key"
+        label={tr("API key")}
         describedBy={describedBy}
         description={description}
         placeholder={placeholder}
@@ -72,9 +73,7 @@ export function ProviderApiKeyField({
       />
       {mismatchedProvider && (
         <p role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 text-xs text-muted-foreground">
-          <span>
-            That looks like {article} {mismatchedProvider.detectedLabel} API key.
-            {availableAdapterTypes && !availableAdapterTypes.has(mismatchedProvider.targetAdapterType)
+          <span>{tr("That looks like")}{" "}{article} {mismatchedProvider.detectedLabel}{" "}{tr("API key.")}{" "}{availableAdapterTypes && !availableAdapterTypes.has(mismatchedProvider.targetAdapterType)
               ? ` ${mismatchedProvider.detectedLabel} is not available on this instance.`
               : null}
           </span>
@@ -84,8 +83,7 @@ export function ProviderApiKeyField({
               disabled={disabled}
               className="font-medium text-foreground underline underline-offset-2"
               onClick={() => onSwitchProvider!(mismatchedProvider.targetAdapterType)}
-            >
-              Switch to {mismatchedProvider.detectedLabel}
+            >{tr("Switch to")}{" "}{mismatchedProvider.detectedLabel}
             </button>
           )}
         </p>
@@ -98,8 +96,7 @@ export function ProviderApiKeyField({
             target="_blank"
             rel="noreferrer noopener"
             className="font-medium text-foreground underline underline-offset-2"
-          >
-            Open {apiKeysHelp.label}
+          > {tr("Open")} {apiKeysHelp.label}
           </a>
         </p>
       )}

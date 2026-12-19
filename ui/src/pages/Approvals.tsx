@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { describeError } from "../api/errors";
 import { useEffect, useState } from "react";
@@ -85,7 +86,7 @@ export function Approvals() {
   ).length;
 
   if (!selectedCompanyId) {
-    return <p className="text-sm text-muted-foreground">Select an organization first.</p>;
+    return <p className="text-sm text-muted-foreground">{tr("Select an organization first.")}</p>;
   }
 
   // Keep loaded approvals on screen through a failed refetch; only a real
@@ -98,7 +99,7 @@ export function Approvals() {
       <QueryErrorState
         size="page"
         error={approvalsView.error}
-        action="load approvals"
+        action={tr("load approvals")}
         onRetry={approvalsView.retry}
         retrying={approvalsView.isFetching}
       />
@@ -113,7 +114,7 @@ export function Approvals() {
             value={statusFilter}
             onValueChange={(v) => navigate(`/approvals/${v}`)}
             items={[
-              { value: "pending", label: <>Pending{pendingCount > 0 && (
+              { value: "pending", label: <>{tr("Pending")}{pendingCount > 0 && (
                 <Badge variant="ghost" className={cn(
                   "ml-1.5 px-1.5 text-(length:--text-nano)",
                   uiStyle("bg-yellow-500/20 text-yellow-500", "bg-warning-surface text-warning")
@@ -133,7 +134,7 @@ export function Approvals() {
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <ShieldCheck className="h-8 w-8 text-muted-foreground/30 mb-3" />
           <p className="text-sm text-muted-foreground">
-            {statusFilter === "pending" ? "No pending approvals." : "No approvals yet."}
+            {statusFilter === "pending" ? tr("No pending approvals.") : tr("No approvals yet.")}
           </p>
         </div>
       )}

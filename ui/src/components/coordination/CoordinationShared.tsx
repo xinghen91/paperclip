@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import {
   useCallback,
   useEffect,
@@ -59,29 +60,29 @@ export function ChecklistStatusGlyph({
   className?: string;
 }) {
   if (outcome === "met") {
-    return <StatusGlyph status="done" size="md" className={className} title="Met" />;
+    return <StatusGlyph status="done" size="md" className={className} title={tr("Met")} />;
   }
   if (outcome === "waived" || outcome === "not_applicable") {
-    return <StatusGlyph status="cancelled" size="md" className={className} title="Skipped or waived" />;
+    return <StatusGlyph status="cancelled" size="md" className={className} title={tr("Skipped or waived")} />;
   }
   if (reviewPhase === "stale" || reviewPhase === "changes_requested") {
-    return <StatusGlyph status="blocked" size="md" className={className} title="Needs revision or re-approval" />;
+    return <StatusGlyph status="blocked" size="md" className={className} title={tr("Needs revision or re-approval")} />;
   }
   if (reviewPhase === "pending_review") {
     return (
       <Clock
         size={16}
         role="img"
-        aria-label="Waiting on review"
+        aria-label={tr("Waiting on review")}
         className={cn("inline-block shrink-0 align-middle", className)}
         style={{ color: "var(--status-task-icon-todo)" }}
       />
     );
   }
   if (hasActiveTask) {
-    return <StatusGlyph status="in_progress" size="md" className={className} title="Task in progress" />;
+    return <StatusGlyph status="in_progress" size="md" className={className} title={tr("Task in progress")} />;
   }
-  return <StatusGlyph status="in_review" size="md" className={className} title="Pending" />;
+  return <StatusGlyph status="in_review" size="md" className={className} title={tr("Pending")} />;
 }
 
 function stageToneStatus(tone: NonNullable<Extract<CoordinationRuleSegment, { kind: "stage" }>["tone"]>): string {
@@ -324,7 +325,7 @@ export function AskPrimaryAgentInput({
           disabled={!text.trim() || !targetAgent || sendMutation.isPending}
         >
           <Send className="h-3 w-3" />
-          <span>{sendMutation.isPending ? "Sending…" : `Send to ${agentName}`}</span>
+          <span>{sendMutation.isPending ? tr("Sending…") : `Send to ${agentName}`}</span>
         </Button>
       </form>
       {sendMutation.error ? (
@@ -405,9 +406,7 @@ export function CoordinationMarkdownSection({
             setDraft(value);
             onEditingChange(false);
           }}
-        >
-          Cancel
-        </Button>
+        > {tr("Cancel")} </Button>
         <Button
           type="button"
           size="xs"
@@ -416,7 +415,7 @@ export function CoordinationMarkdownSection({
             void Promise.resolve(onSave(draft)).then(() => onEditingChange(false));
           }}
         >
-          {saving ? "Saving…" : saveLabel}
+          {saving ? tr("Saving…") : saveLabel}
         </Button>
       </div>
     </div>
@@ -587,7 +586,7 @@ export function ResizableSlideOverDrawer({
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize drawer"
+          aria-label={tr("Resize drawer")}
           aria-valuemin={minDrawerWidth}
           aria-valuemax={Math.max(minDrawerWidth, viewportWidth - viewportMargin)}
           aria-valuenow={displayedWidth}
@@ -623,7 +622,7 @@ export function ResizableSlideOverDrawer({
                 className="h-7 gap-1 px-2 text-muted-foreground"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>{backLabel ?? "Back"}</span>
+                <span>{backLabel ?? tr("Back")}</span>
               </Button>
             ) : null}
             <div className="min-w-0 truncate text-xs text-muted-foreground">{headerLabel}</div>
@@ -657,8 +656,8 @@ export function ResizableSlideOverDrawer({
               type="button"
               variant="ghost"
               size="icon-xs"
-              aria-label="Close drawer"
-              title="Close"
+              aria-label={tr("Close drawer")}
+              title={tr("Close")}
               onClick={() => onOpenChange(false)}
             >
               <X className="h-3.5 w-3.5" />

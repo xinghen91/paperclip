@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink } from "@/lib/router";
 import { useSidebar } from "@/context/SidebarContext";
@@ -421,7 +422,7 @@ export function SidebarConnectApps({
             )
           }
         >
-          <span className="min-w-0 truncate">Connect apps</span>
+          <span className="min-w-0 truncate">{tr("Connect apps")}</span>
           <span
             ref={stackRef}
             className="sidebar-connect-apps-stack"

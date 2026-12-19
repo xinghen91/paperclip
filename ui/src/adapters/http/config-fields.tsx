@@ -7,6 +7,7 @@ import {
   help,
 } from "../../components/agent-config-primitives";
 
+import { tr } from "@/i18n";
 const inputClass =
   `w-full rounded-md border ${uiStyle("border-border px-2.5 py-1.5 bg-transparent outline-none text-sm font-mono placeholder:text-muted-foreground/40", "field-outline px-2.5 py-1.5 bg-transparent text-sm font-mono")}`;
 
@@ -20,7 +21,7 @@ export function HttpConfigFields({
   mark,
 }: AdapterConfigFieldsProps) {
   return configFieldsForSection(section, (
-    <Field label="Webhook URL" hint={help.webhookUrl}>
+    <Field label={tr("Webhook URL")} hint={help.webhookUrl}>
       <DraftInput
         value={
           isCreate

@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { InlineBanner } from "@/components/InlineBanner";
 import { ConnectionChoiceList } from "../ConnectionChoiceList";
 
+import { tr } from "@/i18n";
 /** Shared presentation for account reuse, including the requested external app. */
 export function RemoteMcpAccountChoice({
   providerName,
@@ -30,18 +31,11 @@ export function RemoteMcpAccountChoice({
             ? `Connect ${upstreamServiceName} through ${providerName}`
             : `Connect ${providerName}`}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Use an existing connection or connect a new account. Existing access
-          stays unchanged.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{tr("Use an existing connection or connect a new account. Existing access stays unchanged.")}{" "}</p>
       </div>
       {upstreamServiceName && (
         <InlineBanner compact>
-          {providerName} is an external service that handles the connection and
-          requests to {upstreamServiceName}. Reusing this account does not yet
-          verify app access; the agent will check it and guide any additional
-          authorization.
-        </InlineBanner>
+          {providerName}{" "}{tr("is an external service that handles the connection and requests to")}{" "}{upstreamServiceName}{tr(". Reusing this account does not yet verify app access; the agent will check it and guide any additional authorization.")}{" "}</InlineBanner>
       )}
       <ConnectionChoiceList
         choices={connections.map((connection) => ({
@@ -61,12 +55,8 @@ export function RemoteMcpAccountChoice({
           variant="ghost"
           disabled={Boolean(pendingId)}
           onClick={onCancel}
-        >
-          Cancel
-        </Button>
-        <Button disabled={Boolean(pendingId)} onClick={onConnectNew}>
-          Connect new
-        </Button>
+        > {tr("Cancel")} </Button>
+        <Button disabled={Boolean(pendingId)} onClick={onConnectNew}>{tr("Connect new")}{" "}</Button>
       </div>
     </div>
   );

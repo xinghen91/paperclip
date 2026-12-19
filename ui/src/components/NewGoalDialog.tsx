@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { uiRefresh } from "@/lib/ui-refresh";
 import { useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -130,14 +131,14 @@ export function NewGoalDialog() {
               </span>
             )}
             <span className="text-muted-foreground/60">&rsaquo;</span>
-            <span>{newGoalDefaults.parentId ? "New sub-goal" : "New goal"}</span>
+            <span>{newGoalDefaults.parentId ? tr("New sub-goal") : tr("New goal")}</span>
           </div>
           <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="icon-xs"
               className="text-muted-foreground"
-              aria-label={uiRefresh ? (expanded ? "Restore dialog" : "Expand dialog") : undefined}
+              aria-label={uiRefresh ? (expanded ? tr("Restore dialog") : tr("Expand dialog")) : undefined}
               onClick={() => setExpanded(!expanded)}
             >
               {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -146,7 +147,7 @@ export function NewGoalDialog() {
               variant="ghost"
               size="icon-xs"
               className="text-muted-foreground"
-              aria-label={uiRefresh ? "Close" : undefined}
+              aria-label={uiRefresh ? tr("Close") : undefined}
               onClick={() => { reset(); closeNewGoal(); }}
             >
               {uiRefresh ? <X className="h-3.5 w-3.5" /> : <span className="text-lg leading-none">&times;</span>}
@@ -158,7 +159,7 @@ export function NewGoalDialog() {
         <div className="px-4 pt-4 pb-2 shrink-0">
           <input
             className="w-full text-lg font-semibold bg-transparent outline-none placeholder:text-muted-foreground/50"
-            placeholder="Goal title"
+            placeholder={tr("Goal title")}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => {
@@ -177,7 +178,7 @@ export function NewGoalDialog() {
             ref={descriptionEditorRef}
             value={description}
             onChange={setDescription}
-            placeholder="Add description..."
+            placeholder={tr("Add description...")}
             bordered={false}
             contentClassName={cn("text-sm text-muted-foreground", expanded ? "min-h-(--sz-220px)" : "min-h-(--sz-120px)")}
             imageUploadHandler={async (file) => {
@@ -241,7 +242,7 @@ export function NewGoalDialog() {
             <PopoverTrigger asChild>
               <button className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-accent/50 transition-colors">
                 <Target className="h-3 w-3 text-muted-foreground" />
-                {currentParent ? currentParent.title : "Parent goal"}
+                {currentParent ? currentParent.title : tr("Parent goal")}
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-48 p-1" align="start">
@@ -251,9 +252,7 @@ export function NewGoalDialog() {
                   !appliedParentId && "bg-accent"
                 )}
                 onClick={() => { setParentId(""); setParentOpen(false); }}
-              >
-                No parent
-              </button>
+              >{tr("No parent")}{" "}</button>
               {(goals ?? []).map((g) => (
                 <button
                   key={g.id}
@@ -277,7 +276,7 @@ export function NewGoalDialog() {
             disabled={!title.trim() || createGoal.isPending}
             onClick={handleSubmit}
           >
-            {createGoal.isPending ? "Creating…" : newGoalDefaults.parentId ? "Create sub-goal" : "Create goal"}
+            {createGoal.isPending ? tr("Creating…") : newGoalDefaults.parentId ? tr("Create sub-goal") : tr("Create goal")}
           </Button>
         </div>
       </DialogContent>

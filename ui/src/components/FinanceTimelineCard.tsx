@@ -10,6 +10,7 @@ import {
   providerDisplayName,
 } from "@/lib/utils";
 
+import { tr } from "@/i18n";
 interface FinanceTimelineCardProps {
   rows: FinanceEvent[];
   emptyMessage?: string;
@@ -22,8 +23,8 @@ export function FinanceTimelineCard({
   return (
     <Card>
       <CardHeader className="px-4 pt-4 pb-1">
-        <CardTitle className="text-base">Recent financial events</CardTitle>
-        <CardDescription>Provider charges, subscriptions, fees, and credits. Reported separately from run-cost estimates.</CardDescription>
+        <CardTitle className="text-base">{tr("Recent financial events")}</CardTitle>
+        <CardDescription>{tr("Provider charges, subscriptions, fees, and credits. Reported separately from run-cost estimates.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3 px-4 pb-4 pt-3">
         {rows.length === 0 ? (
@@ -51,16 +52,16 @@ export function FinanceTimelineCard({
                   {(row.description || row.externalInvoiceId || row.region || row.pricingTier) && (
                     <div className="space-y-1 text-xs text-muted-foreground">
                       {row.description ? <div>{row.description}</div> : null}
-                      {row.externalInvoiceId ? <div>invoice {row.externalInvoiceId}</div> : null}
-                      {row.region ? <div>region {row.region}</div> : null}
-                      {row.pricingTier ? <div>tier {row.pricingTier}</div> : null}
+                      {row.externalInvoiceId ? <div>{tr("invoice")} {row.externalInvoiceId}</div> : null}
+                      {row.region ? <div>{tr("region")} {row.region}</div> : null}
+                      {row.pricingTier ? <div>{tr("tier")} {row.pricingTier}</div> : null}
                     </div>
                   )}
                 </div>
                 <div className="text-right tabular-nums">
                   <div className="text-sm font-semibold">{formatCents(row.amountCents, row.currency)}</div>
                   <div className="text-xs text-muted-foreground">{row.currency}</div>
-                  {row.estimated ? <div className={`text-(length:--text-micro) uppercase tracking-(--tracking-eyebrow) ${uiStyle("text-amber-600", "text-warning")}`}>estimated</div> : null}
+                  {row.estimated ? <div className={`text-(length:--text-micro) uppercase tracking-(--tracking-eyebrow) ${uiStyle("text-amber-600", "text-warning")}`}>{tr("estimated")}</div> : null}
                 </div>
               </div>
             </div>
