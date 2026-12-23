@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AGENT_DETAIL_NAVIGATION,
+  agentCompanyRouteMismatch,
   agentDetailHref,
   agentDetailViewLabel,
   agentLegacyAuditSection,
@@ -62,5 +63,14 @@ describe("agent detail navigation", () => {
     expect(agentLegacyAuditSection("budget")).toBe("budgets");
     expect(agentScopedAuditHref("agent-1", "activity")).toBe("/activity?mode=agents&agentId=agent-1");
     expect(agentScopedAuditHref("agent-1", "costs")).toBe("/activity/costs?agentId=agent-1");
+  });
+
+  it("flags an agent URL whose company prefix does not match the agent's company", () => {
+    expect(agentCompanyRouteMismatch("CMP", "XIN")).toBe("CMP");
+    expect(agentCompanyRouteMismatch("cmp", "XIN")).toBe("CMP");
+    expect(agentCompanyRouteMismatch("CMP", null)).toBe("CMP");
+    expect(agentCompanyRouteMismatch("CMP", "CMP")).toBeNull();
+    expect(agentCompanyRouteMismatch("CMP", "cmp")).toBeNull();
+    expect(agentCompanyRouteMismatch(null, "XIN")).toBeNull();
   });
 });

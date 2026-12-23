@@ -186,9 +186,16 @@ vi.mock("@/context/DialogContext", () => ({
   useDialogActions: () => ({ openNewIssue: vi.fn() }),
 }));
 
+let mockIsMobile = false;
+const mockSetSidebarOpen = vi.fn();
 vi.mock("@/context/SidebarContext", () => ({
-  useSidebar: () => ({ isMobile: false, setSidebarOpen: vi.fn() }),
+  useSidebar: () => ({ isMobile: mockIsMobile, setSidebarOpen: mockSetSidebarOpen }),
 }));
+
+const mockSlotOutlet = vi.fn();
+const mockLauncherOutlet = vi.fn();
+vi.mock("@/plugins/slots", () => ({ PluginSlotOutlet: (props: Record<string, unknown>) => mockSlotOutlet(props) }));
+vi.mock("@/plugins/launchers", () => ({ PluginLauncherOutlet: (props: Record<string, unknown>) => mockLauncherOutlet(props) }));
 
 let mockSessionIsSuccess = true;
 const mockUseRecentTasksCalls: Array<{ companyId: string | null | undefined; userId: string | null | undefined }> = [];
@@ -254,6 +261,11 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
     container = document.createElement("div");
     document.body.appendChild(container);
     localStorage.clear();
+    mockIsMobile = false;
+    mockSlotOutlet.mockReset();
+    mockLauncherOutlet.mockReset();
+    mockSlotOutlet.mockReturnValue(<div data-testid="plugin-slot-outlet" />);
+    mockLauncherOutlet.mockReturnValue(null);
   });
 
   afterEach(() => {
@@ -265,6 +277,8 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
     document.body.innerHTML = "";
     localStorage.clear();
     vi.clearAllMocks();
+    mockSlotOutlet.mockReset();
+    mockLauncherOutlet.mockReset();
   });
 
   function renderSidebar(
@@ -293,7 +307,7 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
   }
 
   function recentsText() {
-    return container.querySelector('[role="region"][aria-label="Recents"]')?.textContent ?? "";
+    return container.querySelector('[role="region"][aria-label="最近"]')?.textContent ?? "";
   }
 
   it("omits pinned agents, tasks, and projects from Recents and updates when pinning or unpinning", () => {
@@ -309,12 +323,12 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
 
     renderSidebar("/PAP/projects/alpha");
 
-    expect(container.querySelector('button[aria-label="Unpin Codie"]')).toBeTruthy();
-    expect(container.querySelector('button[aria-label="Unpin Mayer"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="取消固定 Codie"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="取消固定 Mayer"]')).toBeTruthy();
     expect(
-      container.querySelector('button[aria-label="Unpin Set up hourly pull request follow-ups"]'),
+      container.querySelector('button[aria-label="取消固定 Set up hourly pull request follow-ups"]'),
     ).toBeTruthy();
-    expect(container.querySelector('button[aria-label="Unpin Alpha Project"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="取消固定 Alpha Project"]')).toBeTruthy();
 
     const recentsBefore = recentsText();
     expect(recentsBefore).not.toContain("Codie");
@@ -324,17 +338,17 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
     expect(recentsBefore).toContain("Speko");
     expect(recentsBefore).toContain("Investigate and fix failed tests");
 
-    const unpinCodie = container.querySelector<HTMLButtonElement>('button[aria-label="Unpin Codie"]')!;
+    const unpinCodie = container.querySelector<HTMLButtonElement>('button[aria-label="取消固定 Codie"]')!;
     act(() => {
       unpinCodie.click();
     });
     expect(recentsText()).toContain("Codie");
 
-    const pinSpeko = container.querySelector<HTMLButtonElement>('button[aria-label="Pin Speko"]')!;
+    const pinSpeko = container.querySelector<HTMLButtonElement>('button[aria-label="固定 Speko"]')!;
     act(() => {
       pinSpeko.click();
     });
-    expect(container.querySelector('button[aria-label="Unpin Speko"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="取消固定 Speko"]')).toBeTruthy();
     expect(recentsText()).not.toContain("Speko");
   });
 
@@ -352,7 +366,7 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
 
     renderSidebar("/PAP/issues");
 
-    expect(container.querySelector('[role="region"][aria-label="Recents"]')).toBeNull();
+    expect(container.querySelector('[role="region"][aria-label="最近"]')).toBeNull();
   });
 
   it("hides Databases from More and Pinned navigation when enableRecords is disabled", () => {
@@ -373,12 +387,72 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
     expect(databasesLink?.textContent).toContain("数据库");
     expect(container.querySelector('a[href="/PAP/search"]')).toBeNull();
 
-    const pinDatabases = container.querySelector<HTMLButtonElement>('button[aria-label="将 数据库 固定到侧边栏"]')!;
+    const pinDatabases = container.querySelector<HTMLButtonElement>('button[aria-label="固定 数据库"]')!;
     act(() => {
       pinDatabases.click();
     });
 
     expect(container.querySelector('button[aria-label="取消固定 数据库"]')).toBeTruthy();
+  });
+
+  it("renders plugins in the desktop sidebar with the current company context", () => {
+    renderSidebar("/PAP/issues");
+
+    expect(container.querySelectorAll('[data-testid="plugin-slot-outlet"]')).toHaveLength(1);
+    expect(mockSlotOutlet).toHaveBeenCalledTimes(1);
+    expect(mockSlotOutlet.mock.calls[0]?.[0]).toEqual(expect.objectContaining({
+      slotTypes: ["sidebar"],
+      context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+      className: "design-sidebar-plugin-slot",
+      itemClassName: "design-sidebar-plugin-item",
+      missingBehavior: "placeholder",
+    }));
+
+    expect(mockLauncherOutlet).toHaveBeenCalledTimes(1);
+    expect(mockLauncherOutlet.mock.calls[0]?.[0]).toEqual(expect.objectContaining({
+      placementZones: ["sidebar"],
+      context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+      className: "design-sidebar-plugin-slot",
+      itemClassName: "design-sidebar-plugin-item",
+    }));
+  });
+
+  it("renders the demo guide destination in the workspace navigation", () => {
+    renderSidebar("/PAP/issues", { enableRecords: true });
+
+    const demoGuideLink = container.querySelector<HTMLAnchorElement>('a[href="/PAP/demo-guide"]');
+    expect(demoGuideLink?.textContent).toContain("演示指引");
+  });
+
+  it("renders plugins inside the mobile More menu", () => {
+    mockIsMobile = true;
+    renderSidebar("/PAP/issues");
+
+    expect(container.querySelector('[data-testid="plugin-slot-outlet"]')).toBeNull();
+    expect(mockSlotOutlet).not.toHaveBeenCalled();
+
+    const moreButton = container.querySelector<HTMLButtonElement>('button[aria-label="更多工作区页面"]');
+    expect(moreButton).toBeTruthy();
+    act(() => {
+      moreButton!.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0, ctrlKey: false }));
+      moreButton!.click();
+    });
+
+    expect(mockSlotOutlet).toHaveBeenCalledTimes(1);
+    expect(mockSlotOutlet.mock.calls[0]?.[0]).toEqual(expect.objectContaining({
+      slotTypes: ["sidebar"],
+      context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+      className: "design-sidebar-plugin-slot",
+      itemClassName: "design-sidebar-plugin-item",
+      missingBehavior: "placeholder",
+    }));
+    expect(mockLauncherOutlet).toHaveBeenCalledTimes(1);
+    expect(mockLauncherOutlet.mock.calls[0]?.[0]).toEqual(expect.objectContaining({
+      placementZones: ["sidebar"],
+      context: { companyId: COMPANY_ID, companyPrefix: "PAP" },
+      className: "design-sidebar-plugin-slot",
+      itemClassName: "design-sidebar-plugin-item",
+    }));
   });
 
   it("defers useRecentTasks until session settles to avoid duplicate __local_board__ fetches", () => {

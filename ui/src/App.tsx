@@ -80,6 +80,7 @@ const ResponsibleUserDenialUxLab = lazy(() => import("./pages/ResponsibleUserDen
 const CrossIssueCollaborationUxLab = lazy(() => import("./pages/CrossIssueCollaborationUxLab").then((module) => ({ default: module.CrossIssueCollaborationUxLab })));
 const Agents = lazy(() => import("./pages/Agents").then((module) => ({ default: module.Agents })));
 const Dashboard = lazy(() => import("./pages/Dashboard").then((module) => ({ default: module.Dashboard })));
+const DemoGuide = lazy(() => import("./pages/DemoGuide").then((module) => ({ default: module.DemoGuide })));
 const Responsibilities = lazy(() => import("./pages/Responsibilities").then((module) => ({ default: module.Responsibilities })));
 const ResponsibilityDetail = lazy(() => import("./pages/ResponsibilityDetail").then((module) => ({ default: module.ResponsibilityDetail })));
 const DashboardLive = lazy(() => import("./pages/DashboardLive").then((module) => ({ default: module.DashboardLive })));
@@ -168,6 +169,7 @@ function boardRoutes(streamlinedUiEnabled: boolean, combinedInboxTasksEnabled: b
     <>
       <Route index element={<CompanyHomeRedirect />} />
       <Route path="dashboard" element={<Dashboard />} />
+      <Route path="demo-guide" element={<DemoGuide />} />
       {/* Areas of responsibility (experimental): home when the flag is on. */}
       <Route element={<ResponsibilitiesGate />}>
         <Route path="responsibilities" element={<Responsibilities />} />
@@ -328,6 +330,7 @@ function boardRoutes(streamlinedUiEnabled: boolean, combinedInboxTasksEnabled: b
       <Route path="projects/:projectId/workspaces" element={<ProjectDetail />} />
       <Route path="projects/:projectId/configuration" element={<ProjectDetail />} />
       <Route path="projects/:projectId/budget" element={<ProjectDetail />} />
+      <Route path="projects/:projectId/plugin-operations" element={<ProjectDetail />} />
       <Route element={<IsolatedWorkspacesRouteGate />}>
         <Route path="workspaces" element={<Workspaces />} />
       </Route>
@@ -949,8 +952,11 @@ export function App() {
           <Route path="projects/:projectId/workspaces" element={<UnprefixedBoardRedirect />} />
           <Route path="projects/:projectId/workspaces/:workspaceId" element={<UnprefixedBoardRedirect />} />
           <Route path="projects/:projectId/configuration" element={<UnprefixedBoardRedirect />} />
+          <Route path="projects/:projectId/budget" element={<UnprefixedBoardRedirect />} />
+          <Route path="projects/:projectId/plugin-operations" element={<UnprefixedBoardRedirect />} />
           <Route path="workspaces" element={<UnprefixedBoardRedirect />} />
           <Route path="dashboard" element={<UnprefixedBoardRedirect />} />
+          <Route path="demo-guide" element={<UnprefixedBoardRedirect />} />
           <Route path="apps" element={<UnprefixedBoardRedirect />} />
           <Route path="apps/connect" element={<UnprefixedBoardRedirect />} />
           <Route path="chats" element={<UnprefixedBoardRedirect />} />

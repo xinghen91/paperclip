@@ -8,6 +8,7 @@ import { useWarmTaskDetailCode } from "@/hooks/useWarmTaskDetailCode";
 import { topRenderedNavEntryTargets, usePreloadTaskChats } from "../hooks/usePreloadTaskChats";
 import { IssueRowDetailsNotice } from "./IssueRowDetailsNotice";
 import { useShowAgentCreatedTasks } from "../hooks/useShowAgentCreatedTasks";
+import { useBusinessBoardEnabled } from "../hooks/useBusinessBoardEnabled";
 import { useIssueHierarchyContext } from "../hooks/useIssueHierarchyContext";
 import { includeIssueHierarchyContext } from "../lib/issue-hierarchy-context";
 import { AgentIdentity } from "@/components/AgentIdentity";
@@ -101,8 +102,11 @@ import {
   KANBAN_COLD_STATUSES,
   KANBAN_COLUMN_DEFAULT_PAGE_SIZE,
   KANBAN_COLUMN_PAGE_SIZE_OPTIONS,
+  KANBAN_GROUP_BY_VALUES,
+  type KanbanGroupBy,
   type KanbanColumnPageSize,
 } from "./KanbanBoard";
+import { companyGoalsQuery } from "../lib/company-goals-query";
 import { buildIssueTree, countDescendants } from "../lib/issue-tree";
 import { getInboxKeyboardSelectionIndex } from "../lib/inbox";
 import { hasBlockingShortcutDialog, isKeyboardShortcutTextInputTarget } from "../lib/keyboardShortcuts";
@@ -155,6 +159,21 @@ function findIssuesScrollContainer(element: HTMLElement | null): HTMLElement | n
 const boardIssueStatuses = [...ISSUE_STATUSES, "monitoring"] as const;
 const EMPTY_ISSUE_LIST: Issue[] = [];
 const EMPTY_EXECUTION_WORKSPACES: import("@paperclipai/shared").ExecutionWorkspaceSummary[] = [];
+const EMPTY_GOALS: import("@paperclipai/shared").Goal[] = [];
+
+const BOARD_GROUP_BY_OPTIONS: ReadonlyArray<{ value: BoardGroupBy; label: string }> = [
+  { value: "business", label: tr("Business goal") },
+  { value: "status", label: tr("Status") },
+  { value: "assignee", label: tr("Responsible") },
+  { value: "project", label: tr("Project") },
+];
+
+const boardGroupByLabels: Record<BoardGroupBy, string> = {
+  business: tr("Business"),
+  status: tr("Status"),
+  assignee: tr("Responsible"),
+  project: tr("Project"),
+};
 const issueStatusLabels: Record<IssueDisplayStatus, string> = {
   backlog: "Backlog",
   todo: "Todo",
@@ -172,6 +191,7 @@ export type { IssueSortField } from "../lib/issue-sort";
 export type BoardCardDensity = "auto" | "compact" | "comfortable";
 export type BoardColdLaneMode = "auto" | "collapsed" | "expanded";
 export type BoardColumnPageSize = KanbanColumnPageSize;
+export type BoardGroupBy = KanbanGroupBy;
 
 export type IssueViewState = IssueFilterState & {
   sortField: IssueSortField;
@@ -185,6 +205,7 @@ export type IssueViewState = IssueFilterState & {
   boardCardDensity: BoardCardDensity;
   boardColdLaneMode: BoardColdLaneMode;
   boardColumnPageSize: BoardColumnPageSize;
+  boardGroupBy: BoardGroupBy;
 };
 
 const defaultViewState: IssueViewState = {
@@ -200,6 +221,7 @@ const defaultViewState: IssueViewState = {
   boardCardDensity: "auto",
   boardColdLaneMode: "expanded",
   boardColumnPageSize: KANBAN_COLUMN_DEFAULT_PAGE_SIZE,
+  boardGroupBy: "status",
 };
 
 function normalizeBoardCardDensity(value: unknown): BoardCardDensity {
@@ -214,6 +236,12 @@ function normalizeBoardColumnPageSize(value: unknown): BoardColumnPageSize {
   return KANBAN_COLUMN_PAGE_SIZE_OPTIONS.includes(value as BoardColumnPageSize)
     ? value as BoardColumnPageSize
     : KANBAN_COLUMN_DEFAULT_PAGE_SIZE;
+}
+
+function normalizeBoardGroupBy(value: unknown): BoardGroupBy {
+  return KANBAN_GROUP_BY_VALUES.includes(value as BoardGroupBy)
+    ? value as BoardGroupBy
+    : "status";
 }
 
 function normalizeIssueViewState(value: unknown): IssueViewState {
@@ -244,6 +272,7 @@ function normalizeIssueViewState(value: unknown): IssueViewState {
     boardCardDensity: normalizeBoardCardDensity(parsed.boardCardDensity),
     boardColdLaneMode: normalizeBoardColdLaneMode(parsed.boardColdLaneMode),
     boardColumnPageSize: normalizeBoardColumnPageSize(parsed.boardColumnPageSize),
+    boardGroupBy: normalizeBoardGroupBy(parsed.boardGroupBy),
   };
 }
 
@@ -844,6 +873,11 @@ function StreamlinedIssuesList({
     onUpdatedBeforeChange?.(updatedBefore);
   }, [onUpdatedBeforeChange, updatedBefore]);
   const showAgentCreatedTasks = useShowAgentCreatedTasks(selectedCompanyId, viewStateKey);
+  const businessBoardEnabled = useBusinessBoardEnabled(selectedCompanyId ?? null, viewStateKey);
+  // A business-domain board is a complete map of the company's work, so it
+  // always includes agent-scoped and routine execution tasks. The explicit
+  // visibility filter still governs every other layout.
+  const agentCreatedVisibilityFilter = enableAgentCreatedVisibilityFilter && !businessBoardEnabled;
   useEffect(() => {
     if (!enableAgentCreatedVisibilityFilter) return;
     setViewState((previous) => previous.showAgentCreatedTasks === showAgentCreatedTasks
@@ -956,7 +990,10 @@ function StreamlinedIssuesList({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [issues]);
 
-  const creationRequestFilters = issueCreationRequestFilters(viewState, enableAgentCreatedVisibilityFilter);
+  const creationRequestFilters = issueCreationRequestFilters(
+    businessBoardEnabled ? { ...viewState, showAgentCreatedTasks: true } : viewState,
+    enableAgentCreatedVisibilityFilter,
+  );
   const { data: searchedIssues = EMPTY_ISSUE_LIST } = useQuery({
     queryKey: [
       ...queryKeys.issues.search(selectedCompanyId!, normalizedIssueSearch, projectId),
@@ -1276,6 +1313,10 @@ function StreamlinedIssuesList({
     ...companyLabelsQuery(selectedCompanyId!),
     enabled: !!selectedCompanyId,
   });
+  const { data: goals = EMPTY_GOALS } = useQuery({
+    ...companyGoalsQuery(selectedCompanyId!),
+    enabled: !!selectedCompanyId && viewState.viewMode === "board" && viewState.boardGroupBy === "business",
+  });
   const labelCatalogById = useMemo(
     () => new Map((labels ?? []).map((label) => [label.id, label])),
     [labels],
@@ -1297,7 +1338,7 @@ function StreamlinedIssuesList({
       searchScopedIssues,
       viewState,
       currentUserId,
-      enableAgentCreatedVisibilityFilter,
+      agentCreatedVisibilityFilter,
       liveIssueIds,
       issueFilterContext,
       updatedFilterNow,
@@ -1317,7 +1358,7 @@ function StreamlinedIssuesList({
     searchScopedIssues,
     viewState,
     currentUserId,
-    enableAgentCreatedVisibilityFilter,
+    agentCreatedVisibilityFilter,
     liveIssueIds,
     issueFilterContext,
     updatedFilterNow,
@@ -1373,7 +1414,7 @@ function StreamlinedIssuesList({
     };
   }, [checklistAffordanceEnabled, filtered, issueById, viewState.nestingEnabled]);
 
-  const activeFilterCount = countActiveIssueFilters(viewState, enableAgentCreatedVisibilityFilter);
+  const activeFilterCount = countActiveIssueFilters(viewState, agentCreatedVisibilityFilter);
   const boardHighVolume = viewState.viewMode === "board" && filtered.length > KANBAN_BOARD_HIGH_VOLUME_THRESHOLD;
   const boardCompactCards =
     viewState.boardCardDensity === "compact"
@@ -1856,6 +1897,35 @@ function StreamlinedIssuesList({
     openNewIssue(newIssueDefaults(group));
   }, [newIssueDefaults, openNewIssue]);
 
+  // Board columns grouped by business dimension: creating a card from a column
+  // pre-fills that column's key so it lands in the right lane.
+  const createIssueInBoardGroup = useCallback((group: { key: string; label: string }) => {
+    const defaults: Record<string, unknown> = { ...(baseCreateIssueDefaults ?? {}) };
+    if (projectId && defaults.projectId === undefined) defaults.projectId = projectId;
+    if (viewState.boardGroupBy === "business" && group.key !== "__unlinked_goal__") {
+      defaults.goalId = group.key;
+      const goal = goals.find((candidate) => candidate.id === group.key);
+      if (goal) defaults.title = goal.title;
+    } else if (viewState.boardGroupBy === "assignee" && group.key !== "__unassigned__") {
+      defaults.assigneeAgentId = group.key;
+    } else if (viewState.boardGroupBy === "project" && group.key !== "__no_project__") {
+      defaults.projectId = group.key;
+    }
+    openNewIssue(defaults);
+  }, [baseCreateIssueDefaults, projectId, openNewIssue, viewState.boardGroupBy, goals]);
+
+  // Dropping a card in another business column reclassifies it.
+  const moveIssueToBoardGroup = useCallback((issue: Issue, groupKey: string) => {
+    if (viewState.boardGroupBy === "business") {
+      if (groupKey === "__unlinked_goal__") return;
+      onUpdateIssue(issue.id, { goalId: groupKey });
+    } else if (viewState.boardGroupBy === "assignee") {
+      onUpdateIssue(issue.id, { assigneeAgentId: groupKey });
+    } else if (viewState.boardGroupBy === "project") {
+      onUpdateIssue(issue.id, { projectId: groupKey });
+    }
+  }, [onUpdateIssue, viewState.boardGroupBy]);
+
   const filterToWorkspace = useCallback((workspaceId: string) => {
     updateView({ workspaces: [workspaceId] });
   }, [updateView]);
@@ -1969,6 +2039,45 @@ function StreamlinedIssuesList({
 
           {viewState.viewMode === "board" && (
             <>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className={cn(
+                      "h-8 shrink-0 gap-1.5 px-2",
+                      viewState.boardGroupBy !== "status" && "bg-accent",
+                    )}
+                    title={tr("Group board by")}
+                    aria-label={tr("Group board by")}
+                  >
+                    <Layers className="h-3.5 w-3.5" />
+                    <span className="text-xs">{boardGroupByLabels[viewState.boardGroupBy]}</span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-48 p-0">
+                  <div className="space-y-0.5 p-2" role="group" aria-label={tr("Group board by")}>
+                    {BOARD_GROUP_BY_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        className={cn(
+                          "flex w-full items-center justify-between rounded-sm px-2 py-1.5 text-sm",
+                          viewState.boardGroupBy === option.value
+                            ? "bg-accent/50 text-foreground"
+                            : "text-muted-foreground hover:bg-accent/50",
+                        )}
+                        aria-pressed={viewState.boardGroupBy === option.value}
+                        onClick={() => updateView({ boardGroupBy: option.value })}
+                      >
+                        <span>{option.label}</span>
+                        {viewState.boardGroupBy === option.value && <Check className="h-3.5 w-3.5" />}
+                      </button>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
               <Button
                 type="button"
                 variant="outline"
@@ -2068,7 +2177,7 @@ function StreamlinedIssuesList({
             labels={labels}
             currentUserId={currentUserId}
             enableExternalObjectFilters={externalObjectsEnabled}
-            enableAgentCreatedVisibilityFilter={enableAgentCreatedVisibilityFilter}
+            enableAgentCreatedVisibilityFilter={agentCreatedVisibilityFilter}
             iconOnly
             presentation={rowPresentation === "task" ? "streamlined" : "legacy"}
           />
@@ -2190,14 +2299,18 @@ function StreamlinedIssuesList({
         <KanbanBoard
           issues={filtered}
           agents={agents}
+          goals={goals}
           projectById={projectById}
           showProjects={visibleIssueColumnSet.has("project")}
+          groupBy={viewState.boardGroupBy}
           liveIssueIds={liveIssueIds}
           compactCards={boardCompactCards}
           collapsedStatuses={boardCollapsedStatuses}
           initialVisibleCount={viewState.boardColumnPageSize}
           revealIncrement={viewState.boardColumnPageSize}
           onUpdateIssue={onUpdateIssue}
+          onMoveIssueToGroup={moveIssueToBoardGroup}
+          onCreateInGroup={createIssueInBoardGroup}
         />
       ) : (
         <div className="-mx-2 sm:mx-0">

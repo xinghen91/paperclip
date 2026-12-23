@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { tr } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
-import { Inbox, Boxes, CircleCheck, Compass, Database, Folder, History, LayoutDashboard, MessageCircle, MoreHorizontal, Network, Plus, Repeat, Search, Settings, SquarePen, Unplug, type LucideIcon } from "lucide-react";
+import { Inbox, Boxes, CircleCheck, Compass, Database, Folder, GraduationCap, History, LayoutDashboard, MessageCircle, MoreHorizontal, Network, Plus, Repeat, Search, Settings, SquarePen, Unplug, type LucideIcon } from "lucide-react";
 import type { Agent, Issue, IssueSummary, Project } from "@paperclipai/shared";
 import { instanceSettingsApi } from "@/api/instanceSettings";
 import { queryKeys } from "@/lib/queryKeys";
@@ -14,6 +14,9 @@ import { useRecentTaskOpenWarmup } from "@/hooks/useRecentTaskOpenWarmup";
 import { projectPinKey, usePinnedNavigation } from "@/hooks/usePinnedNavigation";
 import { useDialogActions } from "@/context/DialogContext";
 import { useSidebar } from "@/context/SidebarContext";
+import { useCompany } from "@/context/CompanyContext";
+import { PluginSlotOutlet } from "@/plugins/slots";
+import { PluginLauncherOutlet } from "@/plugins/launchers";
 import {
   buildCoordinatorRecents,
   recordProjectRecentVisit,
@@ -54,6 +57,7 @@ const moreDestinations = [
   { label: "Projects", to: "/projects", icon: Folder },
   { label: "Routines", to: "/routines", icon: Repeat },
   { label: "Artifacts", to: "/artifacts", icon: Boxes },
+  { label: "Demo guide", to: "/demo-guide", icon: GraduationCap },
   { label: "Databases", to: "/records", icon: Database },
   { label: "Agents", to: "/agents/all", icon: Network },
   { label: "Skills", to: "/skills", icon: Boxes },
@@ -187,6 +191,7 @@ function navigateLabel(label: string): string {
     "Projects": "项目",
     "Routines": "例行任务",
     "Artifacts": "产物",
+    "Demo guide": "演示指引",
     "Databases": "数据库",
     "Agents": "Agent",
     "Skills": "技能",
@@ -196,8 +201,28 @@ function navigateLabel(label: string): string {
   return overrides[label] ?? tr(label);
 }
 
+function WorkspacePluginOutlets({ companyId, companyPrefix }: { companyId: string | null | undefined; companyPrefix: string | null }) {
+  const context = useMemo(() => ({ companyId, companyPrefix }), [companyId, companyPrefix]);
+  return <>
+    <PluginSlotOutlet
+      slotTypes={["sidebar"]}
+      context={context}
+      className="design-sidebar-plugin-slot"
+      itemClassName="design-sidebar-plugin-item"
+      missingBehavior="placeholder"
+    />
+    <PluginLauncherOutlet
+      placementZones={["sidebar"]}
+      context={context}
+      className="design-sidebar-plugin-slot"
+      itemClassName="design-sidebar-plugin-item"
+    />
+  </>;
+}
+
 export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
   const { companyId, userId, agents, chats, session } = useAgentChatNavigation();
+  const { selectedCompany } = useCompany();
   const unreadChatCount = chats.data?.filter(chat => chat.isUnreadForMe).length ?? 0;
   const pinnedNavigation = usePinnedNavigation(userId);
   const pinnedTaskIds = useMemo(() => {
@@ -236,10 +261,16 @@ export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
     loadMore: loadMoreRecentTasks,
   } = useRecentTasks({ companyId: session.isSuccess ? companyId : null, userId, pinnedTaskIds });
   const { isMobile, setSidebarOpen } = useSidebar();
+  const location = useLocation();
+  // Plugin links can navigate without passing through a host menu item, so
+  // close the mobile drawer whenever the active route changes.
+  useEffect(() => {
+    setMoreOpen(false);
+    if (isMobile) setSidebarOpen(false);
+  }, [location.pathname, isMobile, setSidebarOpen]);
   // Warm opens only while the Recents list is on screen. Switching between
   // agent chat threads keeps a stable navigation key so it does not tear down
   // and re-fire a background recent-task warmup.
-  const location = useLocation();
   const recentWarmupNavigationKey = useMemo(() => {
     const chatsMatch = location.pathname.match(/^(\/[^/]+)?\/chats(?:\/.*)?$/);
     return chatsMatch ? `${chatsMatch[1] ?? ""}/chats` : location.pathname;
@@ -310,6 +341,7 @@ export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
             <FlyoutTrigger asChild><button type="button" aria-label={tr("More workspace pages")} className="design-sidebar-item flex w-auto items-center gap-2.5 rounded-lg py-1.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring"><MoreHorizontal className="size-4 shrink-0" /><span>{tr("More")}</span></button></FlyoutTrigger>
             <FlyoutContent ref={moreContentRef} tabIndex={-1} onOpenAutoFocus={(event) => { event.preventDefault(); moreContentRef.current?.focus(); }} side="bottom" align="start" className="w-56 p-1" aria-label={tr("More workspace pages")}>
               <WorkspaceMoreItems destinations={destinations} pins={pinnedNavigation} onNavigate={() => { setMoreOpen(false); setSidebarOpen(false); }} />
+              <WorkspacePluginOutlets companyId={companyId} companyPrefix={selectedCompany?.issuePrefix ?? null} />
             </FlyoutContent>
           </Flyout>
         ) : (
@@ -323,6 +355,7 @@ export function CoordinatorSidebar({ children }: { children?: ReactNode }) {
                 </div>
               </div>
             ))}
+            <WorkspacePluginOutlets companyId={companyId} companyPrefix={selectedCompany?.issuePrefix ?? null} />
           </div>
         )}
       </div>

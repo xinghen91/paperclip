@@ -36,6 +36,7 @@ import { useBreadcrumbs } from "../context/BreadcrumbContext";
 import { queryKeys } from "../lib/queryKeys";
 import { copyTextToClipboard } from "../lib/clipboard";
 import { AgentSkillsTab } from "./agent-skills/AgentSkillsTab";
+import { agentCompanyRouteMismatch } from "./agent-detail-navigation";
 import { AgentConfigForm } from "../components/AgentConfigForm";
 import { PageTabBar } from "../components/PageTabBar";
 import { adapterLabels, roleLabels, help } from "../components/agent-config-primitives";
@@ -327,6 +328,17 @@ export function AgentDetail() {
   const agentView = useQueryView(agentQuery);
   const resolvedCompanyId = agent?.companyId ?? selectedCompanyId;
   const canonicalAgentRef = agent ? agentRouteRef(agent) : routeAgentRef;
+  const agentCompany = agent?.companyId
+    ? companies.find((company) => company.id === agent.companyId) ?? null
+    : null;
+  const canonicalCompanyPrefix = agentCompanyRouteMismatch(agentCompany?.issuePrefix, companyPrefix);
+  const canonicalAgentHref = useCallback(
+    (view: string) => {
+      const href = `/agents/${canonicalAgentRef}/${view}`;
+      return canonicalCompanyPrefix ? `/${canonicalCompanyPrefix}${href}` : href;
+    },
+    [canonicalAgentRef, canonicalCompanyPrefix],
+  );
   const agentLookupRef = agent?.id ?? routeAgentRef;
   const resolvedAgentId = agent?.id ?? null;
   const membershipsQuery = useResourceMemberships(resolvedCompanyId);
@@ -484,8 +496,8 @@ export function AgentDetail() {
   useEffect(() => {
     if (!agent) return;
     if (urlRunId) {
-      if (routeAgentRef !== canonicalAgentRef) {
-        navigate(`/agents/${canonicalAgentRef}/runs/${urlRunId}`, { replace: true });
+      if (routeAgentRef !== canonicalAgentRef || canonicalCompanyPrefix) {
+        navigate(`${canonicalAgentHref("runs")}/${urlRunId}`, { replace: true });
       }
       return;
     }
@@ -507,16 +519,20 @@ export function AgentDetail() {
                     : activeView === "budget"
                       ? "budget"
                       : "dashboard";
-    if (routeAgentRef !== canonicalAgentRef || urlTab !== canonicalTab) {
-      navigate(`/agents/${canonicalAgentRef}/${canonicalTab}${location.search}`, { replace: true });
+    if (routeAgentRef !== canonicalAgentRef || canonicalCompanyPrefix || urlTab !== canonicalTab) {
+      navigate(`${canonicalAgentHref(canonicalTab)}${location.search}`, { replace: true });
       return;
     }
-  }, [agent, routeAgentRef, canonicalAgentRef, urlRunId, urlTab, activeView, navigate, location.search]);
+  }, [agent, routeAgentRef, canonicalAgentRef, canonicalCompanyPrefix, canonicalAgentHref, urlRunId, urlTab, activeView, navigate, location.search]);
 
   useEffect(() => {
     if (!agent?.companyId || agent.companyId === selectedCompanyId) return;
+    // A route naming another company owns the selection: redirecting the URL
+    // settles it. Writing the agent's company here instead would ping-pong
+    // with Layout's route-sync until React threw #185.
+    if (routeCompanyId && routeCompanyId !== agent.companyId) return;
     setSelectedCompanyId(agent.companyId, { source: "route_sync" });
-  }, [agent?.companyId, selectedCompanyId, setSelectedCompanyId]);
+  }, [agent?.companyId, selectedCompanyId, setSelectedCompanyId, routeCompanyId]);
 
   // Invoke / pause / resume / terminate / duplicate / reset live in the shared
   // AgentActionButtons component. The detail header keeps only "approve" here,
@@ -721,7 +737,7 @@ export function AgentDetail() {
   }
   if (!agent) return null;
   if (!urlRunId && !urlTab) {
-    return <Navigate to={`/agents/${canonicalAgentRef}/dashboard`} replace />;
+    return <Navigate to={`${canonicalAgentHref("dashboard")}${location.search}`} replace />;
   }
   const isPendingApproval = agent.status === "pending_approval";
   const hasInvalidOrgChain = agent.orgChainHealth?.status === "invalid_org_chain";
@@ -740,7 +756,7 @@ export function AgentDetail() {
 
   function handleAgentTabChange(value: string) {
     if (value === activeView || !prepareAgentNavigation()) return;
-    navigate(`/agents/${canonicalAgentRef}/${value}`);
+    navigate(`${canonicalAgentHref(value)}${location.search}`);
   }
 
   return (

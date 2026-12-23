@@ -223,6 +223,7 @@ import {
 } from "../hooks/useResourceMemberships";
 import { Badge } from "@/components/ui/badge";
 import {
+  agentCompanyRouteMismatch,
   agentDetailHref,
   agentDetailSegment,
   agentDetailViewLabel,
@@ -230,6 +231,7 @@ import {
   agentScopedAuditHref,
   isAgentAuditView,
   parseAgentDetailView,
+  type AgentLocalDetailView,
   type AgentDetailView,
 } from "./agent-detail-navigation";
 import { LogViewer } from "../components/run-log/LogViewer";
@@ -479,6 +481,17 @@ export function AgentDetail() {
   );
   const resolvedCompanyId = agent?.companyId ?? selectedCompanyId;
   const canonicalAgentRef = agent ? agentRouteRef(agent) : routeAgentRef;
+  const agentCompany = agent?.companyId
+    ? companies.find((company) => company.id === agent.companyId) ?? null
+    : null;
+  const canonicalCompanyPrefix = agentCompanyRouteMismatch(agentCompany?.issuePrefix, companyPrefix);
+  const canonicalAgentHref = useCallback(
+    (view: AgentLocalDetailView = "overview") => {
+      const href = agentDetailHref(canonicalAgentRef, view);
+      return canonicalCompanyPrefix ? `/${canonicalCompanyPrefix}${href}` : href;
+    },
+    [canonicalAgentRef, canonicalCompanyPrefix],
+  );
   const handleLegacyTabChange = useCallback((next: string) => {
     if (!prepareAgentNavigation()) return;
     navigate(`/agents/${canonicalAgentRef || routeAgentRef}/${next}`);
@@ -700,22 +713,26 @@ export function AgentDetail() {
     if (!agent || isRedirectingToDefaultTab) return;
     if (activeView === "advanced" && (configSaving || configDirty)) return;
     if (urlRunId) {
-      if (routeAgentRef !== canonicalAgentRef) {
-        navigate(`/agents/${canonicalAgentRef}/runs/${urlRunId}`, { replace: true });
+      if (routeAgentRef !== canonicalAgentRef || canonicalCompanyPrefix) {
+        navigate(`${canonicalAgentHref()}/runs/${urlRunId}${location.search}`, { replace: true });
       }
       return;
     }
     const canonicalTab = activeView === "run-detail" ? "overview" : activeView;
-    if (routeAgentRef !== canonicalAgentRef || urlTab !== agentDetailSegment(canonicalTab)) {
-      navigate(`${agentDetailHref(canonicalAgentRef, canonicalTab)}${location.search}`, { replace: true });
+    if (routeAgentRef !== canonicalAgentRef || canonicalCompanyPrefix || urlTab !== agentDetailSegment(canonicalTab)) {
+      navigate(`${canonicalAgentHref(canonicalTab)}${location.search}`, { replace: true });
       return;
     }
-  }, [agent, routeAgentRef, canonicalAgentRef, urlRunId, urlTab, activeView, configSaving, configDirty, navigate, location.search]);
+  }, [agent, routeAgentRef, canonicalAgentRef, canonicalCompanyPrefix, canonicalAgentHref, urlRunId, urlTab, activeView, configSaving, configDirty, navigate, location.search]);
 
   useEffect(() => {
     if (!agent?.companyId || agent.companyId === selectedCompanyId) return;
+    // A route naming another company owns the selection: redirecting the URL
+    // settles it. Writing the agent's company here instead would ping-pong
+    // with Layout's route-sync until React threw #185.
+    if (routeCompanyId && routeCompanyId !== agent.companyId) return;
     setSelectedCompanyId(agent.companyId, { source: "route_sync" });
-  }, [agent?.companyId, selectedCompanyId, setSelectedCompanyId]);
+  }, [agent?.companyId, selectedCompanyId, setSelectedCompanyId, routeCompanyId]);
 
   // Invoke / pause / resume / terminate / duplicate / reset live in the shared
   // AgentActionButtons component. Approval and lifecycle retry stay in the detail header.
@@ -959,7 +976,7 @@ export function AgentDetail() {
   }
   if (!agent) return null;
   if (isRedirectingToDefaultTab) {
-    return <Navigate to={`${agentDetailHref(canonicalAgentRef)}${location.search}`} replace />;
+    return <Navigate to={`${canonicalAgentHref()}${location.search}`} replace />;
   }
   const currentAgent = lifecycle.data && (lifecycle.data.lifecycleVersion ?? 0) >= (agent.lifecycleVersion ?? 0)
     ? { ...agent, ...lifecycle.data } : agent;

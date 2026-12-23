@@ -3,6 +3,7 @@ import { PERSONAL_ARCHIVE_QUERY_KEY } from "@/lib/inboxArchiveCache";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { useShowAgentCreatedTasks } from "../hooks/useShowAgentCreatedTasks";
+import { useBusinessBoardEnabled } from "../hooks/useBusinessBoardEnabled";
 import { useCoordinatorWorkspaceEnabled } from "../hooks/useCoordinatorWorkspaceEnabled";
 import { CoordinatorTaskViews } from "./CoordinatorTaskViews";
 import { useDesignSandbox } from "../context/DesignSandboxContext";
@@ -218,6 +219,7 @@ function OrganizationIssues({
     return urlSearch;
   }, [searchOverride, urlSearch, location.search]);
   const showAgentCreatedTasks = useShowAgentCreatedTasks(selectedCompanyId, "paperclip:issues-view");
+  const businessBoardEnabled = useBusinessBoardEnabled(selectedCompanyId, "paperclip:issues-view");
   const sort = useMemo(() => readIssueSortParams(searchParams), [searchParams]);
   const includeBlockedBy = sort?.sortField === "workflow";
   const serverSortField = sort?.sortField === "created" ? "created" : "updated";
@@ -256,7 +258,7 @@ function OrganizationIssues({
     writeTaskParams(next => writeIssueUpdatedParams(next, filter));
   }, [writeTaskParams]);
   const routineTasksOnly = searchParams.get("originKind") === "routine_execution";
-  const includeAgentCreatedTasks = showAgentCreatedTasks || routineTasksOnly;
+  const includeAgentCreatedTasks = showAgentCreatedTasks || routineTasksOnly || businessBoardEnabled;
   const originKind = routineTasksOnly ? "routine_execution" : undefined;
   const handleRoutineTasksOnlyChange = useCallback((checked: boolean) => {
     writeTaskParams(next => {

@@ -11,11 +11,12 @@ import { ListChecks, SearchX } from "lucide-react";
 import { accessApi } from "@/api/access";
 import { companyAgentsQuery } from "@/lib/company-agents-query";
 import { companyLabelsQuery } from "@/lib/company-labels-query";
+import { companyGoalsQuery } from "@/lib/company-goals-query";
 import { attentionApi } from "@/api/attention";
 import { heartbeatsApi } from "@/api/heartbeats";
 import { issuesApi } from "@/api/issues";
 import { EmptyState } from "@/components/EmptyState";
-import { KanbanBoard } from "@/components/KanbanBoard";
+import { KanbanBoard, KANBAN_GROUP_BY_VALUES, type KanbanGroupBy } from "@/components/KanbanBoard";
 import { TaskListPagination } from "@/components/TaskListPagination";
 import { TaskList, type TaskListItem } from "@/components/TaskList";
 import { TaskListToolbar } from "@/components/TaskListToolbar";
@@ -53,6 +54,14 @@ function loadTaskLayout(key: string | null): TaskLayout {
   return "list";
 }
 
+function loadBoardGroupBy(key: string | null): KanbanGroupBy {
+  try {
+    const stored = key ? localStorage.getItem(key) : null;
+    if (KANBAN_GROUP_BY_VALUES.includes(stored as KanbanGroupBy)) return stored as KanbanGroupBy;
+  } catch {}
+  return "status";
+}
+
 /** Coordinator's existing IA and attention feed, rendered with the production
  * components reviewed in Design proposals / Pages / Tasks. */
 export function CoordinatorTasks({ viewControl }: { viewControl?: ReactNode } = {}) {
@@ -75,6 +84,22 @@ export function CoordinatorTasks({ viewControl }: { viewControl?: ReactNode } = 
   const layout = layoutPreference.key === layoutKey
     ? layoutPreference.layout
     : loadTaskLayout(layoutKey);
+  const groupByKey = companyId && userId
+    ? JSON.stringify(["paperclip:coordinator-board-group-by:v1", companyId, userId])
+    : null;
+  const [groupByPreference, setGroupByPreference] = useState(() => ({
+    key: groupByKey,
+    groupBy: loadBoardGroupBy(groupByKey),
+  }));
+  const boardGroupBy = groupByPreference.key === groupByKey
+    ? groupByPreference.groupBy
+    : loadBoardGroupBy(groupByKey);
+  const setBoardGroupBy = (nextGroupBy: KanbanGroupBy) => {
+    setGroupByPreference({ key: groupByKey, groupBy: nextGroupBy });
+    try {
+      if (groupByKey) localStorage.setItem(groupByKey, nextGroupBy);
+    } catch {}
+  };
   const setLayout = (nextLayout: TaskLayout) => {
     setLayoutPreference({ key: layoutKey, layout: nextLayout });
     try {
@@ -197,6 +222,7 @@ export function CoordinatorTasks({ viewControl }: { viewControl?: ReactNode } = 
   const projects = useQuery({ ...companyProjectsQuery(companyId!, { includeArchived: true }), enabled: !!companyId });
   const directory = useQuery({ queryKey: queryKeys.access.companyUserDirectory(companyId!), queryFn: () => accessApi.listUserDirectory(companyId!), enabled: !!companyId });
   const labels = useQuery({ ...companyLabelsQuery(companyId!), enabled: !!companyId });
+  const goals = useQuery({ ...companyGoalsQuery(companyId!), enabled: !!companyId && layout === "board" && boardGroupBy === "business" });
   const sharedLiveRuns = useSharedPollingQuery({ companyId, resourceKey: "live-runs", queryKey: queryKeys.liveRuns(companyId!), enabled: !!companyId, refetchInterval: false, leaderOnly: true });
   const liveRuns = useQuery({ queryKey: queryKeys.liveRuns(companyId!), queryFn: () => heartbeatsApi.liveRunsForCompany(companyId!), enabled: sharedLiveRuns.enabled, refetchInterval: sharedLiveRuns.refetchInterval });
   usePublishSharedQueryData(sharedLiveRuns, liveRuns.data, liveRuns.dataUpdatedAt);
@@ -346,11 +372,37 @@ export function CoordinatorTasks({ viewControl }: { viewControl?: ReactNode } = 
     if (collection.filters.liveOnly) void liveRuns.refetch();
   };
 
+  const moveIssueToBoardGroup = (issue: Issue, groupKey: string) => {
+    if (boardGroupBy === "business") {
+      if (groupKey === "__unlinked_goal__") return;
+      update.mutate({ id: issue.id, data: { goalId: groupKey } });
+    } else if (boardGroupBy === "assignee") {
+      if (groupKey === "__unassigned__") return;
+      update.mutate({ id: issue.id, data: { assigneeAgentId: groupKey } });
+    } else if (boardGroupBy === "project") {
+      if (groupKey === "__no_project__") return;
+      update.mutate({ id: issue.id, data: { projectId: groupKey } });
+    }
+  };
+
+  const createIssueInBoardGroup = (group: { key: string; label: string }) => {
+    const defaults: Record<string, unknown> = {};
+    if (boardGroupBy === "business" && group.key !== "__unlinked_goal__") {
+      defaults.goalId = group.key;
+    } else if (boardGroupBy === "assignee" && group.key !== "__unassigned__") {
+      defaults.assigneeAgentId = group.key;
+    } else if (boardGroupBy === "project" && group.key !== "__no_project__") {
+      defaults.projectId = group.key;
+    }
+    openNewIssue(defaults);
+  };
+
   if (!companyId) return <EmptyState icon={ListChecks} message={tr("Select an organization to view tasks.")} />;
   if (archivedView && identitySettled && !userId) return <EmptyState icon={ListChecks} message={tr("Sign in to view archived tasks.")} />;
   return <FlyoutAppearanceProvider><TruncatedTextMarqueeProvider><section ref={listRef} className="coordinator-task-list task-row-design-preview flex min-w-0 flex-col gap-8" aria-label={tr("Tasks")}>
     <TaskListToolbar view={view} onViewChange={setView} viewControl={viewControl}
       query={collection.query} onQueryChange={collection.setQuery} layout={collection.layout} onLayoutChange={collection.setLayout}
+      boardGroupBy={boardGroupBy} onBoardGroupByChange={setBoardGroupBy}
       allExpanded={collection.allExpanded} onToggleExpanded={collection.toggleExpanded} onNewTask={() => openNewIssue()}
       filters={{ enableRoutineTasksFilter: true, state: collection.filters, onChange: updateFilters, activeFilterCount: collection.activeFilterCount,
         agents: agents.data ?? [], projects: projects.data ?? [], labels: labels.data ?? [], currentUserId: userId, creators: collection.creators }} />
@@ -364,7 +416,7 @@ export function CoordinatorTasks({ viewControl }: { viewControl?: ReactNode } = 
         sort={sort} onSortChange={setSort} preloadCompanyId={collection.layout === "list" ? companyId : null}
         getArchiveAction={getArchiveAction} issueLinkState={issueLinkState} collapsedIds={collection.collapsedIds} onCollapsedIdsChange={collection.setCollapsedIds} /> : empty}</div>
       {collection.layout === "board" ? collection.matchingItems.length
-        ? <KanbanBoard showOverflowFades issues={collection.matchingItems.map(item => enrichIssueRow(item.issue))} agents={agents.data} onUpdateIssue={(id, data) => update.mutate({ id, data })} /> : empty : null}
+        ? <KanbanBoard showOverflowFades issues={collection.matchingItems.map(item => enrichIssueRow(item.issue))} agents={agents.data} goals={goals.data ?? []} projectById={projectById} showProjects={boardGroupBy !== "project"} groupBy={boardGroupBy} liveIssueIds={collectLiveIssueIds(liveRuns.data, records)} onUpdateIssue={(id, data) => update.mutate({ id, data })} onMoveIssueToGroup={moveIssueToBoardGroup} onCreateInGroup={createIssueInBoardGroup} /> : empty : null}
       <TaskListPagination hasMore={needsAttention ? attentionLimit < allAttentionIds.length : tasks.hasNextPage}
         isLoadingMore={isLoadingMore} error={loadMoreError} loadMore={loadMore}
         autoLoad={!deferredQuery && collection.activeFilterCount === 0} />

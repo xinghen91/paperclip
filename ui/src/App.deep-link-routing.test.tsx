@@ -53,6 +53,8 @@ vi.mock("./pages/apps/AppsConnect", () => ({ AppsConnect: () => <div>CONNECT_APP
 vi.mock("./pages/AgentChats", () => ({ AgentChats: () => <div>CHATS_PAGE</div> }));
 vi.mock("./pages/Inbox", () => ({ Inbox: () => <div>INBOX_PAGE</div> }));
 vi.mock("./pages/Issues", () => ({ Issues: () => <div>TASKS_PAGE</div> }));
+vi.mock("./pages/ProjectDetail", () => ({ ProjectDetail: () => <div>PROJECT_DETAIL_PAGE</div> }));
+vi.mock("./pages/DemoGuide", () => ({ DemoGuide: () => <div>DEMO_GUIDE_PAGE</div> }));
 
 const PAP_COMPANY = {
   id: "company-1",
@@ -108,6 +110,7 @@ describe("App deep-link routing for links written outside the app", () => {
 
   it.each([
     ["/dashboard", "/PAP/dashboard", "DASHBOARD_PAGE"],
+    ["/demo-guide", "/PAP/demo-guide", "DEMO_GUIDE_PAGE"],
     ["/apps", "/PAP/apps", "CONNECTORS_PAGE"],
     ["/chats", "/PAP/chats", "CHATS_PAGE"],
   ])("forwards unprefixed %s to %s", async (from, to, sentinel) => {
@@ -135,6 +138,17 @@ describe("App deep-link routing for links written outside the app", () => {
   it("forwards unprefixed /inbox into the reader's company", async () => {
     const root = await renderAppAt(container, "/inbox");
     await vi.waitFor(() => expect(currentLocation(container)).toMatch(/^\/PAP\/(inbox\/|issues\?)/));
+    flushSync(() => root.unmount());
+  });
+
+  it.each([
+    ["/SREN/projects/llm-wiki/plugin-operations", "/SREN/projects/llm-wiki/plugin-operations"],
+    ["/projects/llm-wiki/plugin-operations", "/PAP/projects/llm-wiki/plugin-operations"],
+  ])("opens the plugin operations tab at %s", async (from, expectedLocation) => {
+    const root = await renderAppAt(container, from);
+    await vi.waitFor(() => expect(container.textContent).toContain("PROJECT_DETAIL_PAGE"));
+    expect(currentLocation(container)).toBe(expectedLocation);
+    expect(container.textContent).not.toContain("页面不存在");
     flushSync(() => root.unmount());
   });
 

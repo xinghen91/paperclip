@@ -107,3 +107,6 @@ test-results/
 # Content-addressed CI task results
 .turbo/
 scripts/scale-ramp/results/
+
+# Local packaged runtime releases and UI build backups
+/.paperclip-runtime-releases/

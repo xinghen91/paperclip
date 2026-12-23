@@ -8,6 +8,7 @@ import {
   CircleCheck,
   Target,
   LayoutDashboard,
+  GraduationCap,
   DollarSign,
   History,
   Search,
@@ -242,6 +243,7 @@ function ClassicSidebar({ children }: { children?: ReactNode }) {
           ) : null}
           <SidebarNavItem to="/routines" label={tr("Routines")} icon={Repeat} />
           <SidebarNavItem to="/artifacts" label={tr("Artifacts")} icon={Package} />
+          <SidebarNavItem to="/demo-guide" label={tr("Demo guide")} icon={GraduationCap} />
           {showRecords ? (
             <SidebarNavItem to="/records" label={tr("Databases")} icon={Database} />
           ) : null}

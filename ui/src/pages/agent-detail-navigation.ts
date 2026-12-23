@@ -1,3 +1,4 @@
+import { normalizeCompanyPrefix } from "@/lib/company-routes";
 import { auditSectionHref, type AuditSection } from "./audit/audit-navigation";
 
 export type AgentAuditView = Extract<AuditSection, "activity" | "runs" | "costs" | "budgets">;
@@ -101,4 +102,24 @@ export function agentScopedAuditHref(agentId: string, section: AuditSection) {
     mode: section === "activity" ? "agents" : undefined,
     agentId,
   });
+}
+
+/**
+ * Returns the canonical company prefix when an agent URL names a different
+ * company (or no company) than the one the agent belongs to, otherwise null.
+ *
+ * Detail pages must never fight the shell's route-sync over the selected
+ * company: Layout selects the company named by the URL prefix while the agent
+ * page selected the agent's company, and the two effects ping-ponged until
+ * React threw #185. Redirecting to the agent's own company prefix (the same
+ * approach IssueDetail uses for wrong-prefix task links) settles both.
+ */
+export function agentCompanyRouteMismatch(
+  agentCompanyPrefix: string | null | undefined,
+  routeCompanyPrefix: string | null | undefined,
+): string | null {
+  if (!agentCompanyPrefix) return null;
+  const canonical = normalizeCompanyPrefix(agentCompanyPrefix);
+  const route = routeCompanyPrefix ? normalizeCompanyPrefix(routeCompanyPrefix) : null;
+  return route === canonical ? null : canonical;
 }
