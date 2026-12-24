@@ -321,6 +321,7 @@ import { useIssuePlanDocument } from "../hooks/useIssuePlanDocument";
 import { isOutdatedPlanConfirmation } from "../components/task-chat/interaction-thread-order";
 import { useTaskArtifactArrival } from "../hooks/useTaskArtifactArrival";
 import { IssueRunLedger } from "../components/IssueRunLedger";
+import { IssueAgentExecutionOverview } from "../components/IssueAgentExecutionOverview";
 import type { MentionOption } from "../components/MarkdownEditor";
 import {
   ImageGalleryModal,
@@ -3226,6 +3227,14 @@ function IssueDetailActivityTab({
         </div>
       )}
       <div className="mb-3">
+        <IssueAgentExecutionOverview
+          issueId={issueId}
+          childIssues={childIssues}
+          agents={agentMap}
+          hasLiveRuns={hasLiveRuns}
+        />
+      </div>
+      <div className="mb-3">
         <IssueRunLedger
           issueId={issueId}
           companyId={companyId}
@@ -3870,6 +3879,12 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       ),
     enabled: !!resolvedCompanyId && !!issue?.id && !issue.id.startsWith("chat:") && postPaintReady,
     staleTime: ISSUE_DETAIL_SUBISSUE_STALE_TIME_MS,
+    refetchInterval: (query) =>
+      query.state.data?.some(
+        (child) => !["done", "cancelled"].includes(child.status),
+      )
+        ? 4000
+        : false,
     placeholderData: keepPreviousDataForSameQueryTail<Issue[]>(
       issue?.id ?? "pending",
     ),
@@ -4210,21 +4225,29 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       hasError,
       browsable: true,
       content: (
-        <TaskPanelIndex
-          task={issue}
-          ancestors={issue?.ancestors}
-          createdFrom={issue?.createdFrom}
-          issueLinkState={resolvedIssueDetailState ?? location.state}
-          subtasks={childIssues}
-          createdTasks={createdTasks}
-          projects={projects}
-          isLoading={createdTasksQuery.isLoading || childIssuesLoading}
-          hasError={hasError}
-          onRetry={() => {
-            void createdTasksQuery.refetch();
-            void refetchChildIssues();
-          }}
-        />
+        <div className="space-y-4">
+          <IssueAgentExecutionOverview
+            issueId={issue.id}
+            childIssues={childIssues}
+            agents={agentMap}
+            hasLiveRuns={hasLiveRuns}
+          />
+          <TaskPanelIndex
+            task={issue}
+            ancestors={issue?.ancestors}
+            createdFrom={issue?.createdFrom}
+            issueLinkState={resolvedIssueDetailState ?? location.state}
+            subtasks={childIssues}
+            createdTasks={createdTasks}
+            projects={projects}
+            isLoading={createdTasksQuery.isLoading || childIssuesLoading}
+            hasError={hasError}
+            onRetry={() => {
+              void createdTasksQuery.refetch();
+              void refetchChildIssues();
+            }}
+          />
+        </div>
       ),
     };
   }, [
@@ -4246,6 +4269,8 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
     createdTasksQuery.isError,
     createdTasksQuery.isLoading,
     createdTasksQuery.refetch,
+    agentMap,
+    hasLiveRuns,
   ]);
   const liveIssueIds = useMemo(
     () =>
@@ -5567,6 +5592,23 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
         void queryClient.invalidateQueries({ queryKey: queryKeys.issues.liveRuns(ref) });
         void queryClient.invalidateQueries({ queryKey: queryKeys.issues.activeRun(ref) });
       }
+      // A comment can auto-create and assign child tasks through @mentions.
+      // Refresh the parent, its descendant list, and every aggregate query
+      // immediately after the saved comment returns.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.issues.detail(comment.issueId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.issues.activity(comment.issueId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.issues.runs(comment.issueId) }),
+        resolvedCompanyId
+          ? queryClient.invalidateQueries({
+              queryKey: queryKeys.issues.listByDescendantRoot(resolvedCompanyId, comment.issueId),
+            })
+          : Promise.resolve(),
+        queryClient.invalidateQueries({
+          queryKey: ["issues", "execution-overview"],
+        }),
+      ]);
+      invalidateIssueCollections();
     },
     onError: (err, _variables, context) => {
       if (context?.optimisticCommentId) {
@@ -5608,9 +5650,9 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
       if (variables.interrupt) {
         invalidateIssueRunState();
       }
-      if (variables.reopen) {
-        invalidateIssueCollections();
-      }
+      // Comment mutations can reopen or delegate from any status, so always
+      // refresh issue collections after the mutation settles.
+      invalidateIssueCollections();
     },
   });
   // Resolutions may resend across an outage: the server refuses a second
@@ -8834,6 +8876,12 @@ export function TaskDetailSurface({ conversation, tasksTab }: { tasksTab?: TaskS
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-medium text-muted-foreground"> {tr("Sub-tasks")} </h3>
               </div>
+              <IssueAgentExecutionOverview
+                issueId={issue.id}
+                childIssues={childIssues}
+                agents={agentMap}
+                hasLiveRuns={hasLiveRuns}
+              />
               <Suspense fallback={null}>
                 <LazyIssuesList
                   issues={childIssues}

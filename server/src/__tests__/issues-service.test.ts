@@ -1435,7 +1435,7 @@ describeEmbeddedPostgres("issueService.list participantAgentId", () => {
     });
   });
 
-  it("resolves only structured same-company agent mentions", async () => {
+  it("resolves structured same-company agent mentions", async () => {
     const companyId = await seedAssignableAgentCompany();
     const otherCompanyId = await seedAssignableAgentCompany();
     const localAgentId = randomUUID();
@@ -1457,7 +1457,7 @@ describeEmbeddedPostgres("issueService.list participantAgentId", () => {
     expect(mentions).toEqual([localAgentId]);
   });
 
-  it("does not wake agents from raw @name text without a structured mention", async () => {
+  it("resolves raw @name mentions in the same company", async () => {
     const companyId = await seedAssignableAgentCompany();
     const localAgentId = randomUUID();
 
@@ -1466,7 +1466,48 @@ describeEmbeddedPostgres("issueService.list participantAgentId", () => {
     ]);
 
     await expect(svc.findMentionedAgents(companyId, "@LocalAgent please inspect this"))
-      .resolves.toEqual([]);
+      .resolves.toEqual([localAgentId]);
+  });
+
+  it("resolves full and short Chinese agent names with punctuation", async () => {
+    const companyId = await seedAssignableAgentCompany();
+    const otherCompanyId = await seedAssignableAgentCompany();
+    const productionId = randomUUID();
+    const engineerId = randomUUID();
+    const foreignId = randomUUID();
+
+    await db.insert(agents).values([
+      agentRow(companyId, { id: productionId, name: "王振华（生产副总经理）" }),
+      agentRow(companyId, { id: engineerId, name: "刘洋（MMT装置工艺工程师）" }),
+      agentRow(otherCompanyId, { id: foreignId, name: "王振华（生产副总经理）" }),
+    ]);
+
+    await expect(
+      svc.findMentionedAgents(companyId, "@王振华，请检查工艺协同；@刘洋（MMT装置工艺工程师）补充记录。"),
+    ).resolves.toEqual([productionId, engineerId]);
+    await expect(
+      svc.findMentionedAgents(companyId, "跨公司 @ForeignNotPresent 不匹配，@王振华 只匹配本公司。"),
+    ).resolves.toEqual([productionId]);
+  });
+
+  it("deduplicates structured and plain mentions while preserving order", async () => {
+    const companyId = await seedAssignableAgentCompany();
+    const firstId = randomUUID();
+    const secondId = randomUUID();
+    await db.insert(agents).values([
+      agentRow(companyId, { id: firstId, name: "王振华（生产副总经理）" }),
+      agentRow(companyId, { id: secondId, name: "马俊（设备与自动化工程师）" }),
+    ]);
+
+    const body = [
+      `@马俊 先看设备`,
+      `[@王振华](${buildAgentMentionHref(firstId)}) 复核`,
+      `@王振华 再确认`,
+    ].join(" ");
+    await expect(svc.findMentionedAgents(companyId, body)).resolves.toEqual([
+      firstId,
+      secondId,
+    ]);
   });
 
   it("returns issues an agent participated in across the supported signals", async () => {
@@ -5429,6 +5470,22 @@ const dependencyTestDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_ISSU
 
     expect(await svc.getWakeableParentAfterChildCompletion(parentId)).toBeNull();
 
+    // A specific completed child wakes the parent immediately while a sibling
+    // is still active, and identifies which work remains.
+    expect(
+      await svc.getWakeableParentAfterChildCompletion(parentId, {
+        issueId: childA,
+        summary: null,
+      }),
+    ).toMatchObject({
+      id: parentId,
+      assigneeAgentId,
+      completedChildIssueId: childA,
+      remainingChildIssueIds: [childB],
+      allChildrenCompleted: false,
+      childCompletionEvent: true,
+    });
+
     await svc.update(childB, { status: "cancelled" });
 
     expect(await svc.getWakeableParentAfterChildCompletion(parentId)).toMatchObject({
@@ -5440,6 +5497,10 @@ const dependencyTestDatabaseUrl = resolveExternalTestDatabaseUrl("PAPERCLIP_ISSU
         expect.objectContaining({ id: childB, title: "Child B", status: "cancelled" }),
       ],
       childIssueSummaryTruncated: false,
+      completedChildIssueId: null,
+      remainingChildIssueIds: [],
+      allChildrenCompleted: true,
+      childCompletionEvent: false,
     });
   });
 });

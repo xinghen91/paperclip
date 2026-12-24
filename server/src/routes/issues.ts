@@ -410,6 +410,7 @@ import {
 import { shouldWakeAssigneeForIssueComment } from "../services/issue-comment-wakeup.js";
 import { agentTaskWorkspaceHoldRefusesStart } from "../services/remote-workspace-writer-hold.js";
 import { createSecretProposalsService } from "../services/secret-proposals.js";
+import type { IssueStatus } from "@paperclipai/shared";
 import {
   renderOnboardingGreeting,
   ONBOARDING_GREETING_AUTHORIZATION_REASON,
@@ -3954,6 +3955,173 @@ export function issueRoutes(
   const heartbeat = heartbeatService(db, {
     pluginWorkerManager: opts.pluginWorkerManager,
   });
+
+  type CommentDelegationActor = Pick<
+    ReturnType<typeof getActorInfo>,
+    "actorType" | "actorId" | "agentId" | "runId" | "agentApiKeyId"
+  >;
+
+  async function autoDelegateCommentMentions(input: {
+    parent: Awaited<ReturnType<typeof svc.getById>> & {};
+    comment: Awaited<ReturnType<typeof svc.addComment>>;
+    actor: CommentDelegationActor;
+  }): Promise<{ childIssueIds: string[]; reopenedParent: boolean }> {
+    const { parent, comment, actor } = input;
+    // Auto-delegation is a human steering action. Agent-authored comments
+    // should never fan out new child tasks just because they mention a peer.
+    if (actor.actorType !== "user" || comment.authorType !== "user") {
+      return { childIssueIds: [], reopenedParent: false };
+    }
+    const mentionedAgentIds = await svc.findMentionedAgents(
+      parent.companyId,
+      comment.body,
+    );
+    const delegateAgentIds = mentionedAgentIds.filter(
+      (agentId) => agentId !== actor.agentId,
+    );
+    if (delegateAgentIds.length === 0) {
+      return { childIssueIds: [], reopenedParent: false };
+    }
+
+    const createdChildren: Array<{
+      issueId: string;
+      assigneeAgentId: string | null;
+      deduplicated: boolean;
+      reopenedParent?: boolean;
+    }> = [];
+    const parentIdentifier = parent.identifier ?? parent.id.slice(0, 8);
+    for (const mentionedAgentId of delegateAgentIds) {
+      const idempotencyKey = `comment-mention:${comment.id}:${mentionedAgentId}`;
+      let deduplicated = false;
+      try {
+        const created = await svc.createChild(parent.id, {
+          title: `评论委派 ${parentIdentifier}：${comment.body.replace(/\s+/g, " ").trim().slice(0, 80)}`,
+          description: [
+            `该子任务由父任务 ${parentIdentifier} 的评论 @提及 自动创建并委派。`,
+            "",
+            `父任务：${parentIdentifier} ${parent.title}`,
+            `评论 ID：${comment.id}`,
+            "",
+            "评论原文：",
+            comment.body,
+            "",
+            "执行要求：完成子任务后，在本子任务中记录结果或产物，系统会自动向父任务反馈状态；不要直接修改父任务状态。",
+          ].join("\n"),
+          status: "todo",
+          priority: parent.priority ?? "medium",
+          assigneeAgentId: mentionedAgentId,
+          parentId: parent.id,
+          parentDepthPolicy: "allow_nested",
+          projectId: parent.projectId ?? null,
+          createdByAgentId: actor.agentId ?? null,
+          createdByUserId: actor.actorType === "user" ? actor.actorId : null,
+          actorAgentId: actor.agentId ?? null,
+          actorUserId: actor.actorType === "user" ? actor.actorId : null,
+          actorRunId: actor.runId ?? null,
+          idempotencyKey,
+          onDeduplicated: () => {
+            deduplicated = true;
+          },
+        });
+        createdChildren.push({
+          issueId: created.issue.id,
+          assigneeAgentId: created.issue.assigneeAgentId,
+          deduplicated,
+          reopenedParent: Boolean(
+            "reopenedParent" in created.issue && created.issue.reopenedParent,
+          ),
+        });
+      } catch (err) {
+        logger.error(
+          { err, parentIssueId: parent.id, commentId: comment.id, mentionedAgentId },
+          "failed to auto-delegate a comment mention to a child task",
+        );
+        await logActivity(db, {
+          companyId: parent.companyId,
+          actorType: "system",
+          actorId: "comment_mention_delegation",
+          action: "issue.comment_mention_delegation_failed",
+          entityType: "issue",
+          entityId: parent.id,
+          details: {
+            commentId: comment.id,
+            mentionedAgentId,
+            error: err instanceof Error ? err.message.slice(0, 300) : String(err),
+          },
+        }).catch(() => {});
+      }
+    }
+
+    if (createdChildren.length > 0) {
+      const newChildren = createdChildren.filter((child) => !child.deduplicated);
+      // The service restored a completed parent inside the child-create
+      // transaction and recorded the canonical reopen activity. Use that
+      // durable result so a deduplicated retry never reopens or re-wakes.
+
+      for (const child of newChildren) {
+        await logActivity(db, {
+          companyId: parent.companyId,
+          actorType: actor.actorType,
+          actorId: actor.actorId,
+          agentId: actor.agentId,
+          runId: actor.runId,
+          agentApiKeyId: actor.agentApiKeyId,
+          action: "issue.child_created",
+          entityType: "issue",
+          entityId: child.issueId,
+          details: {
+            parentId: parent.id,
+            source: "comment_mention",
+            autoDelegated: true,
+            commentId: comment.id,
+            mentionedAgentId: child.assigneeAgentId,
+            assigneeAgentId: child.assigneeAgentId,
+            requestedParentId: parent.id,
+          },
+        });
+      }
+
+      await Promise.all(
+        newChildren.map((child) =>
+          queueIssueAssignmentWakeup({
+            heartbeat,
+            issue: {
+              id: child.issueId,
+              assigneeAgentId: child.assigneeAgentId,
+              status: "todo",
+            },
+            reason: "issue_assigned",
+            mutation: "create",
+            contextSource: "issue.comment_mention",
+            requestedByActorType: actor.actorType,
+            requestedByActorId: actor.actorId,
+          }),
+        ),
+      );
+      if (newChildren.some((child) => child.reopenedParent)) {
+        void queueIssueAssignmentWakeup({
+          heartbeat,
+          issue: {
+            id: parent.id,
+            assigneeAgentId: parent.assigneeAgentId,
+            status: "todo",
+          },
+          reason: "issue_assigned",
+          mutation: "update",
+          contextSource: "issue.child_create_reopen",
+          requestedByActorType: actor.actorType,
+          requestedByActorId: actor.actorId,
+        });
+      }
+    }
+    return {
+      childIssueIds: createdChildren.map((child) => child.issueId),
+      reopenedParent: createdChildren.some(
+        (child) => !child.deduplicated && child.reopenedParent,
+      ),
+    };
+  }
+
   const commentWasCreatedByAssigneeRun = async (
     comment: { companyId: string; createdByRunId?: string | null },
     assigneeAgentId: string | null | undefined,
@@ -8890,12 +9058,17 @@ export function issueRoutes(
 
   function stripIssueClaimTokenHash<T extends Record<string, unknown>>(
     row: T,
-  ): Omit<T, "claimTokenHash"> {
-    if (!("claimTokenHash" in row)) {
-      return row as Omit<T, "claimTokenHash">;
+  ): Omit<T, "claimTokenHash" | "reopenedParent"> {
+    if (!("claimTokenHash" in row) && !("reopenedParent" in row)) {
+      return row as Omit<T, "claimTokenHash" | "reopenedParent">;
     }
-    const { claimTokenHash: _claimTokenHash, ...safe } = row as T & {
+    const {
+      claimTokenHash: _claimTokenHash,
+      reopenedParent: _reopenedParent,
+      ...safe
+    } = row as T & {
       claimTokenHash?: unknown;
+      reopenedParent?: unknown;
     };
     return safe;
   }
@@ -14637,6 +14810,21 @@ export function issueRoutes(
       for (const pub of createChannelPublications) {
         publishActivity(pub);
       }
+      if (issue.reopenedParent) {
+        void queueIssueAssignmentWakeup({
+          heartbeat,
+          issue: {
+            id: issue.reopenedParent.id,
+            assigneeAgentId: issue.reopenedParent.assigneeAgentId,
+            status: "todo",
+          },
+          reason: "issue_assigned",
+          mutation: "update",
+          contextSource: "issue.child_create_reopen",
+          requestedByActorType: actor.actorType,
+          requestedByActorId: actor.actorId,
+        });
+      }
       let pluginAvailabilitySubscription: "subscribed" | "unavailable" | undefined;
       if (pluginAvailabilityNotification) {
         // A replay reports the original outcome without adding or changing consent.
@@ -15066,6 +15254,28 @@ export function issueRoutes(
         publishActivity(pub);
       }
       await externalObjectsSvc.syncIssueSafely(issue.id);
+      // The service restored a completed parent inside the child-create
+      // transaction and preserved its assignee. Let that owner know the child
+      // was created without writing a second reopen transition here.
+      const childCreatedNewWork = childCreatedByRequest(issueId, issue.id);
+      const reopenedParent =
+        "reopenedParent" in issue ? issue.reopenedParent : undefined;
+      if (childCreatedNewWork && reopenedParent) {
+        void queueIssueAssignmentWakeup({
+          heartbeat,
+          issue: {
+            id: parent.id,
+            assigneeAgentId:
+              reopenedParent.assigneeAgentId ?? parent.assigneeAgentId,
+            status: "todo",
+          },
+          reason: "issue_assigned",
+          mutation: "update",
+          contextSource: "issue.child_create_reopen",
+          requestedByActorType: actor.actorType,
+          requestedByActorId: actor.actorId,
+        });
+      }
 
       await logActivity(db, {
         companyId: parent.companyId,
@@ -15125,7 +15335,7 @@ export function issueRoutes(
         });
       }
 
-      if (issue.watchdog) {
+      if ("watchdog" in issue && issue.watchdog) {
         await logActivity(db, {
           companyId: parent.companyId,
           actorType: actor.actorType,
@@ -15313,6 +15523,24 @@ export function issueRoutes(
         actorUserId: actor.actorType === "user" ? actor.actorId : null,
         actorRunId: actor.runId ?? null,
       });
+      const reopenedParent = result.newlyCreatedIssues.find(
+        (issue) => issue.reopenedParent,
+      )?.reopenedParent;
+      if (reopenedParent) {
+        void queueIssueAssignmentWakeup({
+          heartbeat,
+          issue: {
+            id: reopenedParent.id,
+            assigneeAgentId: reopenedParent.assigneeAgentId,
+            status: "todo",
+          },
+          reason: "issue_assigned",
+          mutation: "update",
+          contextSource: "issue.child_create_reopen",
+          requestedByActorType: actor.actorType,
+          requestedByActorId: actor.actorId,
+        });
+      }
 
       await logActivity(db, {
         companyId: sourceIssue.companyId,
@@ -18772,6 +19000,7 @@ export function issueRoutes(
         if (becameTerminal && issue.parentId) {
           const parent = await svc.getWakeableParentAfterChildCompletion(
             issue.parentId,
+            { issueId: issue.id, summary: null },
           );
           if (parent) {
             addWakeup(parent.assigneeAgentId, {
@@ -18785,6 +19014,10 @@ export function issueRoutes(
                 childIssueSummaries: parent.childIssueSummaries,
                 onboardingCompletion: parent.onboardingCompletion,
                 childIssueSummaryTruncated: parent.childIssueSummaryTruncated,
+                remainingChildIssueIds: (parent as { remainingChildIssueIds?: string[] }).remainingChildIssueIds ?? [],
+                allChildrenCompleted: (parent as { allChildrenCompleted?: boolean }).allChildrenCompleted ?? false,
+                childCompletionEvent: (parent as { childCompletionEvent?: boolean }).childCompletionEvent ?? true,
+                reopenedParent: (parent as { reopenedParent?: boolean }).reopenedParent ?? false,
               },
               requestedByActorType: actor.actorType,
               requestedByActorId: actor.actorId,
@@ -18798,6 +19031,10 @@ export function issueRoutes(
                 childIssueSummaries: parent.childIssueSummaries,
                 onboardingCompletion: parent.onboardingCompletion,
                 childIssueSummaryTruncated: parent.childIssueSummaryTruncated,
+                remainingChildIssueIds: (parent as { remainingChildIssueIds?: string[] }).remainingChildIssueIds ?? [],
+                allChildrenCompleted: (parent as { allChildrenCompleted?: boolean }).allChildrenCompleted ?? false,
+                childCompletionEvent: (parent as { childCompletionEvent?: boolean }).childCompletionEvent ?? true,
+                reopenedParent: (parent as { reopenedParent?: boolean }).reopenedParent ?? false,
               },
             });
           }
@@ -21520,6 +21757,17 @@ export function issueRoutes(
             }),
           });
           await externalObjectsSvc.syncCommentSafely(receipt.id);
+          const receiptActor = getActorInfo(req);
+          await autoDelegateCommentMentions({
+            parent: issue,
+            comment: receipt,
+            actor: receiptActor,
+          }).catch((err) => {
+            logger.warn(
+              { err, issueId: issue.id, commentId: receipt.id },
+              "comment receipt mention auto-delegation failed",
+            );
+          });
           // A resent /swarm request answers with the same marker as its first send.
           const [marked] = await withAntigravitySwarmMarkers(db, issue.companyId, issue.id, [receipt]);
           res.status(201).json(marked);
@@ -22056,6 +22304,28 @@ export function issueRoutes(
           .catch(() => logger.warn({ issueId: currentIssue.id }, "fast response admission unavailable"));
       }
 
+      // A plain @name mention in a normal task comment creates and assigns a
+      // real child task. This is awaited so the saved comment response already
+      // reflects the delegated child in follow-up detail refreshes.
+      const mentionDelegation = await autoDelegateCommentMentions({
+        parent: currentIssue,
+        comment,
+        actor,
+      }).catch((err) => {
+        logger.warn(
+          { err, issueId: currentIssue.id, commentId: comment.id },
+          "comment mention auto-delegation failed",
+        );
+        return { childIssueIds: [], reopenedParent: false };
+      });
+      if (mentionDelegation.reopenedParent) {
+        currentIssue = {
+          ...currentIssue,
+          status: "todo",
+          completedAt: null,
+        };
+      }
+
       const keyedComment = req.actor.type === "board" && Boolean(req.actor.userId && req.body.clientRequestId);
       const buildCommentActivity = (commentReferenceDiff: ReturnType<typeof issueReferencesSvc.diffIssueReferenceSummary>) => ({
         companyId: currentIssue.companyId,
@@ -22342,7 +22612,16 @@ export function issueRoutes(
               })
             : Promise.resolve(undefined),
         ]);
-        const wakeIssueSnapshot = refetchedWakeIssue ?? currentIssue;
+        const wakeIssueSnapshot = mentionDelegation.reopenedParent
+          ? {
+              ...(refetchedWakeIssue ?? currentIssue),
+              status: "todo",
+              completedAt: null,
+            }
+          : (refetchedWakeIssue ?? currentIssue);
+        if (mentionDelegation.reopenedParent) {
+          currentIssue = wakeIssueSnapshot;
+        }
         const assigneeId = wakeIssueSnapshot.assigneeAgentId;
         const actorIsAgent = actor.actorType === "agent";
         const selfComment =
@@ -22505,6 +22784,7 @@ export function issueRoutes(
         if (becameTerminal && currentIssue.parentId) {
           const parent = await svc.getWakeableParentAfterChildCompletion(
             currentIssue.parentId,
+            { issueId: currentIssue.id, summary: null },
           );
           if (parent) {
             addWakeup(parent.assigneeAgentId, {
@@ -22518,6 +22798,10 @@ export function issueRoutes(
                 childIssueSummaries: parent.childIssueSummaries,
                 onboardingCompletion: parent.onboardingCompletion,
                 childIssueSummaryTruncated: parent.childIssueSummaryTruncated,
+                remainingChildIssueIds: (parent as { remainingChildIssueIds?: string[] }).remainingChildIssueIds ?? [],
+                allChildrenCompleted: (parent as { allChildrenCompleted?: boolean }).allChildrenCompleted ?? false,
+                childCompletionEvent: (parent as { childCompletionEvent?: boolean }).childCompletionEvent ?? true,
+                reopenedParent: (parent as { reopenedParent?: boolean }).reopenedParent ?? false,
               },
               requestedByActorType: actor.actorType,
               requestedByActorId: actor.actorId,
@@ -22531,6 +22815,10 @@ export function issueRoutes(
                 childIssueSummaries: parent.childIssueSummaries,
                 onboardingCompletion: parent.onboardingCompletion,
                 childIssueSummaryTruncated: parent.childIssueSummaryTruncated,
+                remainingChildIssueIds: (parent as { remainingChildIssueIds?: string[] }).remainingChildIssueIds ?? [],
+                allChildrenCompleted: (parent as { allChildrenCompleted?: boolean }).allChildrenCompleted ?? false,
+                childCompletionEvent: (parent as { childCompletionEvent?: boolean }).childCompletionEvent ?? true,
+                reopenedParent: (parent as { reopenedParent?: boolean }).reopenedParent ?? false,
               },
             });
           }

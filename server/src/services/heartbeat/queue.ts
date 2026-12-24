@@ -396,6 +396,7 @@ export function shouldQueueFollowupForRunningIssueWake(input: {
   const wakeReason = readNonEmptyString(input.contextSnapshot?.wakeReason);
   if (wakeReason === "issue_children_completed" && (
     input.contextSnapshot?.onboardingCompletion === true ||
+    input.contextSnapshot?.childCompletionEvent === true ||
     (input.contextSnapshot?.statusDecisionSource === "native_status_decision" &&
       readNonEmptyString(input.contextSnapshot?.nativeChildCompletionDecisionId))
   )) return true;

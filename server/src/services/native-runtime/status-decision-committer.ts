@@ -2669,6 +2669,10 @@ export async function commitNativeStatusDecision(input: {
                 childIssueSummaries: parent.childIssueSummaries,
                 onboardingCompletion: parent.onboardingCompletion,
                 childIssueSummaryTruncated: parent.childIssueSummaryTruncated,
+                remainingChildIssueIds: parent.remainingChildIssueIds,
+                allChildrenCompleted: parent.allChildrenCompleted,
+                childCompletionEvent: parent.childCompletionEvent,
+                reopenedParent: parent.reopenedParent,
               }
             : null;
         const wakeId = await enqueueWake({
@@ -2730,6 +2734,10 @@ export async function commitNativeStatusDecision(input: {
             childIssueSummaries: parent.childIssueSummaries,
             onboardingCompletion: parent.onboardingCompletion,
             childIssueSummaryTruncated: parent.childIssueSummaryTruncated,
+            remainingChildIssueIds: parent.remainingChildIssueIds,
+            allChildrenCompleted: parent.allChildrenCompleted,
+            childCompletionEvent: parent.childCompletionEvent,
+            reopenedParent: parent.reopenedParent,
           },
           contextSnapshot: {
             completedChildIssueId: input.issueId,
@@ -2738,6 +2746,10 @@ export async function commitNativeStatusDecision(input: {
             childIssueSummaries: parent.childIssueSummaries,
             onboardingCompletion: parent.onboardingCompletion,
             childIssueSummaryTruncated: parent.childIssueSummaryTruncated,
+            remainingChildIssueIds: parent.remainingChildIssueIds,
+            allChildrenCompleted: parent.allChildrenCompleted,
+            childCompletionEvent: parent.childCompletionEvent,
+            reopenedParent: parent.reopenedParent,
           },
         });
         const reportDenial = await refusedWakePolicy(tx as unknown as Db, input.companyId, wakeId);
@@ -2754,6 +2766,10 @@ export async function commitNativeStatusDecision(input: {
               childIssueSummaries: parent.childIssueSummaries,
               onboardingCompletion: parent.onboardingCompletion,
               childIssueSummaryTruncated: parent.childIssueSummaryTruncated,
+              remainingChildIssueIds: parent.remainingChildIssueIds,
+              allChildrenCompleted: parent.allChildrenCompleted,
+              childCompletionEvent: parent.childCompletionEvent,
+              reopenedParent: parent.reopenedParent,
             }),
           },
         });

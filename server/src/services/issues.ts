@@ -2191,6 +2191,151 @@ export type ChildIssueCompletionSummary = {
   summary: string | null;
 };
 
+type ReopenedParentSummary = {
+  id: string;
+  identifier: string | null;
+  assigneeAgentId: string | null;
+  assigneeUserId: string | null;
+  source: string;
+};
+
+type IssueCreateResult<T extends object> = T & {
+  parentAdjusted?: IssueParentAdjustment;
+  reopenedParent?: ReopenedParentSummary;
+};
+
+function withReopenedParent<T extends object>(
+  issue: T,
+  reopenedParent: ReopenedParentSummary | null,
+): IssueCreateResult<T> {
+  return reopenedParent ? { ...issue, reopenedParent } : issue;
+}
+
+/**
+ * New live work below a completed parent restores that parent to `todo` while
+ * retaining its assignee. The conditional update is the idempotency boundary:
+ * only the transition out of `done` writes the audit activity, so concurrent
+ * creates and retried idempotency keys cannot emit duplicate reopen events.
+ */
+async function restoreDoneParentForNewChildInTx(
+  tx: DbTransaction,
+  input: {
+    parentId: string;
+    companyId: string;
+    source: string;
+    childIssueId?: string | null;
+    actorAgentId?: string | null;
+    actorUserId?: string | null;
+    actorRunId?: string | null;
+  },
+): Promise<ReopenedParentSummary | null> {
+  const [restored] = await tx
+    .update(issues)
+    .set({
+      status: "todo",
+      completedAt: null,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(issues.id, input.parentId),
+        eq(issues.companyId, input.companyId),
+        eq(issues.status, "done"),
+      ),
+    )
+    .returning({
+      id: issues.id,
+      identifier: issues.identifier,
+      assigneeAgentId: issues.assigneeAgentId,
+      assigneeUserId: issues.assigneeUserId,
+    });
+  if (!restored) return null;
+
+  await logActivity(tx as unknown as Db, {
+    companyId: input.companyId,
+    actorType: input.actorAgentId
+      ? "agent"
+      : input.actorUserId
+        ? "user"
+        : "system",
+    actorId: input.actorAgentId ?? input.actorUserId ?? "issue_service",
+    agentId: input.actorAgentId ?? null,
+    runId: input.actorRunId ?? null,
+    action: "issue.updated",
+    entityType: "issue",
+    entityId: restored.id,
+    details: {
+      status: "todo",
+      reopened: true,
+      reopenedFrom: "done",
+      source: input.source,
+      identifier: restored.identifier,
+      ...(input.childIssueId ? { childIssueId: input.childIssueId } : {}),
+      _previous: { status: "done" },
+      retainedAssigneeAgentId: restored.assigneeAgentId,
+      retainedAssigneeUserId: restored.assigneeUserId,
+    },
+  });
+  await notifyStatusCardIssueChange(tx, input.companyId);
+  await notifyRunDispatch(tx, {
+    companyId: input.companyId,
+    issueId: restored.id,
+  });
+  await notifyTerminalWorkspaceWork(tx, `issue:${restored.id}`);
+  return { ...restored, source: input.source };
+}
+
+function normalizePlainAgentMentionToken(value: string) {
+  return value
+    .normalize("NFKC")
+    .trim()
+    .replace(/^@+/, "")
+    .replace(/[，。！？、；：,.!?;:）)】\]》>」』"']+$/u, "")
+    .toLocaleLowerCase();
+}
+
+function agentNameMentionAliases(name: string) {
+  const normalized = name.normalize("NFKC").trim();
+  if (!normalized) return [];
+  const aliases = new Set<string>([normalizePlainAgentMentionToken(normalized)]);
+  const withoutRole = normalized
+    .replace(/[（(][^（）()]*[）)]\s*$/u, "")
+    .trim();
+  if (withoutRole) aliases.add(normalizePlainAgentMentionToken(withoutRole));
+  // Also accept the role-only spelling that remains inside the parentheses.
+  const roleOnly = normalized.match(/[（(]([^（）()]*)[）)]\s*$/u)?.[1]?.trim();
+  if (roleOnly) aliases.add(normalizePlainAgentMentionToken(roleOnly));
+  return [...aliases].filter(Boolean);
+}
+
+function extractPlainAgentMentionTokens(body: string) {
+  if (!body) return [];
+  // Plain mentions stop before common sentence punctuation, so
+  // `@王振华，请处理` resolves to 王振华 without matching arbitrary prose.
+  // A balanced parenthesis is kept because agent display names can carry
+  // their role suffix, e.g. `@刘洋（MMT装置工艺工程师）`. Structured
+  // `agent://` links remain authoritative.
+  const stopPunctuation = "，。！？、；：,.!?;:）)】\\]》>」』\"'";
+  const tokens: string[] = [];
+  const seen = new Set<string>();
+  const re = new RegExp(
+    `(^|[\\s${stopPunctuation}])[@＠]([^\\s${stopPunctuation}（(]+)?(?:[（(][^（）()\\r\\n]*[）)])?`,
+    "gu",
+  );
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(body)) !== null) {
+    const trailingRole = match[0].match(/[（(][^（）()\r\n]*[）)]$/u)?.[0] ?? "";
+    let raw = `${match[2] ?? ""}${trailingRole}`;
+    // An unterminated opening parenthesis is punctuation, not part of a name.
+    raw = raw.replace(/[（(][^（）()]*$/u, "");
+    const token = normalizePlainAgentMentionToken(raw);
+    if (!token || seen.has(token)) continue;
+    seen.add(token);
+    tokens.push(token);
+  }
+  return tokens;
+}
+
 function sameRunLock(checkoutRunId: string | null, actorRunId: string | null) {
   if (actorRunId) return checkoutRunId === actorRunId;
   return checkoutRunId == null;
@@ -10776,17 +10921,34 @@ export function issueService(db: Db) {
       const parent = await db
         .select({
           id: issues.id,
+          identifier: issues.identifier,
           conversationAgentId: issues.conversationAgentId,
           originKind: issues.originKind,
           assigneeAgentId: issues.assigneeAgentId,
+          assigneeUserId: issues.assigneeUserId,
           status: issues.status,
           companyId: issues.companyId,
         })
         .from(issues)
         .where(eq(issues.id, parentIssueId))
         .then((rows) => rows[0] ?? null);
-      if (!parent || parent.conversationAgentId || !parent.assigneeAgentId || ["backlog", "cancelled"].includes(parent.status) ||
-          (parent.status === "done" && parent.originKind !== "onboarding_first_task")) {
+      if (
+        !parent ||
+        parent.conversationAgentId ||
+        !parent.assigneeAgentId ||
+        ["backlog", "cancelled"].includes(parent.status)
+      ) {
+        return null;
+      }
+      const hasCompletedChildResult = Boolean(completedChildResult?.issueId);
+      // A parent already marked done is restored below when its child reports
+      // completion. Callers without an explicit child keep the legacy
+      // onboarding-only behavior for completed parents.
+      if (
+        parent.status === "done" &&
+        parent.originKind !== "onboarding_first_task" &&
+        !hasCompletedChildResult
+      ) {
         return null;
       }
 
@@ -10811,12 +10973,70 @@ export function issueService(db: Db) {
         )
         .orderBy(asc(issues.issueNumber), asc(issues.createdAt));
       if (children.length === 0) return null;
-      if (
-        !children.every(
-          (child) => child.status === "done" || child.status === "cancelled",
-        )
-      ) {
-        return null;
+      const terminalChild = (child: (typeof children)[number]) =>
+        child.status === "done" || child.status === "cancelled";
+      // A specific completed child is a real-time parent feedback event even
+      // while siblings are still active. The all-children gate remains for
+      // callers that do not identify which child just finished.
+      if (!hasCompletedChildResult && !children.every(terminalChild)) return null;
+      const remainingChildIssueIds = children
+        .filter((child) => !terminalChild(child))
+        .map((child) => child.id);
+      const completedChildIssueId =
+        completedChildResult?.issueId &&
+        children.some((child) => child.id === completedChildResult.issueId)
+          ? completedChildResult.issueId
+          : null;
+      if (hasCompletedChildResult && !completedChildIssueId) return null;
+      const [restoredParent] =
+        parent.status === "done" && completedChildIssueId
+          ? await db
+              .update(issues)
+              .set({
+                status: "todo",
+                completedAt: null,
+                updatedAt: new Date(),
+              })
+              .where(
+                and(
+                  eq(issues.id, parent.id),
+                  eq(issues.companyId, parent.companyId),
+                  eq(issues.status, "done"),
+                ),
+              )
+              .returning({
+                id: issues.id,
+                identifier: issues.identifier,
+                assigneeAgentId: issues.assigneeAgentId,
+                assigneeUserId: issues.assigneeUserId,
+              })
+          : [];
+      const reopenedParent = Boolean(restoredParent);
+      if (restoredParent) {
+        await logActivity(db, {
+          companyId: parent.companyId,
+          actorType: "system",
+          actorId: "child_completion_feedback",
+          action: "issue.updated",
+          entityType: "issue",
+          entityId: parent.id,
+          details: {
+            status: "todo",
+            reopened: true,
+            reopenedFrom: "done",
+            source: "child_completion_feedback",
+            completedChildIssueId,
+            identifier: restoredParent.identifier,
+            _previous: { status: "done" },
+            retainedAssigneeAgentId: restoredParent.assigneeAgentId,
+            retainedAssigneeUserId: restoredParent.assigneeUserId,
+          },
+        });
+        await notifyStatusCardIssueChange(db, parent.companyId);
+        await notifyRunDispatch(db, {
+          companyId: parent.companyId,
+          issueId: parent.id,
+        });
       }
 
       const childIdsForSummaries = children
@@ -10861,7 +11081,14 @@ export function issueService(db: Db) {
       return {
         onboardingCompletion: parent.originKind === "onboarding_first_task",
         id: parent.id,
+        identifier: parent.identifier,
         assigneeAgentId: parent.assigneeAgentId,
+        assigneeUserId: parent.assigneeUserId,
+        reopenedParent,
+        completedChildIssueId,
+        remainingChildIssueIds,
+        allChildrenCompleted: remainingChildIssueIds.length === 0,
+        childCompletionEvent: hasCompletedChildResult,
         childIssueIds: children.map((child) => child.id),
         childIssueSummaries,
         childIssueSummaryTruncated:
@@ -11029,7 +11256,7 @@ export function issueService(db: Db) {
                   issueData.executionWorkspaceSettings as Record<string, unknown>,
                 )
               : null;
-      let child = await issueService(childDb).create(parent.companyId, {
+      let child: IssueCreateResult<typeof issues.$inferSelect> = await issueService(childDb).create(parent.companyId, {
         ...issueData,
         ...(storageCompatibilityChecked ? { storageCompatibilityChecked: true } : {}),
         ...(detachIncompatibleInheritedProjectWorkspace
@@ -11103,12 +11330,14 @@ export function issueService(db: Db) {
           );
         });
         const parentAdjusted = child.parentAdjusted;
+        const reopenedParent = child.reopenedParent;
         [child] = await withIssueRelationSummaries(
           parent.companyId,
           [child],
           childDb,
         );
         child = withParentAdjustment(child, parentAdjusted ?? null);
+        child = withReopenedParent(child, reopenedParent ?? null);
       }
 
       return {
@@ -11235,7 +11464,9 @@ export function issueService(db: Db) {
       });
 
       let currentClaim = initialClaim;
-      const newlyCreatedIssues: Array<typeof issues.$inferSelect> = [];
+      const newlyCreatedIssues: Array<
+        IssueCreateResult<typeof issues.$inferSelect>
+      > = [];
 
       while (true) {
         const step = await db.transaction(async (tx) => {
@@ -11521,6 +11752,7 @@ export function issueService(db: Db) {
       // workspace inheritance when the depth policy places the task elsewhere.
       const requestedParentId = issueData.parentId ?? null;
       let parentAdjustment: IssueParentAdjustment | null = null;
+      let reopenedParent: ReopenedParentSummary | null = null;
       const explicitTitle = issueData.title?.trim();
       const provisionalTitle = issueData.description
         ? provisionalTitleFromDescription(issueData.description)
@@ -12217,6 +12449,20 @@ export function issueService(db: Db) {
         if (values.originKind === "routine_execution") await notifyRoutineExecutionStatus(tx, values.id, companyId);
         const [issue] = await tx.insert(issues).values(values).returning();
         emitTaskCreatedAfterCommit(issue);
+        // A fresh child under a completed parent is new live work. Restore
+        // the parent and retain its original assignee in the same transaction
+        // as the insert so observers never see an orphaned completed parent.
+        reopenedParent = issue.parentId
+          ? await restoreDoneParentForNewChildInTx(tx, {
+              parentId: issue.parentId,
+              companyId,
+              source: "child_created",
+              childIssueId: issue.id,
+              actorAgentId: issueData.createdByAgentId ?? null,
+              actorUserId: issueData.createdByUserId ?? null,
+              actorRunId,
+            })
+          : null;
         await attachOwnedDraftImages(tx, issue, issue.description, { userId: issueData.createdByUserId, agentId: issueData.createdByAgentId });
         if (issue.visibility === "private" && !inheritedPrivateSubtree && issueData.createdByAgentId) {
           await tx.insert(issueAccessGrants).values({
@@ -12296,8 +12542,16 @@ export function issueService(db: Db) {
       const created = dbOrTx === db
         ? await db.transaction(persist)
         : await persist(dbOrTx as DbTransaction);
-      // Deduplicated returns are existing rows; only a fresh insert reports an adjustment.
-      return withParentAdjustment(created, insertedNewIssue ? parentAdjustment : null);
+      // Deduplicated returns are existing rows; only a fresh insert reports an
+      // adjustment or parent restoration.
+      const withAdjustment = withParentAdjustment(
+        created,
+        insertedNewIssue ? parentAdjustment : null,
+      );
+      return withReopenedParent(
+        withAdjustment,
+        insertedNewIssue ? reopenedParent : null,
+      );
     },
 
     /**
@@ -16414,16 +16668,44 @@ export function issueService(db: Db) {
 
     findMentionedAgents: async (companyId: string, body: string) => {
       const explicitAgentMentionIds = extractAgentMentionIds(body);
-      if (explicitAgentMentionIds.length === 0) return [];
+      const plainMentionTokens = extractPlainAgentMentionTokens(body);
+      if (explicitAgentMentionIds.length === 0 && plainMentionTokens.length === 0) {
+        return [];
+      }
 
       const rows = await db
-        .select({ id: agents.id })
+        .select({ id: agents.id, name: agents.name })
         .from(agents)
         .where(eq(agents.companyId, companyId));
+      const orderedIds: string[] = [];
+      const seenIds = new Set<string>();
+      const addId = (agentId: string) => {
+        if (seenIds.has(agentId)) return;
+        seenIds.add(agentId);
+        orderedIds.push(agentId);
+      };
       const companyAgentIds = new Set(rows.map((agent) => agent.id));
-      return explicitAgentMentionIds.filter((agentId) =>
-        companyAgentIds.has(agentId),
-      );
+      for (const agentId of explicitAgentMentionIds) {
+        if (companyAgentIds.has(agentId)) addId(agentId);
+      }
+      if (plainMentionTokens.length > 0) {
+        // Match full names (`王振华（生产副总经理）`) and names without the
+        // role suffix (`王振华`) against agents in the same company only.
+        // Iterate the comment tokens rather than the database rows so the
+        // delegation order follows the author's text.
+        const agentsByAlias = new Map<string, Set<string>>();
+        for (const agent of rows) {
+          for (const alias of agentNameMentionAliases(agent.name)) {
+            const matches = agentsByAlias.get(alias) ?? new Set<string>();
+            matches.add(agent.id);
+            agentsByAlias.set(alias, matches);
+          }
+        }
+        for (const token of plainMentionTokens) {
+          for (const agentId of agentsByAlias.get(token) ?? []) addId(agentId);
+        }
+      }
+      return orderedIds;
     },
 
     findMentionedProjectIds: async (

@@ -20,12 +20,25 @@ vi.mock("../services/execution-blocker.js", () => ({
   getExecutionBlocker: vi.fn(async () => null),
 }));
 
+// These route tests exercise comment persistence and delegation, not the
+// Cloud trial inference gate. Keep the gate inert so a developer's host
+// environment can never turn a comment request into an unrelated 404.
+vi.mock("../services/cloud-trial-inference.js", () => ({
+  getDefaultCloudTrialInferenceController: () => ({
+    assertTrialLlmNotBlocked: vi.fn(async () => undefined),
+  }),
+  isCloudTrialWorkGateExecutableStatus: () => false,
+  isCloudTrialWorkGateExemptOriginKind: () => false,
+}));
+
 const mockIssueService = vi.hoisted(() => ({
   getById: vi.fn(),
   getByIdForUpdate: vi.fn(),
   assertCheckoutOwner: vi.fn(),
   update: vi.fn(),
   addComment: vi.fn(),
+  create: vi.fn(),
+  createChild: vi.fn(),
   getDependencyReadiness: vi.fn(),
   getCurrentScheduledRetry: vi.fn(),
   findMentionedAgents: vi.fn(),
@@ -431,6 +444,8 @@ describe("issue comment reopen routes", () => {
     mockIssueService.assertCheckoutOwner.mockReset();
     mockIssueService.update.mockReset();
     mockIssueService.addComment.mockReset();
+    mockIssueService.create.mockReset();
+    mockIssueService.createChild.mockReset();
     mockIssueService.getDependencyReadiness.mockReset();
     mockIssueService.getCurrentScheduledRetry.mockReset();
     mockIssueService.findMentionedAgents.mockReset();
@@ -573,6 +588,19 @@ describe("issue comment reopen routes", () => {
       authorUserId: "local-board",
     });
     mockIssueService.findMentionedAgents.mockResolvedValue([]);
+    mockIssueService.createChild.mockResolvedValue({
+      issue: {
+        id: "44444444-4444-4444-8444-444444444444",
+        identifier: "PAP-999",
+        companyId: "company-1",
+        parentId: "11111111-1111-4111-8111-111111111111",
+        title: "Delegated child",
+        status: "todo",
+        priority: "medium",
+        assigneeAgentId: null,
+      },
+      parentBlockerAdded: false,
+    });
     mockIssueService.getDependencyReadiness.mockResolvedValue({
       issueId: "11111111-1111-4111-8111-111111111111",
       blockerIssueIds: [],
@@ -4315,6 +4343,220 @@ describe("issue comment reopen routes", () => {
           }),
         }),
       ),
+    );
+  });
+
+  it("auto-delegates a Chinese @mention by creating a child task and wakes the mentioned agent", async () => {
+    const parent = makeIssue("done");
+    const mentionedAgentId = "33333333-3333-4333-8333-333333333333";
+    mockIssueService.getById.mockReset();
+    mockIssueService.getById.mockResolvedValue(parent);
+    mockIssueService.findMentionedAgents.mockResolvedValue([mentionedAgentId]);
+    mockIssueService.createChild.mockResolvedValue({
+      issue: {
+        id: "44444444-4444-4444-8444-444444444444",
+        identifier: "PAP-999",
+        companyId: "company-1",
+        parentId: parent.id,
+        title: "评论委派 PAP-580：@王振华 请检查",
+        status: "todo",
+        priority: "medium",
+        assigneeAgentId: mentionedAgentId,
+        reopenedParent: {
+          id: parent.id,
+          identifier: parent.identifier,
+          assigneeAgentId: parent.assigneeAgentId,
+          assigneeUserId: parent.assigneeUserId,
+        },
+      },
+      parentBlockerAdded: false,
+    });
+    mockIssueService.update.mockImplementation(
+      async (_id: string, patch: Record<string, unknown>) =>
+        makeIssueUpdateReceipt(parent, patch),
+    );
+    mockIssueService.addComment.mockResolvedValue({
+      id: "comment-mention-1",
+      issueId: parent.id,
+      companyId: "company-1",
+      body: "@王振华 请检查",
+      authorType: "user",
+      authorAgentId: null,
+      authorUserId: "local-board",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const res = await request(await installActor(createApp()))
+      .post(`/api/issues/${parent.id}/comments`)
+      .send({
+        body: "@王振华 请检查",
+        clientRequestId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      });
+
+    expect(res.status, JSON.stringify(res.body)).toBe(201);
+    expect(mockIssueService.findMentionedAgents).toHaveBeenCalledWith(
+      "company-1",
+      "@王振华 请检查",
+    );
+    expect(mockIssueService.createChild).toHaveBeenCalledTimes(1);
+    expect(mockIssueService.createChild).toHaveBeenCalledWith(
+      parent.id,
+      expect.objectContaining({
+        status: "todo",
+        assigneeAgentId: mentionedAgentId,
+        parentId: parent.id,
+        idempotencyKey: "comment-mention:comment-mention-1:33333333-3333-4333-8333-333333333333",
+      }),
+    );
+    await waitForWakeup(() =>
+      expect(mockHeartbeatService.wakeup).toHaveBeenCalledWith(
+        mentionedAgentId,
+        expect.objectContaining({
+          reason: "issue_assigned",
+          payload: expect.objectContaining({
+            issueId: "44444444-4444-4444-8444-444444444444",
+          }),
+          contextSnapshot: expect.objectContaining({
+            issueId: "44444444-4444-4444-8444-444444444444",
+            source: "issue.comment_mention",
+          }),
+        }),
+      ),
+    );
+    // The mention comment belongs to the parent task. Passing it as the
+    // child's wakeCommentId makes the queue look for it on the child, find
+    // nothing, and cancel the child's first run as queued_comment_discarded.
+    const childAssignmentWake = mockHeartbeatService.wakeup.mock.calls.find(
+      ([agentId, wakeup]) =>
+        agentId === mentionedAgentId &&
+        (wakeup as { reason?: string }).reason === "issue_assigned",
+    )?.[1] as {
+      payload?: Record<string, unknown>;
+      contextSnapshot?: Record<string, unknown>;
+    };
+    expect(childAssignmentWake?.payload).not.toHaveProperty("wakeCommentId");
+    expect(childAssignmentWake?.payload).not.toHaveProperty("commentId");
+    expect(childAssignmentWake?.contextSnapshot).not.toHaveProperty("wakeCommentId");
+    expect(childAssignmentWake?.contextSnapshot).not.toHaveProperty("wakeCommentIds");
+    await waitForWakeup(() =>
+      expect(mockHeartbeatService.wakeup).toHaveBeenCalledWith(
+        parent.assigneeAgentId,
+        expect.objectContaining({
+          reason: "issue_assigned",
+          payload: expect.objectContaining({ issueId: parent.id }),
+        }),
+      ),
+    );
+  });
+
+  it("does not delegate when an agent mentions another agent", async () => {
+    const parent = makeIssue("todo");
+    mockIssueService.getById.mockResolvedValue(parent);
+    mockIssueService.addComment.mockResolvedValue({
+      id: "comment-mention-2",
+      issueId: parent.id,
+      companyId: "company-1",
+      body: "@王振华 请检查",
+      authorType: "agent",
+      authorAgentId: "22222222-2222-4222-8222-222222222222",
+      authorUserId: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const res = await request(await installActor(createApp(), agentActor()))
+      .post(`/api/issues/${parent.id}/comments`)
+      .send({ body: "@王振华 请检查" });
+
+    expect(res.status, JSON.stringify(res.body)).toBe(201);
+    expect(mockIssueService.findMentionedAgents).not.toHaveBeenCalled();
+    expect(mockIssueService.createChild).not.toHaveBeenCalled();
+  });
+
+  it("does not create a duplicate child or a second wake when a delegated comment request is retried", async () => {
+    const parent = makeIssue("done");
+    const mentionedAgentId = "33333333-3333-4333-8333-333333333333";
+    const clientRequestId = "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff";
+    mockIssueService.getById.mockReset();
+    mockIssueService.getById.mockResolvedValue(parent);
+    mockIssueService.findMentionedAgents.mockResolvedValue([mentionedAgentId]);
+    mockIssueService.update.mockImplementation(
+      async (_id: string, patch: Record<string, unknown>) =>
+        makeIssueUpdateReceipt(parent, patch),
+    );
+    mockIssueService.addComment.mockResolvedValue({
+      id: "comment-mention-retry",
+      issueId: parent.id,
+      companyId: "company-1",
+      body: "@王振华 请检查",
+      authorType: "user",
+      authorAgentId: null,
+      authorUserId: "local-board",
+      clientRequestId,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const first = await request(await installActor(createApp()))
+      .post(`/api/issues/${parent.id}/comments`)
+      .send({
+        body: "@王振华 请检查",
+        clientRequestId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+      });
+    expect(first.status, JSON.stringify(first.body)).toBe(201);
+    expect(mockIssueService.createChild).toHaveBeenCalledTimes(1);
+
+    mockIssueService.addComment.mockClear();
+    mockIssueService.createChild.mockClear();
+    mockIssueService.update.mockClear();
+    mockHeartbeatService.wakeup.mockClear();
+    mockIssueService.getById.mockResolvedValue({ ...parent, status: "todo" });
+
+    // The retry hits the receipt-recovery branch: the accepted comment row is
+    // found, then createChild reports the existing idempotent child.
+    const selectFrom = mockDbSelectFrom.getMockImplementation()!;
+    mockDbSelectFrom.mockImplementation((table) =>
+      getTableName(table as Parameters<typeof getTableName>[0]) === "issue_comments"
+        ? {
+            where: vi.fn(() =>
+              Object.assign(Promise.resolve([{ id: "comment-mention-retry" }]), {
+                for: async () => [{ id: "comment-mention-retry" }],
+              }),
+            ),
+          } as any
+        : selectFrom(table),
+    );
+    mockIssueService.createChild.mockImplementation(async (_parentId, input) => {
+      input.onDeduplicated?.("idempotency_key");
+      return {
+        issue: {
+          id: "44444444-4444-4444-8444-444444444444",
+          identifier: "PAP-999",
+          companyId: "company-1",
+          parentId: parent.id,
+          title: "评论委派 PAP-580：@王振华 请检查",
+          status: "todo",
+          priority: "medium",
+          assigneeAgentId: mentionedAgentId,
+        },
+        parentBlockerAdded: false,
+      };
+    });
+
+    const second = await request(await installActor(createApp()))
+      .post(`/api/issues/${parent.id}/comments`)
+      .send({ body: "@王振华 请检查" });
+
+    expect(second.status, JSON.stringify(second.body)).toBe(201);
+    expect(mockIssueService.createChild).toHaveBeenCalledTimes(1);
+    expect(mockIssueService.update).not.toHaveBeenCalled();
+    // The retry still wakes the parent's own assignee through the ordinary
+    // comment path; it must not create a second child assignment wake for the
+    // mentioned agent or reopen the already-reopened parent.
+    expect(mockHeartbeatService.wakeup).not.toHaveBeenCalledWith(
+      mentionedAgentId,
+      expect.anything(),
     );
   });
 });

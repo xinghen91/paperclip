@@ -28,6 +28,7 @@ const mockIssueService = vi.hoisted(() => ({
   getByIdForUpdate: vi.fn(),
   update: vi.fn(),
   addComment: vi.fn(),
+  createChild: vi.fn(),
   findMentionedAgents: vi.fn(),
   getRelationSummaries: vi.fn(),
   getDependencyReadiness: vi.fn(),
